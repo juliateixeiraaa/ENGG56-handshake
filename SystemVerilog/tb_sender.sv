@@ -38,7 +38,9 @@
 //   -P tb_sender.SYNC_STAGES=K   FFs do sincronizador do ACK (padrão 2)
 //   -DNETLIST            para simular a netlist pós-síntese: pula as
 //                        checagens que olham dentro do DUT (estado e wr_cnt)
-//                        e não passa parâmetros ao sender
+//                        e não passa parâmetros ao sender. O SYNC_STAGES do
+//                        TB tem de ser o mesmo usado na síntese (os limites
+//                        das checagens do sincronizador dependem dele)
 // =============================================================================
 `timescale 1ns/1ps
 
@@ -220,7 +222,7 @@ module tb_sender #(
         if (ack)           fail("REQ subiu com ACK ainda ativo");
         if (rst_n && hs_count > 0 &&
             ($realtime - t_ack_fall < (SYNC_STAGES + 2) * period_a - 0.001))
-            fail($sformatf("REQ subiu só %0.3f ns depois de ACK cair (mínimo %0d ciclos de CLK_A: sincronizador ausente ou curto?)",
+            fail($sformatf("REQ subiu só %0.3f ns depois de ACK cair (mínimo %0d ciclos de CLK_A: sincronizador curto ou FSM pulando S_LOAD?)",
                            $realtime - t_ack_fall, SYNC_STAGES + 2));
         if (in_count < N)  fail($sformatf("REQ subiu com só %0d palavras capturadas", in_count));
         if (hs_count >= N) fail("REQ subiu depois do 16o handshake");

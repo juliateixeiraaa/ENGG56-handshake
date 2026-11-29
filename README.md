@@ -240,7 +240,15 @@ Monitores checam: `in_ready = 0` em reset e depois da 16ª palavra, sem captura 
 
 A simulação RTL não modela metaestabilidade: o TB confere que o sincronizador existe e tem o atraso esperado, mas a robustez do CDC fica com a análise de CDC/STA.
 
-Para simular a netlist pós-síntese do Sender, compile o TB com `-DNETLIST`: as checagens que olham dentro do DUT (estado e `wr_cnt`) são puladas e o `sender` é instanciado sem parâmetros. As demais checagens usam só as portas.
+Para simular a netlist pós-síntese do Sender, compile o TB com `-DNETLIST`: as checagens que olham dentro do DUT (estado e `wr_cnt`) são puladas e o `sender` é instanciado sem parâmetros. As demais checagens usam só as portas. Na netlist o número de FFs do sincronizador já vem fixado pela síntese, então o `SYNC_STAGES` do TB tem de ser o mesmo da síntese; com valores diferentes aparecem erros falsos de "sincronizador curto".
+
+```bash
+# netlist genérica do Yosys (SYNC_STAGES padrão = 2) e simulação
+yosys -p "read_verilog -sv SystemVerilog/cdc_sync.sv SystemVerilog/sender.sv; synth -top sender; write_verilog -noattr Simulacao/sender_net.v"
+iverilog -g2012 -DNETLIST -s tb_sender -P tb_sender.SYNC_STAGES=2 -o Simulacao/tb_sender_net.vvp \
+    Simulacao/sender_net.v $(yosys-config --datdir)/simcells.v SystemVerilog/tb_sender.sv
+cd Simulacao && vvp -n tb_sender_net.vvp +seed=1
+```
 
 ## Entregáveis (checklist)
 
