@@ -58,4 +58,4 @@ sim_sender: $(SND_RTL) $(SND_TB) | $(SIM_DIR)
 	@grep -q "TODOS OS TESTES PASSARAM" $(SIM_DIR)/sim_sender.log
 
 clean:
-	rm -f $(SIM_DIR)/*.vvp $(SIM_DIR)/*.vcd $(SIM_DIR)/*.log
+	rm -f $(SIM_DIR)/*.vvp $(SIM_DIR)/*.vcd $(SIM_DIR)/*.log $(SIM_DIR)/*_net.v

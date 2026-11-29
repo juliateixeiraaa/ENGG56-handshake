@@ -245,10 +245,13 @@ Para simular a netlist pós-síntese do Sender, compile o TB com `-DNETLIST`: as
 ```bash
 # netlist genérica do Yosys (SYNC_STAGES padrão = 2) e simulação
 yosys -p "read_verilog -sv SystemVerilog/cdc_sync.sv SystemVerilog/sender.sv; synth -top sender; write_verilog -noattr Simulacao/sender_net.v"
+SIMCELLS=$(dirname "$(readlink -f "$(command -v yosys)")")/../share/yosys/simcells.v
 iverilog -g2012 -DNETLIST -s tb_sender -P tb_sender.SYNC_STAGES=2 -o Simulacao/tb_sender_net.vvp \
-    Simulacao/sender_net.v $(yosys-config --datdir)/simcells.v SystemVerilog/tb_sender.sv
+    Simulacao/sender_net.v "$SIMCELLS" SystemVerilog/tb_sender.sv
 cd Simulacao && vvp -n tb_sender_net.vvp +seed=1
 ```
+
+O `simcells.v` (modelos das células genéricas do Yosys) fica em `share/yosys/` da mesma instalação do executável `yosys` (`<prefixo>/bin/yosys` → `<prefixo>/share/yosys/simcells.v`). Não usamos `yosys-config --datdir` porque nem toda instalação traz esse comando (o Yosys do apt, no Ubuntu, não traz). A netlist `Simulacao/*_net.v` fica fora do git e é apagada pelo `make -f Makefile.simulation clean`.
 
 ## Entregáveis (checklist)
 
