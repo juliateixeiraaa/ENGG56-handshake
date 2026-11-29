@@ -236,9 +236,11 @@ Opções: `SEED=N` muda a semente das esperas e palavras aleatórias (padrão 1)
 | S4 | esperas aleatórias em `in_valid` e no `ack` (até 8 ciclos); CLK_A = 23,3 ns lento, CLK_B = 7,0 ns rápido |
 | S5 | clocks quase iguais (10,0 / 10,1 ns) com `ack` lento (até 12 ciclos) |
 
-Monitores checam: `in_ready = 0` em reset e depois da 16ª palavra, sem captura extra; `req` só sobe depois das 16 capturas; ordem das 4 fases REQ/ACK; `req` só cai (`SYNC_STAGES` + 1) ciclos de CLK_A ou mais depois de `ack` subir (sincronizador do ACK presente e com o número certo de FFs); `tx_data` estável com `req` ou `ack` ativos e carregado pelo menos 1 ciclo de CLK_A antes de `req` subir; as 16 palavras chegam ao modelo na ordem; depois do 16º handshake, `req = 0` e estado `S_DONE`. Se o Sender travar, o erro diz onde parou (palavras capturadas, recebidas, handshakes e estado).
+Monitores checam: `in_ready = 0` em reset e depois da 16ª palavra, sem captura extra; `req` só sobe depois das 16 capturas; ordem das 4 fases REQ/ACK; `req` só cai (`SYNC_STAGES` + 1) ciclos de CLK_A ou mais depois de `ack` subir e só sobe de novo (`SYNC_STAGES` + 2) ciclos ou mais depois de `ack` cair (sincronizador do ACK presente e com o número certo de FFs); `tx_data` estável com `req` ou `ack` ativos e carregado pelo menos 1 ciclo de CLK_A antes de `req` subir; as 16 palavras chegam ao modelo na ordem; depois do 16º handshake, `req = 0` e estado `S_DONE`. Se o Sender travar, o erro diz onde parou (palavras capturadas, recebidas, handshakes e estado). Com 20 erros a simulação é interrompida, para o log continuar legível.
 
 A simulação RTL não modela metaestabilidade: o TB confere que o sincronizador existe e tem o atraso esperado, mas a robustez do CDC fica com a análise de CDC/STA.
+
+Para simular a netlist pós-síntese do Sender, compile o TB com `-DNETLIST`: as checagens que olham dentro do DUT (estado e `wr_cnt`) são puladas e o `sender` é instanciado sem parâmetros. As demais checagens usam só as portas.
 
 ## Entregáveis (checklist)
 

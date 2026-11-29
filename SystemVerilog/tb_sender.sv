@@ -23,7 +23,8 @@
 //   - 4 fases do handshake: REQ sobe com ACK = 0, cai só depois do ACK,
 //     e não sobe de novo antes de ACK cair
 //   - REQ cai pelo menos (SYNC_STAGES + 1) ciclos de CLK_A depois de ACK
-//     subir (sincronizador do ACK presente e com o número certo de FFs)
+//     subir, e sobe de novo pelo menos (SYNC_STAGES + 2) ciclos depois de
+//     ACK cair (sincronizador do ACK presente e com o número certo de FFs)
 //   - tx_data estável enquanto REQ ou ACK estiverem ativos
 //   - tx_data muda pelo menos 1 ciclo de CLK_A antes de REQ subir
 //   - as 16 palavras chegam ao modelo do Receiver na ordem certa
@@ -35,6 +36,9 @@
 // Opções (ver Makefile.simulation):
 //   +seed=N              semente das esperas e palavras aleatórias (padrão 1)
 //   -P tb_sender.SYNC_STAGES=K   FFs do sincronizador do ACK (padrão 2)
+//   -DNETLIST            para simular a netlist pós-síntese: pula as
+//                        checagens que olham dentro do DUT (estado e wr_cnt)
+//                        e não passa parâmetros ao sender
 // =============================================================================
 `timescale 1ns/1ps
 
@@ -46,8 +50,12 @@ module tb_sender #(
     localparam int N = 16;
 
     // Ciclos de CLK_A que wait_done espera antes de declarar travamento
-    // (o cenário mais longo, S4, usa ~200 ciclos)
+    // (o cenário mais longo, S5, usa ~460–520 ciclos com SYNC_STAGES = 4)
     localparam int DONE_TIMEOUT = 2000;
+
+    // Com um bug persistente, para a simulação depois de MAX_ERRORS erros
+    // para o log continuar legível
+    localparam int MAX_ERRORS = 20;
 
     // ------------------------------------------------------------------
     // Semente: todas as escolhas aleatórias passam por rnd()
@@ -84,7 +92,12 @@ module tb_sender #(
     logic         ack      = 1'b0;
     logic [W-1:0] tx_data;
 
+    // Na netlist pós-síntese o módulo não tem parâmetros (já vem elaborado)
+`ifdef NETLIST
+    sender dut (
+`else
     sender #(.WIDTH(W), .DEPTH(N), .SYNC_STAGES(SYNC_STAGES)) dut (
+`endif
         .clk      (CLK_A),
         .rst_n    (rst_n),
         .data_in  (data_in),
@@ -112,6 +125,12 @@ module tb_sender #(
     task automatic fail(input string msg);
         errors++;
         $display("[%0t] ERRO (%s): %s", $time, test_name, msg);
+        if (errors >= MAX_ERRORS) begin
+            $display("\n==============================================");
+            $display("  FALHA: %0d erro(s); simulação interrompida (limite MAX_ERRORS)", errors);
+            $display("==============================================\n");
+            $finish;
+        end
     endtask
 
     // ------------------------------------------------------------------
@@ -191,8 +210,18 @@ module tb_sender #(
         if (rst_n && (req || ack)) fail("tx_data mudou durante o handshake");
     end
 
+    // ACK cai -> SYNC_STAGES FFs até ack_s cair -> S_WAIT_ACK_LOW vai a
+    // S_LOAD -> S_LOAD vai a S_REQ -> registrador de req sobe: no mínimo
+    // (SYNC_STAGES + 2) ciclos entre a descida de ACK e a próxima subida de REQ.
+    realtime t_ack_fall = 0;
+    always @(negedge ack) t_ack_fall = $realtime;
+
     always @(posedge req) begin
         if (ack)           fail("REQ subiu com ACK ainda ativo");
+        if (rst_n && hs_count > 0 &&
+            ($realtime - t_ack_fall < (SYNC_STAGES + 2) * period_a - 0.001))
+            fail($sformatf("REQ subiu só %0.3f ns depois de ACK cair (mínimo %0d ciclos de CLK_A: sincronizador ausente ou curto?)",
+                           $realtime - t_ack_fall, SYNC_STAGES + 2));
         if (in_count < N)  fail($sformatf("REQ subiu com só %0d palavras capturadas", in_count));
         if (hs_count >= N) fail("REQ subiu depois do 16o handshake");
         // tx_data foi carregado em S_LOAD, 1 ciclo de CLK_A antes de S_REQ
@@ -220,6 +249,15 @@ module tb_sender #(
     // ------------------------------------------------------------------
     // Tarefas auxiliares
     // ------------------------------------------------------------------
+    // Estado da FSM para as mensagens de travamento ("?" na netlist)
+    function automatic string state_name;
+`ifdef NETLIST
+        return "?";
+`else
+        return dut.state.name();
+`endif
+    endfunction
+
     task automatic new_test(input string name);
         test_name = name;
         in_count  = 0;
@@ -241,7 +279,9 @@ module tb_sender #(
         if (in_ready !== 1'b0) fail("IN_READY deveria ser 0 em reset");
         if (req      !== 1'b0) fail("REQ deveria ser 0 em reset");
         if (tx_data  !== '0)   fail("tx_data deveria ser 0 em reset");
+`ifndef NETLIST
         if (dut.state !== dut.S_CAPTURE) fail("estado deveria ser S_CAPTURE em reset");
+`endif
     endtask
 
     // Solta o reset logo após uma borda de CLK_A (o que o reset_sync do topo
@@ -296,10 +336,12 @@ module tb_sender #(
         end
         if (hs_count != N) begin
             fail($sformatf("travou: in_count = %0d, rx_count = %0d, hs_count = %0d, estado = %s",
-                           in_count, rx_count, hs_count, dut.state.name()));
+                           in_count, rx_count, hs_count, state_name()));
         end else begin
             repeat (6) @(posedge CLK_A);
+`ifndef NETLIST
             if (dut.state !== dut.S_DONE) fail("Sender não chegou a S_DONE");
+`endif
             if (req      !== 1'b0)        fail("REQ ativo depois do 16o handshake");
             if (in_ready !== 1'b0)        fail("IN_READY ativo em S_DONE");
         end
@@ -339,7 +381,9 @@ module tb_sender #(
         data_in  <= 16'hDEAD;
         repeat (20) @(posedge CLK_A);
         in_valid <= 1'b0;
+`ifndef NETLIST
         if (dut.state !== dut.S_DONE) fail("Sender saiu de S_DONE sem reset");
+`endif
         if (req !== 1'b0)             fail("REQ ativo em S_DONE");
         check_counts();
 
@@ -378,8 +422,14 @@ module tb_sender #(
         rst_n = 1'b0;                          // in_valid continua 1
         #0.01;
         check_reset_values();
-        repeat (5) @(posedge CLK_A);           // in_valid = 1 por 5 bordas em reset
-        if (in_count != 7) fail("palavra capturada durante o reset");
+        repeat (5) begin                       // in_valid = 1 por 5 bordas em reset
+            @(posedge CLK_A);
+            #0.1;
+            if (in_ready !== 1'b0) fail("IN_READY ativo durante o reset");
+`ifndef NETLIST
+            if (dut.wr_cnt !== '0) fail($sformatf("wr_cnt = %0d durante o reset", dut.wr_cnt));
+`endif
+        end
         new_test("S3b recomeço após o reset");
         gen_words(0);
         release_reset();
@@ -429,7 +479,7 @@ module tb_sender #(
     initial begin
         #400_000;
         fail($sformatf("timeout da simulação: in_count = %0d, rx_count = %0d, hs_count = %0d, estado = %s",
-                       in_count, rx_count, hs_count, dut.state.name()));
+                       in_count, rx_count, hs_count, state_name()));
         $display("\n==============================================");
         $display("  FALHA: %0d erro(s)", errors);
         $display("==============================================\n");
