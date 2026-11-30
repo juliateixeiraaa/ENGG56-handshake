@@ -24,7 +24,7 @@ O alvo `sim` compila com `iverilog -g2012 -Wall` e só retorna sucesso se o log 
 |---|---|---|---|---|---|
 | T1 reset inicial | 4,0 / 5,7 ns | — | reset assíncrono, soltura em instante qualquer | valores de reset e liberação síncrona em cada domínio | OK |
 | T2 fluxo sem esperas | 4,0 / 5,7 ns | `A500+i` | `IN_VALID` e `OUT_READY` sempre ativos; depois `IN_VALID=1` com `DEAD` por mais 10 ciclos | vazão máxima; 17ª palavra ignorada (`IN_READY=0`) | 16/16 OK |
-| T3 reset no meio do handshake | 4,0 / 5,7 ns | walking one | `RESET_N` cai após o 5º handshake, em instante não alinhado (+3,141 ns) | reset assíncrono com REQ/ACK em curso | OK |
+| T3 reset no meio do handshake | 4,0 / 5,7 ns | walking one | `RESET_N` cai 3,141 ns depois da subida do 5º ACK (`hs_count == 5`), no meio do 5º handshake e fora das bordas de clock | reset assíncrono com REQ/ACK em curso | OK |
 | T4 esperas aleatórias | 10,0 / 14,3 ns | aleatórios | até 4 ciclos ociosos em `IN_VALID`; `OUT_READY` ativo 35% dos ciclos | backpressure nas duas pontas | 16/16 OK |
 | T5 clocks invertidos | 23,3 / 7,0 ns | aleatórios | até 3 ciclos ociosos; `OUT_READY` 50% | CLK_A lento, CLK_B rápido (razão ~3,3 invertida) | 16/16 OK |
 | T6 clocks quase iguais | 10,0 / 10,1 ns | aleatórios | sem esperas | fase relativa escorrega 0,1 ns por ciclo, passando por bordas quase coincidentes | 16/16 OK |
@@ -39,7 +39,7 @@ Monitores sempre ligados (contam erro em qualquer cenário):
 - **Estabilidade da saída:** `DATA_OUT` e `OUT_VALID` não mudam enquanto `OUT_VALID=1` e `OUT_READY=0`.
 - **`OUT_VALID` × `RX_DONE`:** `OUT_VALID` nunca ativo antes de `RX_DONE` e sobe na mesma borda de CLK_B (decisão do grupo em 22/11, relatório seção 2.4); `RX_DONE` fica ativo até o reset.
 - **`OUT_DONE`:** só depois da 16ª palavra.
-- **Handshake de 4 fases:** REQ não sobe com ACK ativo, REQ não cai antes do ACK, ACK não cai com REQ ativo.
+- **Handshake de 4 fases:** REQ não sobe com ACK ativo, ACK não sobe sem REQ, REQ não cai antes do ACK, ACK não cai com REQ ativo. Cada subida de ACK conta um handshake (`hs_count`).
 - **Bundled-data:** `tx_data` não muda enquanto REQ ou ACK estão ativos.
 - **Reset:** `reset_sender_n` e `reset_receiver_n` ativam imediatamente e só sobem na borda do clock do próprio domínio.
 
@@ -60,7 +60,7 @@ Nos dois casos, todas as 64 palavras (16 × T2, T4, T5, T6) foram acusadas.
 
 - O critério de pronto da tarefa (TB autoverificável que imprime PASS/FAIL) está cumprido, e o TB de fato reprova erros de ordem e de conteúdo.
 - O sistema transfere corretamente as 16 palavras com clocks independentes nas razões testadas (≈ 1,4, ≈ 1/3,3 e ≈ 1,01), com e sem backpressure, e se recupera de reset assíncrono no meio do handshake.
-- Os testbenches unitários do Sender e do Receiver estão em PRs separados (`tb-sender`, `tb-receiver`) e não fazem parte desta verificação.
+- Os testbenches unitários do Sender e do Receiver estão em PRs separados ([#6 — Testbench unitário do Sender](https://github.com/juliateixeiraaa/ENGG56-handshake/pull/6) e [#8 — Testbench unitário do Receiver](https://github.com/juliateixeiraaa/ENGG56-handshake/pull/8)) e não fazem parte desta verificação.
 
 <details>
 <summary>Log completo (<code>Simulacao/sim.log</code>, resumido)</summary>
