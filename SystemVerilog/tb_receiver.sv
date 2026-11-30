@@ -38,7 +38,9 @@
 //   -P tb_receiver.SYNC_STAGES=K   FFs dos sincronizadores (padrão 2)
 //   -DNETLIST                      para simular a netlist pós-síntese: pula as
 //                                  checagens que olham dentro do DUT (estado e mem)
-//                                  e não passa parâmetros ao receiver
+//                                  e não passa parâmetros ao receiver. O SYNC_STAGES
+//                                  do TB tem de ser o mesmo usado na síntese (os
+//                                  limites das checagens do sincronizador dependem dele)
 // =============================================================================
 `timescale 1ns/1ps
 
@@ -50,8 +52,13 @@ module tb_receiver #(
     localparam int N = 16;
 
     // Ciclos de CLK_B que wait_done espera antes de declarar travamento
-    // (o cenário mais longo, R5, usa ~800 ciclos)
+    // (o cenário mais longo, R5, usa até ~830 ciclos com SYNC_STAGES = 2 e
+    // ~1160 com SYNC_STAGES = 4, medidos com várias sementes)
     localparam int DONE_TIMEOUT = 4000;
+
+    // Com um bug persistente, para a simulação depois de MAX_ERRORS erros
+    // para o log continuar legível
+    localparam int MAX_ERRORS = 20;
 
     // ------------------------------------------------------------------
     // Semente: todas as escolhas aleatórias passam por rnd()
@@ -127,6 +134,12 @@ module tb_receiver #(
     task automatic fail(input string msg);
         errors++;
         $display("[%0t] ERRO (%s): %s", $time, test_name, msg);
+        if (errors >= MAX_ERRORS) begin
+            $display("\n==============================================");
+            $display("  FALHA: %0d erro(s); simulação interrompida (limite MAX_ERRORS)", errors);
+            $display("==============================================\n");
+            $finish;
+        end
     endtask
 
     // ------------------------------------------------------------------
