@@ -23,8 +23,9 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 │   ├── receiver.sv           bloco Receiver (CLK_B)
 │   ├── handshake_top.sv      módulo de topo
 │   ├── tb_handshake_top.sv   testbench do topo (6 cenários + verificações automáticas)
-│   └── tb_sender.sv          testbench unitário do Sender (6 cenários)
-├── Simulacao/                saídas da simulação (.vcd, sim.log, sim_sender.log)
+│   ├── tb_sender.sv          testbench unitário do Sender (6 cenários)
+│   └── tb_receiver.sv        testbench unitário do Receiver (6 cenários)
+├── Simulacao/                saídas da simulação (.vcd, sim.log, sim_sender.log, sim_receiver.log)
 ├── SinteseLogica/            saídas do Yosys
 ├── SinteseFisica/            saídas do OpenROAD (results/, reports/, logs/)
 ├── scripts/
@@ -252,6 +253,34 @@ cd Simulacao && vvp -n tb_sender_net.vvp +seed=1
 ```
 
 O `simcells.v` (modelos das células genéricas do Yosys) fica em `share/yosys/` da mesma instalação do executável `yosys` (`<prefixo>/bin/yosys` → `<prefixo>/share/yosys/simcells.v`). Não usamos `yosys-config --datdir` porque nem toda instalação traz esse comando (o Yosys do apt, no Ubuntu, não traz). A netlist `Simulacao/*_net.v` fica fora do git e é apagada pelo `make -f Makefile.simulation clean`.
+
+### Testbench unitário do Receiver
+
+`make -f Makefile.simulation sim_receiver` simula só o `receiver.sv` (log em `Simulacao/sim_receiver.log`). O lado do Sender é um modelo comportamental em CLK_A: sincroniza `ack` com `SYNC_STAGES` flip-flops, faz o handshake de 4 fases com atrasos aleatórios e deixa lixo aleatório em `tx_data` fora da janela do handshake.
+
+Opções: as mesmas do Sender, `SEED=N` (padrão 1) e `SYNC_STAGES=K` (padrão 2). Exemplo: `make -f Makefile.simulation sim_receiver SEED=42 SYNC_STAGES=3`.
+
+| Cenário | O que testa |
+|---------|-------------|
+| R1 | valores durante o reset (`ack`, `rx_done`, `out_valid`, `out_done`, estado `S_WAIT_REQ`) e após a liberação |
+| R2 | fluxo sem esperas (CLK_A = 4,0 ns, CLK_B = 5,7 ns) com `out_ready = 1` desde antes de `RX_DONE`; um `req` extra depois de `OUT_DONE` é ignorado e o Receiver fica em `S_FIM` |
+| R3 | reset com `req` e `ack` ativos no 6º handshake, fora das bordas de clock; depois, transferência completa desde o início |
+| R4 | reset durante a leitura (depois da 8ª palavra entregue); depois, transferência completa desde o início |
+| R5 | esperas aleatórias no Sender (até 6 ciclos) e `out_ready` ativo 35% do tempo; CLK_A = 23,3 ns lento, CLK_B = 7,0 ns rápido |
+| R6 | clocks quase iguais (10,0 / 10,1 ns) com `out_ready` ativo só 20% do tempo |
+
+Monitores checam: `ack` só sobe com `req` ativo e só cai depois de `req` cair, no máximo 16 vezes; `ack` sobe e cai pelo menos `SYNC_STAGES` ciclos de CLK_B depois de `req` subir e cair (sincronizador do REQ presente e com o número certo de FFs); `rx_done` só depois do 16º handshake e permanente; `out_valid` nunca antes de `rx_done` e subindo na mesma borda; `data_out`/`out_valid` estáveis com `out_ready = 0`; as 16 palavras saem na ordem; `out_done` só depois da 16ª palavra aceita e com `out_valid = 0`; ao final, estado `S_FIM` e as 16 posições de `mem` corretas. Todas as esperas têm limite de ciclos: se o Receiver travar, o erro diz onde parou (contadores e estado). Com 20 erros a simulação é interrompida, para o log continuar legível.
+
+Para simular a netlist pós-síntese do Receiver, compile o TB com `-DNETLIST`: as checagens que olham dentro do DUT (estado e `mem`) são puladas e o `receiver` é instanciado sem parâmetros. As demais checagens usam só as portas. Como no Sender, o número de FFs do sincronizador já vem fixado pela síntese, então o `SYNC_STAGES` do TB tem de ser o mesmo da síntese; com valores diferentes aparecem erros falsos de "sincronizador curto".
+
+```bash
+# netlist genérica do Yosys (SYNC_STAGES padrão = 2) e simulação
+yosys -p "read_verilog -sv SystemVerilog/cdc_sync.sv SystemVerilog/receiver.sv; synth -top receiver; write_verilog -noattr Simulacao/receiver_net.v"
+SIMCELLS=$(dirname "$(readlink -f "$(command -v yosys)")")/../share/yosys/simcells.v
+iverilog -g2012 -DNETLIST -s tb_receiver -P tb_receiver.SYNC_STAGES=2 -o Simulacao/tb_receiver_net.vvp \
+    Simulacao/receiver_net.v "$SIMCELLS" SystemVerilog/tb_receiver.sv
+cd Simulacao && vvp -n tb_receiver_net.vvp +seed=1
+```
 
 ## Entregáveis (checklist)
 

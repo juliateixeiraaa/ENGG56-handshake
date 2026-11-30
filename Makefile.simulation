@@ -18,20 +18,28 @@ GTKW    := scripts/ondas.gtkw
 SND_RTL := SystemVerilog/cdc_sync.sv SystemVerilog/sender.sv
 SND_TB  := SystemVerilog/tb_sender.sv
 SND_VVP := $(SIM_DIR)/tb_sender.vvp
-SEED        ?= 1     # semente do tb_sender (+seed=N)
-SYNC_STAGES ?= 2     # FFs do sincronizador do ACK no tb_sender
 
-.PHONY: help compile sim wave run sim_sender clean
+# Testbench unitário do Receiver
+RCV_RTL := SystemVerilog/cdc_sync.sv SystemVerilog/receiver.sv
+RCV_TB  := SystemVerilog/tb_receiver.sv
+RCV_VVP := $(SIM_DIR)/tb_receiver.vvp
+
+# Opções dos testbenches unitários (tb_sender e tb_receiver)
+SEED        ?= 1     # semente (+seed=N)
+SYNC_STAGES ?= 2     # FFs dos sincronizadores
+
+.PHONY: help compile sim wave run sim_sender sim_receiver clean
 
 help:
 	@echo "Uso: make -f Makefile.simulation <alvo>"
-	@echo "  compile  compila RTL + testbench (iverilog -g2012)"
-	@echo "  sim      executa a simulação (log em $(SIM_DIR)/sim.log, ondas em $(VCD))"
-	@echo "  wave     abre o GTKWave com os sinais principais já organizados"
-	@echo "  run      sim + wave"
-	@echo "  sim_sender  testbench unitário do Sender (log em $(SIM_DIR)/sim_sender.log)"
-	@echo "              opções: SEED=N (padrão 1), SYNC_STAGES=K (padrão 2)"
-	@echo "  clean    apaga os arquivos gerados em $(SIM_DIR)/"
+	@echo "  compile       compila RTL + testbench (iverilog -g2012)"
+	@echo "  sim           executa a simulação (log em $(SIM_DIR)/sim.log, ondas em $(VCD))"
+	@echo "  wave          abre o GTKWave com os sinais principais já organizados"
+	@echo "  run           sim + wave"
+	@echo "  sim_sender    testbench unitário do Sender (log em $(SIM_DIR)/sim_sender.log)"
+	@echo "  sim_receiver  testbench unitário do Receiver (log em $(SIM_DIR)/sim_receiver.log)"
+	@echo "                opções dos dois: SEED=N (padrão 1), SYNC_STAGES=K (padrão 2)"
+	@echo "  clean         apaga os arquivos gerados em $(SIM_DIR)/"
 
 compile: $(VVP)
 
@@ -56,6 +64,13 @@ sim_sender: $(SND_RTL) $(SND_TB) | $(SIM_DIR)
 	         -o $(SND_VVP) $(SND_RTL) $(SND_TB)
 	cd $(SIM_DIR) && vvp -n tb_sender.vvp +seed=$(strip $(SEED)) | tee sim_sender.log
 	@grep -q "TODOS OS TESTES PASSARAM" $(SIM_DIR)/sim_sender.log
+
+# Recompila sempre: SYNC_STAGES entra na elaboração (-P)
+sim_receiver: $(RCV_RTL) $(RCV_TB) | $(SIM_DIR)
+	iverilog -g2012 -Wall -s tb_receiver -P tb_receiver.SYNC_STAGES=$(strip $(SYNC_STAGES)) \
+	         -o $(RCV_VVP) $(RCV_RTL) $(RCV_TB)
+	cd $(SIM_DIR) && vvp -n tb_receiver.vvp +seed=$(strip $(SEED)) | tee sim_receiver.log
+	@grep -q "TODOS OS TESTES PASSARAM" $(SIM_DIR)/sim_receiver.log
 
 clean:
 	rm -f $(SIM_DIR)/*.vvp $(SIM_DIR)/*.vcd $(SIM_DIR)/*.log $(SIM_DIR)/*_net.v
