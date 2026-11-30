@@ -2,6 +2,7 @@
 Simulacao/*.vvp
 Simulacao/*.vcd
 Simulacao/*.fst
+Simulacao/*_net.v
 
 # Saídas intermediárias pesadas do ORFS (mantenha reports/, logs/ e o GDS final)
 SinteseFisica/objects/
