@@ -30,6 +30,7 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 ├── SinteseFisica/            saídas do OpenROAD (results/, reports/, logs/)
 ├── scripts/
 │   ├── ondas.gtkw            sinais do GTKWave já organizados
+│   ├── t3_reset.gtkw         mesmos sinais, na janela do reset do T3
 │   └── compare_platforms.py  tabela comparativa Nangate45 x Sky130HD
 ├── docs/
 │   ├── relatorio.md          esqueleto do relatório técnico
