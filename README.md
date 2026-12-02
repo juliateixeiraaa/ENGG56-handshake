@@ -30,12 +30,16 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 ├── SinteseFisica/            saídas do OpenROAD (results/, reports/, logs/)
 ├── scripts/
 │   ├── ondas.gtkw            sinais do GTKWave já organizados
+│   ├── t1_reset.gtkw         mesmos sinais, na janela da liberação do reset do T1
+│   ├── t2_handshake.gtkw     mesmos sinais, no 1º handshake REQ/ACK do T2
+│   ├── t2_fluxo.gtkw         mesmos sinais, no fluxo completo do T1 e T2
 │   ├── t3_reset.gtkw         mesmos sinais, na janela do reset do T3
 │   ├── t4_entrada.gtkw       mesmos sinais, na janela das esperas de entrada do T4
 │   ├── t4_saida.gtkw         mesmos sinais, na janela das esperas de saída do T4
 │   └── compare_platforms.py  tabela comparativa Nangate45 x Sky130HD
 ├── docs/
 │   ├── relatorio.md          esqueleto do relatório técnico
+│   ├── formas_de_onda.md     índice dos prints do GTKWave com legendas
 │   └── img/                  prints de ondas e layouts
 ├── config.mk                 configuração do ORFS (duas plataformas)
 ├── handshake.sdc             restrições de temporização (CLK_A, CLK_B, CDC)
