@@ -116,13 +116,16 @@ _Identificar na netlist (view_rtl / view_mapped / view_orfs):_
 | Período CLK_A (ns) | 4,0 | 10,0 |
 | Período CLK_B (ns) | 5,7 | 14,3 |
 | Atraso de E/S | 20% do período | 20% do período |
-| Orçamento CDC (`set_max_delay`) | 4,0 ns | 10,0 ns |
+| Orçamento `req`/`ack` (`set_max_delay`) | 4,0 ns | 10,0 ns |
+| Orçamento `tx_data` (`set_max_delay`) | 4,0 ns | 10,0 ns |
+| Janela do handshake para `tx_data` (T_A + 2·T_B) | 15,4 ns | 38,6 ns |
 
-**Exceções de temporização adotadas:**
+**Exceções de temporização adotadas** (justificativa completa em [`sdc_cdc.md`](sdc_cdc.md)):
 1. `set_false_path -from RESET_N`: entrada assíncrona; deassertion re-sincronizada. Os caminhos reset_sync → flip-flops continuam analisados (recovery/removal).
-2. `set_max_delay` entre CLK_A e CLK_B (setup): os caminhos `req`, `ack` e `tx_data` **continuam na análise**, com orçamento igual ao menor período.
-3. `set_false_path -hold` entre os domínios: não há relação de fase, a checagem de hold não tem significado.
-4. **Não** foi usado `set_clock_groups -asynchronous`, pois removeria todos os caminhos entre domínios (inclusive o barramento de dados).
+2. `set_max_delay -ignore_clock_latency` **só** nos sincronizadores: `u_sender.req → u_receiver.u_req_sync` e `u_receiver.ack → u_sender.u_ack_sync`, com orçamento igual ao menor período.
+3. `set_max_delay -ignore_clock_latency` no barramento `u_sender.tx_data → u_receiver.mem` (bundled-data), com orçamento igual ao menor período, bem abaixo da janela de T_A + 2·T_B que o handshake garante antes da captura.
+4. `set_false_path -hold` só nesses três caminhos: não há relação de fase, e o protocolo mantém `tx_data` estável até a captura.
+5. **Não** foi usado `set_clock_groups -asynchronous` nem exceção de clock para clock: eles pegariam qualquer caminho entre os domínios, inclusive um cruzamento criado por engano. A netlist tem exatamente esses três cruzamentos (`make -f Makefile.synth cdc`); qualquer outro fica com a análise padrão e aparece como violação.
 
 ### 5.2 Etapas do fluxo
 _Prints do floorplan, placement, CTS e roteamento (Nangate45 e Sky130HD)._
@@ -150,6 +153,7 @@ bibliotecas, altura das células, número de camadas metálicas)._
 - _O STA analisa caminhos entre flip-flops com relação de clock conhecida; entre clocks assíncronos o resultado de setup/hold "padrão" não tem significado físico, por isso as exceções da seção 5.1._
 - _O STA não modela metaestabilidade nem prova MTBF; não verifica se o sinal que cruza vem de flip-flop, se há reconvergência ou se o protocolo bundled-data é respeitado._
 - _`set_max_delay` garante só um limite de atraso de fio/lógica; a correção do protocolo depende da arquitetura e foi demonstrada por simulação._
+- _O tempo de resolução da metaestabilidade vem do caminho `sync_ff[0] → sync_ff[1]` (mesmo domínio), não do fio que cruza; o STA mostra só o slack desse caminho, sem calcular o MTBF (ver `sdc_cdc.md`, seção 4a)._
 - _Ferramentas de CDC dedicadas não estavam disponíveis na VM._
 
 ## 7. Dificuldades encontradas

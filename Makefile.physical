@@ -17,11 +17,14 @@ ENV  := $(if $(wildcard $(ORFS_DIR)/env.sh),source $(ORFS_DIR)/env.sh >/dev/null
 ORFS  = $(ENV) $(MAKE) -C $(FLOW_DIR) DESIGN_CONFIG=$(CURDIR)/config.mk \
         WORK_HOME=$(CURDIR)/$(WORK) PLATFORM=$(PLATFORM)
 
+LIB_nangate45 := $(FLOW_DIR)/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib
+LIB_sky130hd  := $(FLOW_DIR)/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+
 REP_DIR = $(WORK)/reports/$(PLATFORM)/$(NICK)/base
 LOG_DIR = $(WORK)/logs/$(PLATFORM)/$(NICK)/base
 RES_DIR = $(WORK)/results/$(PLATFORM)/$(NICK)/base
 
-.PHONY: help synth floorplan place cts grt route finish all both gui reports compare clean
+.PHONY: help synth floorplan place cts grt route finish all both gui reports sta_cdc compare clean
 
 help:
 	@echo "Uso: make -f Makefile.physical <alvo> [PLATFORM=nangate45|sky130hd]"
@@ -30,6 +33,7 @@ help:
 	@echo "  both      fluxo completo nas duas plataformas ($(PLATFORMS))"
 	@echo "  gui       abre o OpenROAD GUI (STAGE=floorplan|place|cts|grt|route|final)"
 	@echo "  reports   mostra área, utilização, WNS/TNS e lista os relatórios"
+	@echo "  sta_cdc   STA só dos caminhos de CDC (req, ack, tx_data) -> $(REP_DIR)/cdc_sta.rpt"
 	@echo "  compare   gera docs/comparacao_plataformas.md com as duas plataformas"
 	@echo "  clean     apaga os resultados da PLATFORM atual"
 	@echo "Layout final: $(RES_DIR)/6_final.gds"
@@ -51,6 +55,13 @@ reports:
 	  echo; echo "== Resumo (6_finish.rpt)"; \
 	  grep -iE "design area|^tns|^wns|worst slack|total negative|utilization" $(REP_DIR)/6_finish.rpt; fi
 	@echo; echo "== Logs em $(LOG_DIR)"; ls -1 $(LOG_DIR) 2>/dev/null || true
+
+# Relatório de STA dos três cruzamentos de domínio (rodar depois de finish)
+sta_cdc:
+	@test -f $(RES_DIR)/6_final.odb || { echo "Rode antes: make -f Makefile.physical finish PLATFORM=$(PLATFORM)"; exit 1; }
+	@mkdir -p $(REP_DIR)
+	$(ENV) CDC_LIB=$(LIB_$(PLATFORM)) RES_DIR=$(CURDIR)/$(RES_DIR) \
+	  openroad -no_splash -exit scripts/sta_cdc.tcl | tee $(REP_DIR)/cdc_sta.rpt
 
 compare:
 	python3 scripts/compare_platforms.py $(WORK) $(NICK) $(PLATFORMS) > docs/comparacao_plataformas.md

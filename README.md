@@ -36,10 +36,13 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 │   ├── t3_reset.gtkw         mesmos sinais, na janela do reset do T3
 │   ├── t4_entrada.gtkw       mesmos sinais, na janela das esperas de entrada do T4
 │   ├── t4_saida.gtkw         mesmos sinais, na janela das esperas de saída do T4
-│   └── compare_platforms.py  tabela comparativa Nangate45 x Sky130HD
+│   ├── compare_platforms.py  tabela comparativa Nangate45 x Sky130HD
+│   ├── cdc_scan.py           lista os caminhos entre CLK_A e CLK_B na netlist
+│   └── sta_cdc.tcl           STA só dos caminhos de CDC no layout final
 ├── docs/
 │   ├── relatorio.md          esqueleto do relatório técnico
 │   ├── formas_de_onda.md     índice dos prints do GTKWave com legendas
+│   ├── sdc_cdc.md            justificativa de cada restrição do SDC
 │   └── img/                  prints de ondas e layouts
 ├── config.mk                 configuração do ORFS (duas plataformas)
 ├── handshake.sdc             restrições de temporização (CLK_A, CLK_B, CDC)
@@ -187,6 +190,20 @@ stateDiagram-v2
 6. Confira onde está o OpenROAD-flow-scripts na VM (o guia cita `OpenROAD-flow-scripts/flow/platforms`). Se não for `~/OpenROAD-flow-scripts`, passe o caminho nos comandos: `ORFS_DIR=/caminho/para/OpenROAD-flow-scripts`.
 7. **Compare nossos Makefiles com os do `~/ENGG56/Exemplo/`.** Os nossos seguem os mesmos alvos do guia, mas foram escritos sem acesso aos originais; se algum caminho ou variável for diferente na VM, ajuste com base no Exemplo.
 
+### Sem a VM: imagem Docker do ORFS
+
+Se a VM não estiver acessível, a imagem oficial do OpenROAD-flow-scripts roda o mesmo fluxo (OpenROAD, Yosys, Nangate45 e Sky130HD). A versão é mais nova que a da VM; anote isso no relatório se usar os resultados.
+
+```bash
+docker pull openroad/orfs:latest
+cd ~/ENGG56-handshake
+docker run --rm -it -u $(id -u):$(id -g) -v "$PWD":/work -w /work openroad/orfs:latest bash
+# dentro do container:
+source /OpenROAD-flow-scripts/env.sh
+export ORFS_DIR=/OpenROAD-flow-scripts
+make -f Makefile.physical finish            # e os demais comandos da tabela abaixo
+```
+
 ## Como rodar
 
 Todos os comandos na raiz do projeto. Rodar um Makefile sem alvo mostra a ajuda.
@@ -197,11 +214,13 @@ Todos os comandos na raiz do projeto. Rodar um Makefile sem alvo mostra a ajuda.
 | 2 | `make -f Makefile.synth view_rtl MOD=sender` | RTL otimizado (genérico) |
 | 3 | `make -f Makefile.synth view_mapped MOD=cdc_sync` | Mapeamento independente |
 | 4 | `make -f Makefile.synth stat` | Relatório de células do Yosys → `SinteseLogica/` |
+| 4b | `make -f Makefile.synth cdc` | Caminhos entre CLK_A e CLK_B (devem ser só `req`, `ack` e `tx_data`) |
 | 5 | `make -f Makefile.physical synth` | Síntese do ORFS |
 | 6 | `make -f Makefile.synth view_orfs` | Netlist usada no fluxo físico |
 | 7 | `make -f Makefile.physical floorplan` / `place` / `cts` / `grt` / `route` / `finish` | Fluxo físico |
 | 8 | `make -f Makefile.physical gui` | Layout no OpenROAD GUI |
 | 9 | `make -f Makefile.physical reports` | Área, utilização, WNS/TNS |
+| 10 | `make -f Makefile.physical sta_cdc` | STA dos três caminhos de CDC → `cdc_sta.rpt` |
 
 **Segunda plataforma (Sky130HD):** acrescente `PLATFORM=sky130hd` a qualquer comando de síntese ou físico, ou rode as duas de uma vez:
 
