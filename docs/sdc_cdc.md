@@ -26,7 +26,7 @@ make -f Makefile.synth cdc                     # Nangate45 -> SinteseLogica/cdc_
 make -f Makefile.synth cdc PLATFORM=sky130hd   # Sky130HD  -> SinteseLogica/cdc_sky130hd.txt
 ```
 
-Saída (igual nas duas plataformas):
+Saída (Yosys 0.68+post, o da imagem Docker da seção [Conferência no OpenROAD](#conferência-no-openroad); o Yosys 0.71 dá a mesma saída; os cruzamentos são iguais nas duas plataformas):
 
 ```
 563 flip-flops analisados
@@ -37,9 +37,11 @@ CLK_B -> CLK_A: 1 caminhos
      1x  u_receiver.ack  ->  u_sender.u_ack_sync.sync_ff[*]  (pino D)
 ```
 
+As contagens de flip-flops e de instâncias dependem da versão do Yosys: com o Yosys 0.33, por exemplo, saem 561 flip-flops e 1828 (Nangate45) / 1403 (Sky130HD) instâncias. Os três cruzamentos e o número de células que cada padrão do SDC pega não mudam.
+
 São 256 caminhos de barramento porque cada um dos 16 bits de `tx_data` vai para as 16 palavras de `mem`. O `scripts/cdc_scan.py` segue para trás a lógica que alimenta os pinos de dados e de set/reset de cada flip-flop e lista as origens com outro clock. Os caminhos de `RESET_N` partem de uma porta e não de um flip-flop, por isso não aparecem (eles têm exceção própria, item 3 abaixo).
 
-Os padrões do SDC selecionam exatamente estes flip-flops na netlist (conferido com todas as 1746 instâncias):
+Os padrões do SDC selecionam exatamente estes flip-flops na netlist (conferido com todas as 1746 instâncias da netlist da Nangate45, contadas com o Yosys 0.71):
 
 | Padrão no SDC | Células | O que é |
 |---|---|---|
@@ -100,14 +102,14 @@ Como e₁ não vem antes de `req` chegar, a captura acontece pelo menos **T_A + 
 | Orçamento do barramento (ns) | 4,0 | 10,0 |
 | Sobra (ns) | 11,4 | 28,6 |
 
-O orçamento ficou no menor período, bem abaixo da janela. A sobra cobre a diferença de latência entre as árvores de clock, que o `-ignore_clock_latency` tira da conta. O SDC confere que o orçamento cabe na janela e para o fluxo se alguém mudar os períodos de um jeito que quebre essa relação. A variável `sync_stages` do SDC precisa acompanhar o parâmetro `SYNC_STAGES` do RTL; ela só entra nessa conferência.
+O orçamento ficou no menor período, bem abaixo da janela. A sobra cobre a diferença de latência entre as árvores de clock, que o `-ignore_clock_latency` tira da conta. Com o orçamento definido como min(T_A, T_B), ele cabe na janela para qualquer par de períodos, porque min(T_A, T_B) ≤ T_A < T_A + 2·T_B. Por isso a conferência do SDC (`if {$bus_budget >= $bus_window}`) não dispara mudando só os períodos; ela protege apenas contra alguém trocar `bus_budget` por outro valor na mão. A variável `sync_stages` do SDC fica em 2 de propósito: o RTL exige `SYNC_STAGES` ≥ 2 e, com mais estágios, a janela só cresce, então 2 é o pior caso e ela não precisa acompanhar o parâmetro do RTL.
 
 ### 4c. `set_false_path -hold` nos mesmos três caminhos
 
 Entre clocks sem relação de fase a checagem de hold também não tem significado:
 
 - nos sincronizadores, um valor que chega "cedo demais" é só mais um caso de amostragem assíncrona, tratado pela cadeia de 2 flip-flops;
-- no barramento, `tx_data` só muda de novo em S_LOAD, depois de o Sender ver `ack_s` cair, ou seja, muito depois de o Receiver ter capturado a palavra (a captura acontece antes de `ack` subir).
+- no barramento, `tx_data` só muda de novo em S_LOAD, depois de o Sender ver `ack_s` cair, ou seja, muito depois de o Receiver ter capturado a palavra (a escrita em `mem` acontece na mesma borda de CLK_B em que `ack` sobe; no T3, as duas em 1613,95 ns).
 
 Sem a exceção, o reparo de hold do fluxo colocaria buffers inúteis nesses caminhos. Ela vale só para os três, e o hold do resto do design continua sendo verificado.
 
@@ -130,11 +132,17 @@ Como `u_receiver.state` não está no `-to` de nenhuma exceção, esse caminho f
 
 ## Conferência no OpenROAD
 
-Rodado em 03/12/2026 na imagem Docker oficial do ORFS (`openroad/orfs:latest`, digest `sha256:256680c3b7e7…`, Yosys 0.68+post), porque a VM ASIC estava inacessível. A versão é mais nova que a da VM: área e slacks podem mudar um pouco lá.
+Rodado em 03/12/2026 na imagem Docker oficial do ORFS, porque a VM ASIC estava inacessível. É a **rodada oficial** do projeto. A imagem fica fixada pelo digest, para a rodada sair idêntica em qualquer máquina (a Júlia reproduziu os mesmos números com ela):
+
+- imagem: `openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253` (era a `openroad/orfs:latest` em 03/12);
+- Yosys 0.68+post.
+
+A versão é mais nova que a da VM: lá, área e slacks podem sair um pouco diferentes.
 
 ```bash
 cd ~/ENGG56-handshake
-docker run --rm -it -u $(id -u):$(id -g) -v "$PWD":/work -w /work openroad/orfs:latest bash
+docker run --rm -it -u $(id -u):$(id -g) -v "$PWD":/work -w /work \
+  openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253 bash
 # dentro do container:
 source /OpenROAD-flow-scripts/env.sh
 export ORFS_DIR=/OpenROAD-flow-scripts

@@ -192,12 +192,13 @@ stateDiagram-v2
 
 ### Sem a VM: imagem Docker do ORFS
 
-Se a VM não estiver acessível, a imagem oficial do OpenROAD-flow-scripts roda o mesmo fluxo (OpenROAD, Yosys, Nangate45 e Sky130HD). A versão é mais nova que a da VM; anote isso no relatório se usar os resultados.
+Se a VM não estiver acessível, a imagem oficial do OpenROAD-flow-scripts roda o mesmo fluxo (OpenROAD, Yosys, Nangate45 e Sky130HD). A rodada oficial do projeto (03/12) usou a imagem abaixo, fixada pelo digest para os resultados saírem idênticos; ela é mais nova que a VM (ver `docs/sdc_cdc.md`).
 
 ```bash
-docker pull openroad/orfs:latest
+ORFS_IMG=openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253
+docker pull $ORFS_IMG
 cd ~/ENGG56-handshake
-docker run --rm -it -u $(id -u):$(id -g) -v "$PWD":/work -w /work openroad/orfs:latest bash
+docker run --rm -it -u $(id -u):$(id -g) -v "$PWD":/work -w /work $ORFS_IMG bash
 # dentro do container:
 source /OpenROAD-flow-scripts/env.sh
 export ORFS_DIR=/OpenROAD-flow-scripts

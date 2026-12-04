@@ -10,8 +10,10 @@
 set clk_a_period [expr {[info exists ::env(CLK_A_PERIOD)] ? $::env(CLK_A_PERIOD) : 4.0}]
 set clk_b_period [expr {[info exists ::env(CLK_B_PERIOD)] ? $::env(CLK_B_PERIOD) : 5.7}]
 
-# Flip-flops dos sincronizadores (parâmetro SYNC_STAGES do RTL). Só entra na
-# conta da janela do barramento (seção 5); não muda nenhuma restrição.
+# Flip-flops dos sincronizadores. Só entra na conta da janela do barramento
+# (seção 4b) e não muda nenhuma restrição. Fica em 2 de propósito: o RTL exige
+# SYNC_STAGES >= 2 e, com mais estágios, a janela só cresce, então 2 é o pior
+# caso e não precisa acompanhar o parâmetro do RTL.
 set sync_stages 2
 
 # -----------------------------------------------------------------------------
@@ -114,6 +116,9 @@ set_max_delay $sync_budget -ignore_clock_latency -from $ack_src -to $ack_dst
 #    Orçamento = menor período, bem abaixo da janela: a sobra cobre a
 #    diferença de latência entre as árvores de clock, que -ignore_clock_latency
 #    tira da conta.
+#    Com bus_budget = min(T_A, T_B) a conferência abaixo nunca falha
+#    (min(T_A, T_B) <= T_A < T_A + 2*T_B, quaisquer que sejam os períodos).
+#    Ela só protege contra alguém trocar bus_budget por outro valor na mão.
 set bus_budget [expr {min($clk_a_period, $clk_b_period)}]
 set bus_window [expr {$clk_a_period + $sync_stages * $clk_b_period}]
 
