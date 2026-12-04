@@ -27,13 +27,14 @@ ENV := $(if $(wildcard $(ORFS_DIR)/env.sh),source $(ORFS_DIR)/env.sh >/dev/null;
 ORFS_NETLIST = $(firstword $(wildcard SinteseFisica/results/$(PLATFORM)/$(NICK)/base/1_synth.v \
                                       SinteseFisica/results/$(PLATFORM)/$(NICK)/base/1_2_yosys.v))
 
-.PHONY: help view_rtl view_mapped stat synth view_orfs clean
+.PHONY: help view_rtl view_mapped stat cdc synth view_orfs clean
 
 help:
 	@echo "Uso: make -f Makefile.synth <alvo> [PLATFORM=nangate45|sky130hd] [MOD=modulo]"
 	@echo "  view_rtl     RTL otimizado (genérico) do módulo MOD (padrão: $(TOP))"
 	@echo "  view_mapped  síntese independente mapeada na biblioteca de PLATFORM"
 	@echo "  stat         relatório de células/área -> $(OUT)/yosys_stat_<plat>.txt"
+	@echo "  cdc          lista os caminhos entre CLK_A e CLK_B -> $(OUT)/cdc_<plat>.txt"
 	@echo "  synth        síntese lógica pelo ORFS (resultados em $(OUT)/)"
 	@echo "  view_orfs    abre a netlist gerada pelo fluxo físico (Makefile.physical synth)"
 	@echo "  clean        apaga $(OUT)/"
@@ -58,6 +59,17 @@ stat: | $(OUT)
 	      tee -o $(OUT)/yosys_stat_$(PLATFORM).txt stat -liberty $(LIB); \
 	      write_verilog -noattr $(OUT)/$(TOP)_$(PLATFORM)_mapped.v"
 	@echo "Relatórios em $(OUT)/yosys_stat_$(PLATFORM)*.txt"
+
+# Cruzamentos de domínio na netlist achatada. Mesma sequência do ORFS até o
+# mapeamento ("rename -wire" dá aos flip-flops o nome do registrador do RTL),
+# para que os nomes sejam os mesmos que o handshake.sdc procura.
+cdc: | $(OUT)
+	yosys -q -l $(OUT)/cdc_$(PLATFORM).log -p "read_verilog -sv $(RTL); \
+	      hierarchy -check -top $(TOP); synth -flatten -run :fine -top $(TOP); \
+	      synth -top $(TOP) -run fine: -noabc; rename -wire; opt -purge; \
+	      dfflibmap -liberty $(LIB); opt; abc -liberty $(LIB); splitnets; opt_clean -purge; \
+	      write_verilog -noattr $(OUT)/$(TOP)_$(PLATFORM)_cdc.v"
+	python3 scripts/cdc_scan.py $(OUT)/$(TOP)_$(PLATFORM)_cdc.v $(LIB) | tee $(OUT)/cdc_$(PLATFORM).txt
 
 synth: | $(OUT)
 	$(ENV) $(MAKE) -C $(FLOW_DIR) DESIGN_CONFIG=$(CURDIR)/config.mk \
