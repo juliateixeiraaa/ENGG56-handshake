@@ -91,22 +91,23 @@ OUT_DONE, (e) reset no meio da transferência._
 ## 4. Síntese lógica (Yosys)
 
 ### 4.1 Relatório de células
-_Colar o resumo de `SinteseLogica/yosys_stat_nangate45.txt` (número de células, área, tipos)._
+Síntese independente (`make -f Makefile.synth stat`, netlist achatada), Yosys 0.68+post da imagem do ORFS usada na rodada oficial. Detalhes e comandos em [`sintese_yosys.md`](sintese_yosys.md).
 
-| Recurso | Quantidade | Comentário |
-|---|---|---|
-| Flip-flops (total) | **TODO** | esperado ≈ 2×256 (memórias) + contadores + estados + sincronizadores |
-| Flip-flops com reset | **TODO** | |
-| Multiplexadores / lógica | **TODO** | |
-| Área total (µm²) | **TODO** | |
+| Recurso | Nangate45 | Sky130HD | Comentário |
+|---|---|---|---|
+| Células | 1756 | 1096 | |
+| Flip-flops (total) | 563 | 563 | 2×256 (memórias) + 16 (`tx_data`) + 4×4 (contadores) + 7 (estados) + 8 (sincronizadores) + 4 (`req`, `ack`, `rx_done`, `out_done`) |
+| Flip-flops com reset | 51 | 51 | 49 com reset e 2 com set assíncrono (bit do estado inicial de cada FSM, one-hot) |
+| Flip-flops sem reset | 512 | 512 | memórias; na Sky130HD já com enable (`edfxtp_1`) |
+| Multiplexadores | 559 `MUX2_X1` | 122 (`mux2i`, `mux4`, `mux2`) | na Nangate45, 512 são o enable de escrita das memórias |
+| Área total (µm²) | 4362,9 | 20962,6 | 59 % e 79 % em flip-flops |
 
 ### 4.2 Análise da netlist
-_Identificar na netlist (view_rtl / view_mapped / view_orfs):_
-- _registradores das memórias e o mux de leitura 16:1;_
-- _contadores (somadores de 4 bits);_
-- _registradores de estado das FSMs e codificação adotada pelo Yosys;_
-- _sincronizadores (2 DFFs em série sem lógica entre eles);_
-- _diferenças entre síntese independente e a do ORFS._
+- **Memórias:** 512 flip-flops sem reset. Na Nangate45, sem flip-flop com enable, cada bit tem um `MUX2_X1` que realimenta o valor fora da escrita; na Sky130HD o enable fica dentro do flip-flop. Os muxes de leitura 16:1 (`mem[tx_cnt]` e `mem[rd_cnt]`, 16 bits cada) viram portas AOI/OAI na síntese independente e `MUX2`/`mux4` na do ORFS.
+- **Contadores:** quatro contadores de 4 bits com reset assíncrono; na síntese do ORFS aparecem como 14 meio-somadores (`HA_X1`).
+- **FSMs:** o Yosys reconheceu as duas máquinas e as transições extraídas batem com os diagramas da seção 2.3. Ele recodificou as FSMs de binário para **one-hot** (5 e 4 bits) e removeu o bit do estado final (`S_DONE`, `S_FIM`), do qual não se sai e de que nenhuma saída depende: ficam 4 flip-flops no Sender e 3 no Receiver. O bit do estado inicial usa flip-flop com set assíncrono.
+- **Sincronizadores:** `u_req_sync`, `u_ack_sync`, `u_rst_sync_a` e `u_rst_sync_b` são cadeias de 2 flip-flops do mesmo domínio, com o Q do primeiro direto no D do segundo, sem lógica entre eles (esquemáticos em `docs/img/cdc_sync_mapped_nangate45.svg` e `docs/img/reset_sync_mapped_nangate45.svg`).
+- **Independente × ORFS (Nangate45):** os mesmos 563 flip-flops; o ORFS chega a 1912 células e 4799,4 µm² (contra 1756 e 4362,9 µm²) porque preserva os muxes de leitura (921 `MUX2_X1`) e os somadores e já insere 173 buffers de fanout. Na Sky130HD a síntese independente usou células `lpflow_*`, que o ORFS proíbe; os números finais vêm do ORFS.
 
 ## 5. Síntese física (OpenROAD)
 
