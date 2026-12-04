@@ -1,0 +1,125 @@
+# Síntese lógica (Yosys): relatório de células e inspeção da netlist
+
+Tarefa: **Yosys: síntese do topo, relatório de células e inspeção da netlist** · feita em 04/12/2026
+Base: `main` em `b952dfb` · Ferramenta: Yosys 0.68+post da imagem Docker oficial do ORFS (`openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253`), a mesma da rodada oficial de 03/12 (ver [`sdc_cdc.md`](sdc_cdc.md))
+
+## Como reproduzir
+
+```bash
+docker run --rm -it -u $(id -u):$(id -g) -v "$PWD":/work -w /work \
+  openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253 bash
+# dentro do container:
+source /OpenROAD-flow-scripts/env.sh
+export ORFS_DIR=/OpenROAD-flow-scripts
+make -f Makefile.synth stat                     # -> SinteseLogica/yosys_stat_nangate45.txt (e _hier.txt)
+make -f Makefile.synth stat PLATFORM=sky130hd   # -> SinteseLogica/yosys_stat_sky130hd.txt
+make -f Makefile.physical synth                 # síntese do ORFS (a netlist do view_orfs)
+```
+
+O alvo `stat` faz a síntese independente: `synth -top handshake_top`, mapeamento dos flip-flops (`dfflibmap`) e da lógica (`abc`) na biblioteca da plataforma, e `stat` hierárquico e achatado. Os alvos `view_rtl`, `view_mapped` e `view_orfs` abrem o mesmo resultado no visualizador do Yosys.
+
+Os esquemáticos dos sincronizadores (abaixo) são a saída do `view_mapped` gravada em arquivo em vez de aberta na tela:
+
+```bash
+LIB=/OpenROAD-flow-scripts/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib
+yosys -p "read_verilog -sv SystemVerilog/{cdc_sync,reset_sync,sender,receiver,handshake_top}.sv; \
+  synth -top handshake_top; dfflibmap -liberty $LIB; abc -liberty $LIB; opt_clean; \
+  show -format dot -prefix cdc_sync -notitle *cdc_sync*; show -format dot -prefix reset_sync -notitle *reset_sync*"
+dot -Tsvg cdc_sync.dot -o docs/img/cdc_sync_mapped_nangate45.svg      # Graphviz
+dot -Tsvg reset_sync.dot -o docs/img/reset_sync_mapped_nangate45.svg
+```
+
+## Resultado
+
+Sem erros. Os únicos avisos são do ABC ("network is combinational", "multi-output cells"), normais nesse mapeamento.
+
+### Relatório de células (síntese independente, achatada)
+
+| Recurso | Nangate45 | Sky130HD |
+|---|---|---|
+| Células | 1756 | 1096 |
+| Flip-flops (total) | **563** | **563** |
+| – com reset assíncrono | 49 `DFFR_X1` + 2 `DFFS_X1` | 49 `dfrtp_1` + 2 `dfstp_2` |
+| – sem reset (memórias 16×16 do Sender e do Receiver) | 512 `DFF_X1` | 512 `edfxtp_1` (flip-flop com enable) |
+| Multiplexadores | 559 `MUX2_X1` | 70 `mux2i_1` + 46 `mux4_2` + 6 `mux2_1` |
+| Área total (µm²) | 4362,9 | 20962,6 |
+| Área em flip-flops | 2586,6 (59 %) | 16653,5 (79 %) |
+
+As contagens não incluem os 6 marcadores de hierarquia (`$scopeinfo`) que o Yosys lista junto com as células. Por módulo (Nangate45, relatório hierárquico): Sender 2208,1 µm², Receiver 2112,3 µm², cada `cdc_sync` e cada `reset_sync` 10,6 µm² (2 flip-flops).
+
+### Flip-flops por registrador
+
+Contados na netlist do ORFS (`1_2_yosys.v`), que mantém o nome do registrador do RTL em cada flip-flop. A síntese independente tem os mesmos 563.
+
+| Registrador | Flip-flops | Célula (Nangate45) |
+|---|---|---|
+| `u_sender.mem`, `u_receiver.mem` | 256 + 256 | `DFF_X1` (sem reset) |
+| `u_sender.tx_data` | 16 | `DFFR_X1` |
+| `u_sender.wr_cnt`, `u_sender.tx_cnt`, `u_receiver.rx_cnt`, `u_receiver.rd_cnt` | 4 cada | `DFFR_X1` |
+| `u_sender.state` | 4 | 3 `DFFR_X1` + 1 `DFFS_X1` |
+| `u_receiver.state` | 3 | 2 `DFFR_X1` + 1 `DFFS_X1` |
+| `u_receiver.u_req_sync.sync_ff`, `u_sender.u_ack_sync.sync_ff` | 2 cada | `DFFR_X1` |
+| `u_rst_sync_a.rst_ff`, `u_rst_sync_b.rst_ff` | 2 cada | `DFFR_X1` |
+| `u_sender.req`, `u_receiver.ack`, `u_receiver.rx_done`, `u_receiver.out_done` | 1 cada | `DFFR_X1` |
+| **Total** | **563** | |
+
+## Inspeção da netlist
+
+### Memórias e multiplexadores
+
+- **Escrita.** Os 512 bits das duas memórias não têm reset (decisão de projeto, seção 2.4 do relatório). Na Nangate45 o flip-flop não tem enable, então cada bit ganha um `MUX2_X1` na entrada que realimenta o valor quando não há escrita: são 512 dos 559 `MUX2_X1`. Na Sky130HD o enable fica dentro do flip-flop (`edfxtp_1`) e esses muxes somem, por isso a fração de área em flip-flops sobe para 79 %.
+- **Leitura.** `tx_data <= mem[tx_cnt]` (Sender) e `data_out = mem[rd_cnt]` (Receiver) são muxes 16:1 de 16 bits. Na síntese independente o ABC os mapeia em portas AOI/OAI (125 `AOI221_X1`, 34 `AOI222_X1`, ...) na Nangate45 e em `mux4_2`/`a221oi_1` na Sky130HD.
+
+### Contadores
+
+São quatro contadores de 4 bits (`wr_cnt`, `tx_cnt`, `rx_cnt`, `rd_cnt`), todos com reset assíncrono. Na síntese do ORFS aparecem como 14 meio-somadores (`HA_X1` / `ha_1`) mais os 16 flip-flops; na síntese independente o ABC desfaz os somadores em `XNOR2`/AOI.
+
+### Máquinas de estados
+
+O Yosys reconheceu as duas FSMs (`fsm_detect`) e extraiu as transições do RTL. As tabelas do log (`SinteseLogica/yosys_nangate45.log`, seção FSM_EXTRACT) batem com os diagramas do README:
+
+| FSM | Transições extraídas |
+|---|---|
+| Sender | CAPTURE → LOAD quando a 16ª palavra é capturada; LOAD → REQ; REQ → WAIT_ACK_LOW com `ack_s`; WAIT_ACK_LOW → LOAD (ainda há palavras) ou DONE (`tx_cnt` no fim) quando `ack_s` cai; DONE fica em DONE |
+| Receiver | WAIT_REQ → WAIT_REQ_LOW com `req_s`; WAIT_REQ_LOW → WAIT_REQ ou OUTPUT (`rx_cnt` no fim) quando `req_s` cai; OUTPUT → FIM na 16ª palavra aceita; FIM fica em FIM |
+
+**Codificação.** No RTL as FSMs são binárias (3 bits no Sender, 2 no Receiver). O Yosys as recodificou em **one-hot** (`fsm_recode`, codificação `auto`): 5 bits no Sender e 4 no Receiver. Em seguida removeu o bit do estado final de cada uma (`S_DONE` e `S_FIM`): nenhuma saída depende dele, e "todos os outros bits em 0" já identifica o estado final, do qual não se sai. Sobram **4 flip-flops no Sender e 3 no Receiver**. O bit do estado de reset (`S_CAPTURE` e `S_WAIT_REQ`) começa em 1, por isso é um flip-flop com *set* assíncrono (`DFFS_X1` / `dfstp_2`); os outros usam *reset*.
+
+Isso explica os 563 flip-flops contra os 561 da síntese genérica de 22/11 (49 com reset + 512): a recodificação troca 5 flip-flops de estado binário por 7 one-hot. A versão do Yosys influencia: com o Yosys 0.33 saem 561 (ver `sdc_cdc.md`). O `out_valid` do Receiver também é saída da FSM (estado OUTPUT), sem flip-flop próprio.
+
+### Sincronizadores
+
+Cada sincronizador é uma cadeia de 2 flip-flops do mesmo domínio, com a saída do primeiro ligada direto no D do segundo, sem nenhuma lógica no meio:
+
+| Instância | Domínio | Entrada do 1º flip-flop |
+|---|---|---|
+| `u_receiver.u_req_sync` | CLK_B | `req` (vem do Sender, CLK_A) |
+| `u_sender.u_ack_sync` | CLK_A | `ack` (vem do Receiver, CLK_B) |
+| `u_rst_sync_a` | CLK_A | constante 1; `RESET_N` no reset assíncrono dos dois |
+| `u_rst_sync_b` | CLK_B | idem |
+
+![cdc_sync mapeado na Nangate45](img/cdc_sync_mapped_nangate45.svg)
+
+_`cdc_sync` mapeado na Nangate45 (`view_mapped`): `d` entra no D do 1º `DFFR_X1`, o Q dele vai direto ao D do 2º, e o Q do 2º é a saída `q`. Os dois têm o mesmo `clk` e o mesmo `rst_n` no RN. As caixas arredondadas são as fatias do vetor `sync_ff`._
+
+![reset_sync mapeado na Nangate45](img/reset_sync_mapped_nangate45.svg)
+
+_`reset_sync` mapeado na Nangate45: o 1º flip-flop recebe a constante 1 no D; `rst_n_async` vai ao RN dos dois (ativação assíncrona), e a liberação passa pelos 2 flip-flops (desativação síncrona)._
+
+A netlist do ORFS mantém a mesma estrutura. Só depois, no CTS da Nangate45, o OpenROAD coloca um buffer de hold de 0,021 ns entre os dois flip-flops de `u_req_sync` e de `u_ack_sync` (ver `sdc_cdc.md`).
+
+### Síntese independente × síntese do ORFS
+
+| Nangate45 | Independente (`stat`) | ORFS (`synth_stat.txt`) | Layout final |
+|---|---|---|---|
+| Células | 1756 | 1912 | 1962 (sem fill/tap) |
+| Flip-flops | 563 | 563 | 563 |
+| `MUX2_X1` | 559 | 921 | |
+| Buffers (`BUF`/`CLKBUF`) | 0 | 173 | |
+| Meio-somadores (`HA_X1`) | 0 | 14 | |
+| Área (µm²) | 4362,9 | 4799,4 | 4884,3 |
+
+- Os **flip-flops são os mesmos**: mesma recodificação das FSMs e mesmos registradores.
+- O ORFS **preserva os muxes** da leitura da memória (921 `MUX2_X1`: 512 na escrita e os outros 409 quase todos na leitura) e os somadores dos contadores (`HA_X1`), em vez de deixar o ABC desfazê-los em AOI/OAI.
+- O ORFS já **insere buffers** de fanout na síntese (173), que a síntese independente não tem.
+- Na Sky130HD, a síntese independente usou células `lpflow_*` (isolamento para múltiplos domínios de alimentação, 9 células), que o ORFS proíbe (`DONT_USE_CELLS` da plataforma). A síntese do ORFS não tem nenhuma. Por isso os números da síntese independente servem para inspeção, e os do relatório final vêm do ORFS.
