@@ -1,0 +1,6 @@
+563 flip-flops analisados
+CLK_A -> CLK_B: 257 caminhos
+     1x  u_sender.req  ->  u_receiver.u_req_sync.sync_ff[*]  (pino D)
+   256x  u_sender.tx_data[*]  ->  u_receiver.mem[*][*]  (pino D)
+CLK_B -> CLK_A: 1 caminhos
+     1x  u_receiver.ack  ->  u_sender.u_ack_sync.sync_ff[*]  (pino D)

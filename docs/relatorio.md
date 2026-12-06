@@ -146,7 +146,7 @@ Rodada oficial de 03/12 (imagem Docker do ORFS; detalhes e reprodução em [`sin
 | Pior slack hold (ns) | +0,003 | +0,248 |
 | DRC / antena | 0 / 0 | 0 / 0 |
 | Potência total (mW) | 1,44 | 3,99 |
-| Buffers de clock (CTS) | 118 (+20 inversores) | 63 (+38 inversores) |
+| Buffers da árvore de clock (CTS) | 85 + 53 cargas de balanceamento | 55 + 46 cargas de balanceamento |
 | Período mínimo CLK_A / CLK_B (ns) | 1,19 / 2,21 | 3,57 / 6,34 |
 
 _Discussão: por que as áreas/atrasos diferem (nó tecnológico 45 nm × 130 nm,

@@ -24,7 +24,7 @@ make -f Makefile.physical compare       # -> docs/comparacao_plataformas.md
 | `SinteseFisica/reports/<plataforma>/handshake/base/` | relatórios de cada etapa (`2_floorplan_final.rpt` … `6_finish.rpt`), `cdc_sta.rpt` e as imagens `final_*.webp` / `cts_*.webp` do layout |
 | `SinteseFisica/logs/<plataforma>/handshake/base/` | logs e métricas (`*.json`) de cada etapa |
 | `SinteseFisica/results/<plataforma>/handshake/base/6_final.gds` | layout final |
-| `SinteseLogica/cdc_nangate45.txt` | os 3 cruzamentos de domínio encontrados na netlist |
+| `SinteseLogica/cdc_<plataforma>.txt` | os 3 cruzamentos de domínio encontrados na netlist (iguais nas duas plataformas: 1 `req` + 256 `tx_data` de CLK_A→CLK_B e 1 `ack` de CLK_B→CLK_A) |
 | `docs/comparacao_plataformas.md` | tabela gerada por `make -f Makefile.physical compare` |
 
 O resto de `results/` (`.odb`, `.def`, `.spef`, netlists intermediárias) fica fora pelo `.gitignore`; é regenerado pelo fluxo.
@@ -42,6 +42,9 @@ O resto de `results/` (`.odb`, `.def`, `.spef`, netlists intermediárias) fica f
 | DRC / antena | 0 / 0 |
 | Potência total | 1,44 mW |
 | Período mínimo CLK_A / CLK_B | 1,19 / 2,21 ns |
+| Árvore de clock (CTS) | 85 buffers (44 em CLK_A + 41 em CLK_B) + 53 cargas de balanceamento (`clkload*`) |
+
+Na árvore de clock, os números vêm do `CTS-0018` do `4_1_cts.log`. As contagens `class:clock_buffer` / `clock_inverter` do `6_report.json` (118 + 20) classificam pelo tipo de célula e misturam os buffers da árvore com as `clkload*`, cargas que o CTS acrescenta para balancear o atraso e que têm só a entrada ligada. Na Sky130HD: 55 buffers (29 + 26) + 46 cargas.
 
 As duas plataformas lado a lado estão em [`comparacao_plataformas.md`](comparacao_plataformas.md).
 
@@ -77,4 +80,3 @@ Em cada cadeia, o FF2 ficou a no máximo ~2 linhas e poucos µm do FF1 (menos de
 ### Pontos de atenção
 
 - O pior slack de hold da Nangate45 é +0,003 ns: fecha, mas com pouca folga. Uma rodada na VM (versão mais antiga do ORFS) pode dar um valor um pouco diferente.
-- Só há `SinteseLogica/cdc_nangate45.txt`; o `cdc_sky130hd.txt` não foi gerado nesta rodada (`make -f Makefile.synth cdc PLATFORM=sky130hd`).
