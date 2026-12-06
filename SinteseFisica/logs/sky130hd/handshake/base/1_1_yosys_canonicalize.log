@@ -1,0 +1,34 @@
+Yosys 0.68+post (git sha1 UNKNOWN, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)
+Using ABC speed script.
+1. Executing Liberty frontend: /OpenROAD-flow-scripts/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+2. Executing Liberty frontend: /OpenROAD-flow-scripts/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+3. Executing Verilog-2005 frontend: /work/SystemVerilog/cdc_sync.sv
+4. Executing Verilog-2005 frontend: /work/SystemVerilog/reset_sync.sv
+5. Executing Verilog-2005 frontend: /work/SystemVerilog/sender.sv
+6. Executing Verilog-2005 frontend: /work/SystemVerilog/receiver.sv
+7. Executing Verilog-2005 frontend: /work/SystemVerilog/handshake_top.sv
+8. Executing Verilog-2005 frontend: /OpenROAD-flow-scripts/flow/platforms/sky130hd/cells_clkgate_hd.v
+9. Executing HIERARCHY pass (managing design hierarchy).
+10. Executing AST frontend in derive mode using pre-parsed AST for module `\handshake_top'.
+10.1. Analyzing design hierarchy..
+10.2. Executing AST frontend in derive mode using pre-parsed AST for module `\receiver'.
+10.3. Executing AST frontend in derive mode using pre-parsed AST for module `\sender'.
+10.4. Executing AST frontend in derive mode using pre-parsed AST for module `\reset_sync'.
+10.5. Analyzing design hierarchy..
+10.6. Executing AST frontend in derive mode using pre-parsed AST for module `\cdc_sync'.
+10.7. Analyzing design hierarchy..
+10.8. Analyzing design hierarchy..
+11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Warning: Ignoring module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010 because it contains processes (run 'proc' command first).
+Warning: Ignoring module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender because it contains processes (run 'proc' command first).
+Warning: Ignoring module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver because it contains processes (run 'proc' command first).
+Warning: Ignoring module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010 because it contains processes (run 'proc' command first).
+12. Executing RTLIL backend.
+Warnings: 4 unique messages, 4 total
+End of script. Logfile hash: 21fcb78dd4, time: 0.16s, user: 0.08s, system: 0.02s, MEM: 54.43 MB peak
+Yosys 0.68+post (git sha1 UNKNOWN, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)
+Time spent: 81% 4x read_liberty (0 sec), 6% 2x write_rtlil (0 sec), ...
+Elapsed time: 0:00.16[h:]min:sec. CPU time: user 0.14 sys 0.03 (99%). Peak memory: 59964KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+1_1_yosys_canonicalize .rtlil        0        0     1.06       58 7ac2c29bc0

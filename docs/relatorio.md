@@ -133,19 +133,21 @@ _Prints do floorplan, placement, CTS e roteamento (Nangate45 e Sky130HD)._
 
 ### 5.3 Resultados
 
-_Gerar com `make -f Makefile.physical compare` e conferir nos relatórios._
+Rodada oficial de 03/12 (imagem Docker do ORFS; detalhes e reprodução em [`sintese_fisica.md`](sintese_fisica.md)). Tabela gerada por `make -f Makefile.physical compare` ([`comparacao_plataformas.md`](comparacao_plataformas.md)).
 
 | Métrica | Nangate45 | Sky130HD |
 |---|---|---|
-| Área do design (µm²) | **TODO** | **TODO** |
-| Área do die (µm²) | **TODO** | **TODO** |
-| Utilização do core (%) | **TODO** | **TODO** |
-| Nº de células | **TODO** | **TODO** |
-| WNS setup (ns) | **TODO** | **TODO** |
-| TNS setup (ns) | **TODO** | **TODO** |
-| Pior slack hold (ns) | **TODO** | **TODO** |
-| Potência total | **TODO** | **TODO** |
-| Buffers de clock (CTS) | **TODO** | **TODO** |
+| Área das células (µm²) | 4884,3 | 24418,4 |
+| Área do die (µm²) | 12891,3 | 63665,4 |
+| Utilização do core | 41,4 % | 39,8 % |
+| Nº de células (sem fill/tap) | 1962 | 1120 |
+| WNS setup (ns) | +2,810 | +6,428 |
+| TNS setup (ns) | 0 | 0 |
+| Pior slack hold (ns) | +0,003 | +0,248 |
+| DRC / antena | 0 / 0 | 0 / 0 |
+| Potência total (mW) | 1,44 | 3,99 |
+| Buffers de clock (CTS) | 118 (+20 inversores) | 63 (+38 inversores) |
+| Período mínimo CLK_A / CLK_B (ns) | 1,19 / 2,21 | 3,57 / 6,34 |
 
 _Discussão: por que as áreas/atrasos diferem (nó tecnológico 45 nm × 130 nm,
 bibliotecas, altura das células, número de camadas metálicas)._

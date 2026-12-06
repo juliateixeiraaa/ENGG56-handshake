@@ -1,0 +1,80 @@
+# Síntese física (OpenROAD): Nangate45 e Sky130HD
+
+Tarefa: **OpenROAD Nangate45: floorplan → place → CTS → GRT → route → finish** · rodada oficial de 03/12/2026, registrada em 06/12/2026
+Ferramenta: imagem Docker oficial do ORFS (`openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253`, Yosys 0.68+post), com o SDC do PR #13. A VM ASIC estava inacessível; a imagem é mais nova que a da VM, então área, slack e número de células podem sair um pouco diferentes lá. Júlia e Amanda aprovaram esta rodada como a oficial (card no Notion, 03/12).
+
+## Como reproduzir
+
+```bash
+docker run --rm -it -u $(id -u):$(id -g) -v "$PWD":/work -w /work \
+  openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253 bash
+# dentro do container:
+source /OpenROAD-flow-scripts/env.sh
+export ORFS_DIR=/OpenROAD-flow-scripts
+make -f Makefile.physical both          # finish nas duas plataformas
+make -f Makefile.physical sta_cdc       # e PLATFORM=sky130hd
+make -f Makefile.physical sync_place    # e PLATFORM=sky130hd
+make -f Makefile.physical compare       # -> docs/comparacao_plataformas.md
+```
+
+## O que está no repositório
+
+| Caminho | Conteúdo |
+|---|---|
+| `SinteseFisica/reports/<plataforma>/handshake/base/` | relatórios de cada etapa (`2_floorplan_final.rpt` … `6_finish.rpt`), `cdc_sta.rpt` e as imagens `final_*.webp` / `cts_*.webp` do layout |
+| `SinteseFisica/logs/<plataforma>/handshake/base/` | logs e métricas (`*.json`) de cada etapa |
+| `SinteseFisica/results/<plataforma>/handshake/base/6_final.gds` | layout final |
+| `SinteseLogica/cdc_nangate45.txt` | os 3 cruzamentos de domínio encontrados na netlist |
+| `docs/comparacao_plataformas.md` | tabela gerada por `make -f Makefile.physical compare` |
+
+O resto de `results/` (`.odb`, `.def`, `.spef`, netlists intermediárias) fica fora pelo `.gitignore`; é regenerado pelo fluxo.
+
+## Resultados (Nangate45)
+
+| Nangate45 | Valor |
+|---|---|
+| Área das células (µm²) | 4884,3 |
+| Área do die / core (µm²) | 12891,3 / 11797,6 |
+| Utilização | 41,4 % |
+| Células (sem fill/tap) | 1962 (563 flip-flops) |
+| WNS / TNS setup (ns) | +2,810 / 0 |
+| Pior slack hold (ns) | +0,003 |
+| DRC / antena | 0 / 0 |
+| Potência total | 1,44 mW |
+| Período mínimo CLK_A / CLK_B | 1,19 / 2,21 ns |
+
+As duas plataformas lado a lado estão em [`comparacao_plataformas.md`](comparacao_plataformas.md).
+
+## Checklist da primeira rodada
+
+- **Períodos lidos do `config.mk`:** sim. A Sky130HD rodou com 10,0 / 14,3 ns, valores que só existem no `config.mk` (o SDC tem 4,0 / 5,7 como padrão).
+- **Comparação com o Exemplo:** DRC 0, antena 0, TNS 0 e `6_final.gds` gerado, como na rodada de referência do contador.
+- **Recovery/removal dos resets sincronizados:** o `6_finish.rpt` tem as checagens de recovery e removal contra CLK_A e CLK_B, e o timing fecha. No CTS, o reparo de hold começou pelo pino de reset de `u_req_sync.sync_ff[0]` (−0,205 ns) e foi corrigido com buffers.
+- **FF1 e FF2 de cada sincronizador próximos e sem lógica entre eles:** conferido no DEF final com `make -f Makefile.physical sync_place` (`scripts/sync_placement.py`), em vez de pela GUI. Resultado abaixo.
+
+### Posição dos sincronizadores no layout
+
+Nangate45 (die de 113,5 µm de lado, linha de 1,4 µm):
+
+| Cadeia | FF1 (x, y µm) | FF2 (x, y µm) | Distância Manhattan (µm) | FF1.Q → FF2.D |
+|---|---|---|---|---|
+| REQ → CLK_B | (67,45; 11,20) | (72,01; 12,60) | 5,96 | via `hold104` (BUF_X1); fanout 1 |
+| ACK → CLK_A | (54,15; 15,40) | (54,53; 16,80) | 1,78 | via `hold105` (BUF_X1); fanout 1 |
+| reset CLK_A | (51,11; 14,00) | (49,02; 15,40) | 3,49 | via `hold106` (BUF_X1); fanout 1 |
+| reset CLK_B | (60,99; 12,60) | (64,79; 12,60) | 3,80 | via `hold103` (BUF_X1); fanout 1 |
+
+Sky130HD (die de 252,3 µm de lado, linha de 2,72 µm):
+
+| Cadeia | FF1 (x, y µm) | FF2 (x, y µm) | Distância Manhattan (µm) | FF1.Q → FF2.D |
+|---|---|---|---|---|
+| REQ → CLK_B | (134,32; 187,68) | (143,52; 187,68) | 9,20 | direto; fanout 1 |
+| ACK → CLK_A | (126,04; 206,72) | (129,72; 204,00) | 6,40 | direto; fanout 1 |
+| reset CLK_A | (114,54; 59,84) | (117,30; 62,56) | 5,48 | direto; fanout 1 |
+| reset CLK_B | (121,44; 97,92) | (126,96; 95,20) | 8,24 | direto; fanout 1 |
+
+Em cada cadeia, o FF2 ficou a no máximo ~2 linhas e poucos µm do FF1 (menos de 6 % do lado do die), e a saída do FF1 vai só para o FF2: nenhuma porta lógica entre eles. Na Nangate45 o reparo de hold pôs um `BUF_X1` em cada uma das quatro cadeias (0,02 ns, ver `6_finish.rpt` e `cdc_sta.rpt`). Esse buffer não muda a função (continua sendo um fio com atraso) e quase não consome o tempo de resolução da metaestabilidade: no caminho `u_ack_sync.sync_ff[0] → sync_ff[1]` sobram 3,744 ns de slack num período de 4,0 ns.
+
+### Pontos de atenção
+
+- O pior slack de hold da Nangate45 é +0,003 ns: fecha, mas com pouca folga. Uma rodada na VM (versão mais antiga do ORFS) pode dar um valor um pouco diferente.
+- Só há `SinteseLogica/cdc_nangate45.txt`; o `cdc_sky130hd.txt` não foi gerado nesta rodada (`make -f Makefile.synth cdc PLATFORM=sky130hd`).

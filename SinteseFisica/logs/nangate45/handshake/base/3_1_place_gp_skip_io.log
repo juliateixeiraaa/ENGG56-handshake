@@ -1,0 +1,111 @@
+OpenROAD unknown 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 20 thread(s).
+read_liberty /work/SinteseFisica/objects/binary_libs/nangate45/NangateOpenCellLibrary_typical@6692032-1796074832-5fd7c1ec.blib
+read_db /work/SinteseFisica/results/nangate45/handshake/base/2_floorplan.odb
+read_sdc /work/SinteseFisica/results/nangate45/handshake/base/2_floorplan.sdc
+source /OpenROAD-flow-scripts/flow/platforms/nangate45/setRC.tcl
+global_placement -skip_io -density 0.6 -pad_left 0 -pad_right 0
+[INFO GPL-0190] Using 14 of 20 threads for placement: one per core, SMT siblings idle.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 2000
+[INFO GPL-0003] SiteSize: (  0.190  1.400 ) um
+[INFO GPL-0004] CoreBBox: (  2.090  2.800 ) ( 111.530 110.600 ) um
+[INFO GPL-0016] Core area:                   11797.632 um^2
+[INFO GPL-0036] Movable instances area:       4799.970 um^2
+[INFO GPL-0037] Total instances area:         4840.934 um^2
+[INFO GPL-0035] Pin density area adjust:       576.805 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:              2067
+[INFO GPL-0007] Movable instances:                1913
+[INFO GPL-0008] Fixed instances:                   154
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                   2511
+[INFO GPL-0011] Number of pins:                   7265
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 113.540 113.540 ) um
+[INFO GPL-0013] Placement BBox: (  2.090  2.800 ) ( 111.530 110.600 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                 11797.632 um^2
+[INFO GPL-0017] Fixed instances area:           40.964 um^2
+[INFO GPL-0018] Movable instances area:       5376.775 um^2
+[INFO GPL-0019] Utilization:                    45.734 %
+[INFO GPL-0020] Standard cells area:          5376.775 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 1913	Region center = 0
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.6000
+[INFO GPL-0024] Movable insts average area:      2.811 um^2
+[INFO GPL-0025] Ideal bin area:                  4.684 um^2
+[INFO GPL-0026] Ideal bin count:                  2518
+[INFO GPL-0027] Total bin area:              11797.632 um^2
+[INFO GPL-0028] Bin count (X, Y):          32 ,     32
+[INFO GPL-0029] Bin size (W * H):       3.420 *  3.369 um
+[INFO GPL-0030] Number of bins:                   1024
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9947 |  2.608423e+03 |   +0.00% |  5.05e-15 |      
+       10 |   0.9917 |  2.039093e+03 |  -21.83% |  8.23e-15 |      
+       20 |   0.9901 |  2.014365e+03 |   -1.21% |  1.34e-14 |      
+       30 |   0.9896 |  2.002079e+03 |   -0.61% |  2.18e-14 |      
+       40 |   0.9896 |  1.991034e+03 |   -0.55% |  3.56e-14 |      
+       50 |   0.9896 |  1.985687e+03 |   -0.27% |  5.80e-14 |      
+       60 |   0.9896 |  1.982115e+03 |   -0.18% |  9.44e-14 |      
+       70 |   0.9896 |  1.981161e+03 |   -0.05% |  1.54e-13 |      
+       80 |   0.9895 |  1.984571e+03 |   +0.17% |  2.51e-13 |      
+       90 |   0.9888 |  1.992901e+03 |   +0.42% |  4.08e-13 |      
+      100 |   0.9871 |  2.015053e+03 |   +1.11% |  6.65e-13 |      
+      110 |   0.9866 |  2.063650e+03 |   +2.41% |  1.08e-12 |      
+      120 |   0.9844 |  2.152495e+03 |   +4.31% |  1.76e-12 |      
+      130 |   0.9822 |  2.294812e+03 |   +6.61% |  2.87e-12 |      
+      140 |   0.9791 |  2.491454e+03 |   +8.57% |  4.68e-12 |      
+      150 |   0.9757 |  2.802010e+03 |  +12.46% |  7.62e-12 |      
+      160 |   0.9655 |  3.273739e+03 |  +16.84% |  1.24e-11 |      
+      170 |   0.9524 |  3.989404e+03 |  +21.86% |  2.02e-11 |      
+      180 |   0.9231 |  4.924064e+03 |  +23.43% |  3.29e-11 |      
+      190 |   0.8956 |  5.875341e+03 |  +19.32% |  5.36e-11 |      
+      200 |   0.8568 |  6.882380e+03 |  +17.14% |  8.73e-11 |      
+      210 |   0.8261 |  7.595120e+03 |  +10.36% |  1.42e-10 |      
+      220 |   0.7976 |  8.397719e+03 |  +10.57% |  2.32e-10 |      
+      230 |   0.7507 |  9.399623e+03 |  +11.93% |  3.77e-10 |      
+      240 |   0.7123 |  1.027513e+04 |   +9.31% |  6.14e-10 |      
+      250 |   0.6669 |  1.109801e+04 |   +8.01% |  1.00e-09 |      
+      260 |   0.6221 |  1.197753e+04 |   +7.93% |  1.63e-09 |      
+      270 |   0.5769 |  1.284375e+04 |   +7.23% |  2.65e-09 |      
+      280 |   0.5244 |  1.344189e+04 |   +4.66% |  4.32e-09 |      
+      290 |   0.4696 |  1.388401e+04 |   +3.29% |  7.04e-09 |      
+      300 |   0.4172 |  1.393522e+04 |   +0.37% |  1.15e-08 |      
+      310 |   0.3642 |  1.400545e+04 |   +0.50% |  1.87e-08 |      
+      320 |   0.3093 |  1.394307e+04 |   -0.45% |  2.86e-08 |      
+      330 |   0.2792 |  1.399390e+04 |   +0.36% |  4.22e-08 |      
+      340 |   0.2424 |  1.400033e+04 |   +0.05% |  6.21e-08 |      
+      350 |   0.2156 |  1.401973e+04 |   +0.14% |  9.15e-08 |      
+      360 |   0.1893 |  1.403238e+04 |   +0.09% |  1.35e-07 |      
+      370 |   0.1566 |  1.400626e+04 |   -0.19% |  1.99e-07 |      
+      380 |   0.1398 |  1.403695e+04 |   +0.22% |  2.93e-07 |      
+      390 |   0.1141 |  1.414024e+04 |   +0.74% |  4.31e-07 |      
+      399 |   0.0992 |  1.421926e+04 |          |  6.35e-07 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 399
+[INFO GPL-1002] Placed Cell Area             5376.7752
+[INFO GPL-1003] Available Free Area         11756.6680
+[INFO GPL-1004] Minimum Feasible Density        0.4600 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.5082
+[INFO GPL-1008]     - For 80% usage of free space: 0.5717
+[INFO GPL-1009]     - For 50% usage of free space: 0.9147
+[INFO GPL-1014] Final placement area: 5376.78 (+0.00%)
+[INFO GPL-1018] Final HPWL (um): 14259.96
+Design area 4841 um^2 41% utilization.
+write_sdc -no_timestamp /work/SinteseFisica/results/nangate45/handshake/base/3_1_place_gp_skip_io.sdc
+write_db /work/SinteseFisica/results/nangate45/handshake/base/3_1_place_gp_skip_io.odb
+Elapsed time: 0:00.37[h:]min:sec. CPU time: user 1.02 sys 0.18 (323%). Peak memory: 107232KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+3_1_place_gp_skip_io   .odb          0        1     3.24      104 3f682bdbec
+3_1_place_gp_skip_io   .sdc                                       18810e8e9d

@@ -7,8 +7,14 @@ Simulacao/*_net.v
 # Saídas intermediárias pesadas do ORFS (mantenha reports/, logs/ e o GDS final)
 SinteseFisica/objects/
 SinteseLogica/objects/
-SinteseFisica/results/**/*.odb
+SinteseFisica/results/**
+!SinteseFisica/results/**/
+!SinteseFisica/results/**/6_final.gds
 SinteseLogica/results/**/*.odb
+
+# Varredura de CDC: fica só o resumo cdc_<plataforma>.txt
+SinteseLogica/*_cdc.v
+SinteseLogica/cdc_*.log
 
 # Diversos
 *.swp

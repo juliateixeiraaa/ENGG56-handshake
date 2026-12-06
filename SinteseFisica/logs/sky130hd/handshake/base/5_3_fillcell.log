@@ -1,0 +1,19 @@
+OpenROAD unknown 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 20 thread(s).
+read_liberty /work/SinteseFisica/objects/binary_libs/sky130hd/sky130_fd_sc_hd__tt_025C_1v80@12800135-1796074832-ed1652ed.blib
+read_db /work/SinteseFisica/results/sky130hd/handshake/base/5_2_route.odb
+read_sdc /work/SinteseFisica/results/sky130hd/handshake/base/5_2_route.sdc
+source /OpenROAD-flow-scripts/flow/platforms/sky130hd/setRC.tcl
+filler_placement "sky130_fd_sc_hd__fill_1 sky130_fd_sc_hd__fill_2 sky130_fd_sc_hd__fill_4 sky130_fd_sc_hd__fill_8"
+[INFO DPL-0001] Placed 5334 filler instances.
+Design area 24418 um^2 40% utilization.
+write_sdc -no_timestamp /work/SinteseFisica/results/sky130hd/handshake/base/5_3_fillcell.sdc
+write_db /work/SinteseFisica/results/sky130hd/handshake/base/5_3_fillcell.odb
+Elapsed time: 0:00.21[h:]min:sec. CPU time: user 0.16 sys 0.04 (99%). Peak memory: 120632KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+5_3_fillcell           .odb          0        0     0.95      117 29232fe06f
+5_3_fillcell           .sdc                                       786dfb4045

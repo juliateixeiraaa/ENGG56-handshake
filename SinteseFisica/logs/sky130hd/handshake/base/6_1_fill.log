@@ -1,0 +1,16 @@
+OpenROAD unknown 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 20 thread(s).
+read_liberty /work/SinteseFisica/objects/binary_libs/sky130hd/sky130_fd_sc_hd__tt_025C_1v80@12800135-1796074832-ed1652ed.blib
+read_db /work/SinteseFisica/results/sky130hd/handshake/base/5_route.odb
+read_sdc /work/SinteseFisica/results/sky130hd/handshake/base/5_route.sdc
+source /OpenROAD-flow-scripts/flow/platforms/sky130hd/setRC.tcl
+exec cp /work/SinteseFisica/results/sky130hd/handshake/base/5_route.sdc /work/SinteseFisica/results/sky130hd/handshake/base/6_1_fill.sdc
+exec cp /work/SinteseFisica/results/sky130hd/handshake/base/5_route.odb /work/SinteseFisica/results/sky130hd/handshake/base/6_1_fill.odb
+Elapsed time: 0:00.18[h:]min:sec. CPU time: user 0.14 sys 0.04 (98%). Peak memory: 113780KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+6_1_fill               .odb          0        0     1.00      111 29232fe06f
+6_1_fill               .sdc                                       786dfb4045

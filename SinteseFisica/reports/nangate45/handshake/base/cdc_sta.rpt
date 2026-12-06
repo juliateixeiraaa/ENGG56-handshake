@@ -1,0 +1,176 @@
+
+==================================================================
+ req : u_sender.req* -> u_receiver.u_req_sync.sync_ff*
+==================================================================
+
+--- SETUP (set_max_delay) ---
+Startpoint: u_sender.req$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by CLK_A)
+Endpoint: u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_
+          (rising edge-triggered flip-flop clocked by CLK_B)
+Path Group: path delay
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000 ^ u_sender.req$_DFFE_PN0P_/CK (DFFR_X1)
+   0.108    0.108 ^ u_sender.req$_DFFE_PN0P_/Q (DFFR_X1)
+   0.000    0.108 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/D (DFFR_X1)
+            0.108   data arrival time
+
+   4.000    4.000   max_delay
+  -0.033    3.967   library setup time
+            3.967   data required time
+-----------------------------------------------------------
+            3.967   data required time
+           -0.108   data arrival time
+-----------------------------------------------------------
+            3.860   slack (MET)
+
+
+
+--- HOLD (esperado: No paths found) ---
+No paths found.
+
+==================================================================
+ ack : u_receiver.ack* -> u_sender.u_ack_sync.sync_ff*
+==================================================================
+
+--- SETUP (set_max_delay) ---
+Startpoint: u_receiver.ack$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by CLK_B)
+Endpoint: u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_
+          (rising edge-triggered flip-flop clocked by CLK_A)
+Path Group: path delay
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000 ^ u_receiver.ack$_DFFE_PN0P_/CK (DFFR_X1)
+   0.113    0.113 ^ u_receiver.ack$_DFFE_PN0P_/Q (DFFR_X1)
+   0.000    0.113 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/D (DFFR_X1)
+            0.113   data arrival time
+
+   4.000    4.000   max_delay
+  -0.034    3.966   library setup time
+            3.966   data required time
+-----------------------------------------------------------
+            3.966   data required time
+           -0.113   data arrival time
+-----------------------------------------------------------
+            3.853   slack (MET)
+
+
+
+--- HOLD (esperado: No paths found) ---
+No paths found.
+
+==================================================================
+ tx_data : u_sender.tx_data* -> u_receiver.mem*
+==================================================================
+
+--- SETUP (set_max_delay) ---
+Startpoint: u_sender.tx_data[11]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by CLK_A)
+Endpoint: u_receiver.mem[13][11]$_DFFE_PP_
+          (rising edge-triggered flip-flop clocked by CLK_B)
+Path Group: path delay
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000 ^ u_sender.tx_data[11]$_DFFE_PN0P_/CK (DFFR_X1)
+   0.160    0.160 ^ u_sender.tx_data[11]$_DFFE_PN0P_/Q (DFFR_X1)
+   0.050    0.210 ^ _2771_/Z (MUX2_X1)
+   0.000    0.210 ^ u_receiver.mem[13][11]$_DFFE_PP_/D (DFF_X1)
+            0.210   data arrival time
+
+   4.000    4.000   max_delay
+  -0.031    3.969   library setup time
+            3.969   data required time
+-----------------------------------------------------------
+            3.969   data required time
+           -0.210   data arrival time
+-----------------------------------------------------------
+            3.759   slack (MET)
+
+
+
+--- HOLD (esperado: No paths found) ---
+No paths found.
+
+==================================================================
+ req_sync : sync_ff[0] -> sync_ff[1] (tempo de resolução)
+==================================================================
+Startpoint: u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by CLK_B)
+Endpoint: u_receiver.u_req_sync.sync_ff[1]$_DFF_PN0_
+          (rising edge-triggered flip-flop clocked by CLK_B)
+Path Group: CLK_B
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock CLK_B (rise edge)
+   0.120    0.120   clock network delay (propagated)
+   0.000    0.120 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/CK (DFFR_X1)
+   0.103    0.223 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/Q (DFFR_X1)
+   0.021    0.244 ^ hold104/Z (BUF_X1)
+   0.000    0.244 ^ u_receiver.u_req_sync.sync_ff[1]$_DFF_PN0_/D (DFFR_X1)
+            0.244   data arrival time
+
+   5.700    5.700   clock CLK_B (rise edge)
+   0.120    5.820   clock network delay (propagated)
+  -0.100    5.720   clock uncertainty
+   0.000    5.720   clock reconvergence pessimism
+            5.720 ^ u_receiver.u_req_sync.sync_ff[1]$_DFF_PN0_/CK (DFFR_X1)
+  -0.031    5.689   library setup time
+            5.689   data required time
+-----------------------------------------------------------
+            5.689   data required time
+           -0.244   data arrival time
+-----------------------------------------------------------
+            5.445   slack (MET)
+
+
+
+==================================================================
+ ack_sync : sync_ff[0] -> sync_ff[1] (tempo de resolução)
+==================================================================
+Startpoint: u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by CLK_A)
+Endpoint: u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_
+          (rising edge-triggered flip-flop clocked by CLK_A)
+Path Group: CLK_A
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock CLK_A (rise edge)
+   0.124    0.124   clock network delay (propagated)
+   0.000    0.124 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/CK (DFFR_X1)
+   0.104    0.228 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/Q (DFFR_X1)
+   0.021    0.249 ^ hold105/Z (BUF_X1)
+   0.000    0.249 ^ u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/D (DFFR_X1)
+            0.249   data arrival time
+
+   4.000    4.000   clock CLK_A (rise edge)
+   0.124    4.124   clock network delay (propagated)
+  -0.100    4.024   clock uncertainty
+   0.000    4.024   clock reconvergence pessimism
+            4.024 ^ u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/CK (DFFR_X1)
+  -0.031    3.993   library setup time
+            3.993   data required time
+-----------------------------------------------------------
+            3.993   data required time
+           -0.249   data arrival time
+-----------------------------------------------------------
+            3.744   slack (MET)
+
+
+
+==================================================================
+ Pior slack do design inteiro
+==================================================================
+worst slack max 2.810
+worst slack min 0.003
