@@ -24,18 +24,19 @@ REP_DIR = $(WORK)/reports/$(PLATFORM)/$(NICK)/base
 LOG_DIR = $(WORK)/logs/$(PLATFORM)/$(NICK)/base
 RES_DIR = $(WORK)/results/$(PLATFORM)/$(NICK)/base
 
-.PHONY: help synth floorplan place cts grt route finish all both gui reports sta_cdc compare clean
+.PHONY: help synth floorplan place cts grt route finish all both gui reports sta_cdc sync_place compare clean
 
 help:
 	@echo "Uso: make -f Makefile.physical <alvo> [PLATFORM=nangate45|sky130hd]"
 	@echo "  synth floorplan place cts grt route finish   etapas do fluxo ORFS"
-	@echo "  all       fluxo completo (= finish)"
-	@echo "  both      fluxo completo nas duas plataformas ($(PLATFORMS))"
-	@echo "  gui       abre o OpenROAD GUI (STAGE=floorplan|place|cts|grt|route|final)"
-	@echo "  reports   mostra área, utilização, WNS/TNS e lista os relatórios"
-	@echo "  sta_cdc   STA só dos caminhos de CDC (req, ack, tx_data) -> $(REP_DIR)/cdc_sta.rpt"
-	@echo "  compare   gera docs/comparacao_plataformas.md com as duas plataformas"
-	@echo "  clean     apaga os resultados da PLATFORM atual"
+	@echo "  all        fluxo completo (= finish)"
+	@echo "  both       fluxo completo nas duas plataformas ($(PLATFORMS))"
+	@echo "  gui        abre o OpenROAD GUI (STAGE=floorplan|place|cts|grt|route|final)"
+	@echo "  reports    mostra área, utilização, WNS/TNS e lista os relatórios"
+	@echo "  sta_cdc    STA só dos caminhos de CDC (req, ack, tx_data) -> $(REP_DIR)/cdc_sta.rpt"
+	@echo "  sync_place confere no DEF final se FF1/FF2 de cada sincronizador ficaram juntos"
+	@echo "  compare    gera docs/comparacao_plataformas.md com as duas plataformas"
+	@echo "  clean      apaga os resultados da PLATFORM atual"
 	@echo "Layout final: $(RES_DIR)/6_final.gds"
 
 synth floorplan place cts grt route finish:
@@ -62,6 +63,11 @@ sta_cdc:
 	@mkdir -p $(REP_DIR)
 	$(ENV) CDC_LIB=$(LIB_$(PLATFORM)) RES_DIR=$(CURDIR)/$(RES_DIR) \
 	  openroad -no_splash -exit scripts/sta_cdc.tcl | tee $(REP_DIR)/cdc_sta.rpt
+
+# Posição de FF1/FF2 dos sincronizadores no layout final (substitui a GUI)
+sync_place:
+	@test -f $(RES_DIR)/6_final.def || { echo "Rode antes: make -f Makefile.physical finish PLATFORM=$(PLATFORM)"; exit 1; }
+	python3 scripts/sync_placement.py $(RES_DIR)/6_final.def
 
 compare:
 	python3 scripts/compare_platforms.py $(WORK) $(NICK) $(PLATFORMS) > docs/comparacao_plataformas.md

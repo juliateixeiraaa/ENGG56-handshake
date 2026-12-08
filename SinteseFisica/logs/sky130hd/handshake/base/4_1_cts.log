@@ -1,0 +1,116 @@
+OpenROAD unknown 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 20 thread(s).
+read_liberty /work/SinteseFisica/objects/binary_libs/sky130hd/sky130_fd_sc_hd__tt_025C_1v80@12800135-1796074832-ed1652ed.blib
+read_db /work/SinteseFisica/results/sky130hd/handshake/base/3_place.odb
+read_sdc /work/SinteseFisica/results/sky130hd/handshake/base/3_place.sdc
+source /OpenROAD-flow-scripts/flow/platforms/sky130hd/setRC.tcl
+clock_tree_synthesis -sink_clustering_enable -repair_clock_nets
+[INFO CTS-0050] Root buffer is sky130_fd_sc_hd__clkbuf_16.
+[INFO CTS-0051] Sink buffer is sky130_fd_sc_hd__clkbuf_16.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    sky130_fd_sc_hd__clkbuf_16
+[INFO CTS-0049] Characterization buffer is sky130_fd_sc_hd__clkbuf_16.
+[INFO CTS-0007] Net "CLK_A" found for clock "CLK_A".
+[INFO CTS-0010]  Clock net "CLK_A" has 289 sinks.
+[INFO CTS-0007] Net "CLK_B" found for clock "CLK_B".
+[INFO CTS-0010]  Clock net "CLK_B" has 274 sinks.
+[INFO CTS-0008] TritonCTS found 2 clock nets.
+[INFO CTS-0097] Characterization used 1 buffer(s) types.
+[INFO CTS-0201] 0 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net CLK_A.
+[INFO CTS-0028]  Total number of sinks: 289.
+[INFO CTS-0090]  Sinks will be clustered based on buffer max cap.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 13600  dbu (13 um).
+[INFO CTS-0206] Best clustering solution was found from max clustering size of 16 and max clustering diameter of 56.
+[INFO CTS-0019]  Total number of sinks after clustering: 26.
+[INFO CTS-0024]  Normalized sink region: [(0.619452, 5.5174), (9.53664, 16.7174)].
+[INFO CTS-0025]     Width:  8.9172.
+[INFO CTS-0026]     Height: 11.2000.
+ Level 1
+    Direction: Vertical
+    Sinks per sub-region: 13
+    Sub-region size: 8.9172 X 5.6000
+[INFO CTS-0034]     Segment length (rounded): 2.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (1911.535 um) and max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 26.
+[INFO CTS-0201] 0 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net CLK_B.
+[INFO CTS-0028]  Total number of sinks: 274.
+[INFO CTS-0090]  Sinks will be clustered based on buffer max cap.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 13600  dbu (13 um).
+[INFO CTS-0206] Best clustering solution was found from max clustering size of 15 and max clustering diameter of 52.
+[INFO CTS-0019]  Total number of sinks after clustering: 23.
+[INFO CTS-0024]  Normalized sink region: [(9.7662, 3.46667), (17.1223, 13.7)].
+[INFO CTS-0025]     Width:  7.3561.
+[INFO CTS-0026]     Height: 10.2333.
+ Level 1
+    Direction: Vertical
+    Sinks per sub-region: 12
+    Sub-region size: 7.3561 X 5.1167
+[INFO CTS-0034]     Segment length (rounded): 2.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (1911.535 um) and max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 23.
+[INFO CTS-0018]     Created 29 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 3.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 3.
+[INFO CTS-0015]     Created 29 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 9:4, 10:5, 11:9, 12:4, 13:4, 14:1, 16:1..
+[INFO CTS-0017]     Max level of the clock tree: 1.
+[INFO CTS-0018]     Created 26 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 3.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 3.
+[INFO CTS-0015]     Created 26 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 10:3, 11:8, 12:7, 13:4, 14:2, 15:1..
+[INFO CTS-0017]     Max level of the clock tree: 1.
+[INFO CTS-0098] Clock net "CLK_A"
+[INFO CTS-0099]  Sinks 314
+[INFO CTS-0100]  Leaf buffers 26
+[INFO CTS-0101]  Average sink wire length 230.38 um
+[INFO CTS-0102]  Path depth 2 - 3
+[INFO CTS-0207]  Dummy loads inserted 25
+[INFO CTS-0098] Clock net "CLK_B"
+[INFO CTS-0099]  Sinks 295
+[INFO CTS-0100]  Leaf buffers 23
+[INFO CTS-0101]  Average sink wire length 241.60 um
+[INFO CTS-0102]  Path depth 2 - 3
+[INFO CTS-0207]  Dummy loads inserted 21
+[INFO CTS-0500] Runtime: 0.68s
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 39.8%
+[INFO DPL-0501] Legalized with 1068 moves: displacement total 1046.4 u, max 16.9 u; HPWL 30301.0 -> 30673.2 u (+1.2 %).
+[INFO DPL-0500] Runtime: 0.01s
+estimate_parasitics
+Warning: master sky130_ef_sc_hd__decap_12 has signal pins but no liberty cell
+repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -match_cell_footprint -verbose
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0505] Runtime: 0.03s
+[INFO RSZ-0033] No hold violations found.
+[INFO RSZ-0506] Runtime: 0.00s
+Warning: master sky130_ef_sc_hd__decap_12 has signal pins but no liberty cell
+Elapsed time: 0:00.21[h:]min:sec. CPU time: user 0.20 sys 0.01 (102%). Peak memory: 28136KB.
+Repair timing output passed lec test
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 39.8%
+[INFO DPL-0501] Legalized with 0 moves: displacement total 0.0 u, max 0.0 u; HPWL 30673.2 -> 30673.2 u (+0.0 %).
+[INFO DPL-0500] Runtime: 0.01s
+check_placement -placeable -verbose
+estimate_parasitics
+Report metrics stage 4, cts final...
+
+==========================================================================
+cts final report_design_area
+--------------------------------------------------------------------------
+Design area 24418 um^2 40% utilization.
+write_sdc -no_timestamp /work/SinteseFisica/results/sky130hd/handshake/base/4_1_cts.sdc
+write_db /work/SinteseFisica/results/sky130hd/handshake/base/4_1_cts.odb
+Elapsed time: 0:01.42[h:]min:sec. CPU time: user 1.68 sys 0.43 (148%). Peak memory: 246376KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+4_1_cts                .odb          0        0     1.00       27 0287704970
+4_1_cts                .sdc                                       786dfb4045

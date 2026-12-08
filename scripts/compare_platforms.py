@@ -3,10 +3,12 @@
 
 Uso: python3 scripts/compare_platforms.py <WORK_HOME> <DESIGN_NICKNAME> <plat1> [plat2 ...]
 
-Lê os relatórios finais (6_finish.rpt) e o log do roteamento. Os formatos do
-ORFS mudam entre versões; se um valor não for encontrado aparece "?" e deve
-ser preenchido à mão a partir dos relatórios.
+Lê as métricas que o ORFS grava em logs/<plat>/<nick>/base/6_report.json e
+5_2_route.json (formato estável entre versões). Se o JSON não existir, cai
+nas expressões regulares sobre o 6_finish.rpt. Valor não encontrado aparece
+como "?" e deve ser preenchido à mão a partir dos relatórios.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -24,21 +26,59 @@ def read(path):
         return ""
 
 
+def load_json(path):
+    # json.load fica com a última ocorrência de chaves repetidas, que no
+    # 6_report.json é a versão sem fill/tap (área e contagem de stdcell).
+    try:
+        return json.loads(read(path))
+    except ValueError:
+        return {}
+
+
+def fmt(value, scale=1.0, digits=2, suffix=""):
+    if value is None:
+        return "?"
+    return f"{value * scale:.{digits}f}".replace(".", ",") + suffix
+
+
 def metrics(work, nick, plat):
     rep = Path(work) / "reports" / plat / nick / "base"
     log = Path(work) / "logs" / plat / nick / "base"
     fin = read(rep / "6_finish.rpt")
     synth = read(rep / "synth_stat.txt")
+    js = load_json(log / "6_report.json")
+    rt = load_json(log / "5_2_route.json")
+    g = js.get
+
+    def period(clk):
+        f = g(f"finish__timing__fmax__clock:{clk}")
+        return fmt(1e9 / f) if f else "?"
+
+    cells = g("finish__design__instance__count__stdcell")
+    taps = g("finish__design__instance__count__class:tap_cell", 0)
+    regs = g("finish__design__instance__count__class:sequential_cell")
+    drc = rt.get("detailedroute__route__drc_errors")
+    ant = rt.get("detailedroute__antenna__violating__nets")
     return {
-        "Área do design (µm²)": find(r"Design area\s+([\d.]+)\s*u\^2", fin),
-        "Utilização do core (%)": find(r"Design area\s+[\d.]+\s*u\^2\s+([\d.]+)%", fin),
-        "Células (síntese)": find(r"Number of cells:\s*(\d+)", synth),
-        "WNS (setup)": find(r"^wns\s+(?:max\s+)?(-?[\d.]+)", fin),
-        "TNS (setup)": find(r"^tns\s+(?:max\s+)?(-?[\d.]+)", fin),
-        "Pior slack": find(r"worst slack\s+(?:max\s+)?(-?[\d.]+)", fin),
-        "Potência total (W)": find(r"^Total\s+\S+\s+\S+\s+\S+\s+(\S+)", fin),
+        "Área das células (µm²)": fmt(g("finish__design__instance__area__stdcell"), digits=1)
+        if js else find(r"Design area\s+([\d.]+)\s*u\^2", fin),
+        "Área do die / core (µm²)": f"{fmt(g('finish__design__die__area'), digits=1)} / "
+        f"{fmt(g('finish__design__core__area'), digits=1)}",
+        "Utilização": fmt(g("finish__design__instance__utilization__stdcell"), 100, 1, " %")
+        if js else find(r"Design area\s+[\d.]+\s*u\^2\s+([\d.]+)%", fin),
+        "Células após síntese (Yosys)": find(r"^\s*(\d+)\s+\S+\s+\d+\s+\S+\s+cells\s*$", synth)
+        if "cells" in synth else find(r"Number of cells:\s*(\d+)", synth),
+        "Células no layout (sem fill/tap)": f"{cells - taps} ({regs} flip-flops)"
+        if cells is not None else "?",
+        "WNS / TNS setup (ns)": f"{fmt(g('finish__timing__setup__ws'), digits=3)} / "
+        f"{fmt(g('finish__timing__setup__tns'), digits=0)}"
+        if js else find(r"^wns\s+(?:max\s+)?(-?[\d.]+)", fin),
+        "Pior slack hold (ns)": fmt(g("finish__timing__hold__ws"), digits=3),
+        "DRC / antena": f"{drc if drc is not None else '?'} / {ant if ant is not None else '?'}",
+        "Potência total (mW)": fmt(g("finish__power__total"), 1e3)
+        if js else find(r"^Total\s+\S+\s+\S+\s+\S+\s+(\S+)", fin),
+        "Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns)": f"{period('CLK_A')} / {period('CLK_B')}",
         "Relatório": str(rep / "6_finish.rpt") if fin else "(não encontrado)",
-        "Log final": str(log) if log.exists() else "(não encontrado)",
     }
 
 
@@ -55,7 +95,8 @@ def main():
     print("|---|" + "---|" * len(plats))
     for k in keys:
         print(f"| {k} | " + " | ".join(data[p][k] for p in plats) + " |")
-    print("\n> Valores extraídos automaticamente; confira nos relatórios do ORFS.")
+    print("\n> Valores extraídos automaticamente de `logs/<plataforma>/"
+          f"{nick}/base/6_report.json` e `5_2_route.json`; confira nos relatórios do ORFS.")
 
 
 if __name__ == "__main__":
