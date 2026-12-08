@@ -41,10 +41,17 @@ O resto de `results/` (`.odb`, `.def`, `.spef`, netlists intermediárias) fica f
 | Pior slack hold (ns) | +0,003 |
 | DRC / antena | 0 / 0 |
 | Potência total | 1,44 mW |
-| Período mínimo CLK_A / CLK_B | 1,19 / 2,21 ns |
+| Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B | 1,19 / 2,21 ns |
 | Árvore de clock (CTS) | 85 buffers (44 em CLK_A + 41 em CLK_B) + 53 cargas de balanceamento (`clkload*`) |
 
 Na árvore de clock, os números vêm do `CTS-0018` do `4_1_cts.log`. As contagens `class:clock_buffer` / `clock_inverter` do `6_report.json` (118 + 20) classificam pelo tipo de célula e misturam os buffers da árvore com as `clkload*`, cargas que o CTS acrescenta para balancear o atraso e que têm só a entrada ligada. Na Sky130HD: 55 buffers (29 + 26) + 46 cargas.
+
+O período mínimo vem do `report_clock_min_period` do ORFS (período − pior slack de setup de cada clock). Não é a fmax da lógica interna, porque o pior caminho de cada clock pode ser uma saída, e aí entra o `set_output_delay` de 20 % do período:
+
+| Clock | Nangate45: caminho que limita | Sky130HD: caminho que limita |
+|---|---|---|
+| CLK_A | `u_rst_sync_a.rst_ff[1]` → AND2 → saída `IN_READY` (4,0 − 2,81 = 1,19 ns) | interno, `u_sender.tx_cnt[0]` → `u_sender.tx_data[4]` (10,0 − 6,43 = 3,57 ns) |
+| CLK_B | `u_receiver.rd_cnt[1]` → saída `DATA_OUT[10]` (5,7 − 3,49 = 2,21 ns) | `u_receiver.rd_cnt[0]` → saída `DATA_OUT[14]` (14,3 − 7,96 = 6,34 ns) |
 
 As duas plataformas lado a lado estão em [`comparacao_plataformas.md`](comparacao_plataformas.md).
 
@@ -80,3 +87,4 @@ Em cada cadeia, o FF2 ficou a no máximo ~2 linhas e poucos µm do FF1 (menos de
 ### Pontos de atenção
 
 - O pior slack de hold da Nangate45 é +0,003 ns: fecha, mas com pouca folga. Uma rodada na VM (versão mais antiga do ORFS) pode dar um valor um pouco diferente.
+- O pior caminho do grupo `asynchronous` da Nangate45 é um removal com +0,01 ns de folga (`u_rst_sync_b.rst_ff[1]` → pino de reset de `u_receiver.state[2]`, contra CLK_B). Também fecha, com pouca margem, e vale o mesmo cuidado numa rodada na VM.

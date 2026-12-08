@@ -29,14 +29,14 @@ RES_DIR = $(WORK)/results/$(PLATFORM)/$(NICK)/base
 help:
 	@echo "Uso: make -f Makefile.physical <alvo> [PLATFORM=nangate45|sky130hd]"
 	@echo "  synth floorplan place cts grt route finish   etapas do fluxo ORFS"
-	@echo "  all       fluxo completo (= finish)"
-	@echo "  both      fluxo completo nas duas plataformas ($(PLATFORMS))"
-	@echo "  gui       abre o OpenROAD GUI (STAGE=floorplan|place|cts|grt|route|final)"
-	@echo "  reports   mostra área, utilização, WNS/TNS e lista os relatórios"
-	@echo "  sta_cdc   STA só dos caminhos de CDC (req, ack, tx_data) -> $(REP_DIR)/cdc_sta.rpt"
+	@echo "  all        fluxo completo (= finish)"
+	@echo "  both       fluxo completo nas duas plataformas ($(PLATFORMS))"
+	@echo "  gui        abre o OpenROAD GUI (STAGE=floorplan|place|cts|grt|route|final)"
+	@echo "  reports    mostra área, utilização, WNS/TNS e lista os relatórios"
+	@echo "  sta_cdc    STA só dos caminhos de CDC (req, ack, tx_data) -> $(REP_DIR)/cdc_sta.rpt"
 	@echo "  sync_place confere no DEF final se FF1/FF2 de cada sincronizador ficaram juntos"
-	@echo "  compare   gera docs/comparacao_plataformas.md com as duas plataformas"
-	@echo "  clean     apaga os resultados da PLATFORM atual"
+	@echo "  compare    gera docs/comparacao_plataformas.md com as duas plataformas"
+	@echo "  clean      apaga os resultados da PLATFORM atual"
 	@echo "Layout final: $(RES_DIR)/6_final.gds"
 
 synth floorplan place cts grt route finish:

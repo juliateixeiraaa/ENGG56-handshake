@@ -11,7 +11,7 @@
 | Pior slack hold (ns) | 0,003 | 0,248 |
 | DRC / antena | 0 / 0 | 0 / 0 |
 | Potência total (mW) | 1,44 | 3,99 |
-| Período mínimo CLK_A / CLK_B (ns) | 1,19 / 2,21 | 3,57 / 6,34 |
+| Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns) | 1,19 / 2,21 | 3,57 / 6,34 |
 | Relatório | SinteseFisica/reports/nangate45/handshake/base/6_finish.rpt | SinteseFisica/reports/sky130hd/handshake/base/6_finish.rpt |
 
 > Valores extraídos automaticamente de `logs/<plataforma>/handshake/base/6_report.json` e `5_2_route.json`; confira nos relatórios do ORFS.

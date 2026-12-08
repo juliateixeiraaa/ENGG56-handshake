@@ -77,7 +77,7 @@ def metrics(work, nick, plat):
         "DRC / antena": f"{drc if drc is not None else '?'} / {ant if ant is not None else '?'}",
         "Potência total (mW)": fmt(g("finish__power__total"), 1e3)
         if js else find(r"^Total\s+\S+\s+\S+\s+\S+\s+(\S+)", fin),
-        "Período mínimo CLK_A / CLK_B (ns)": f"{period('CLK_A')} / {period('CLK_B')}",
+        "Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns)": f"{period('CLK_A')} / {period('CLK_B')}",
         "Relatório": str(rep / "6_finish.rpt") if fin else "(não encontrado)",
     }
 

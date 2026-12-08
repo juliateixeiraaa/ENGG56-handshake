@@ -147,7 +147,9 @@ Rodada oficial de 03/12 (imagem Docker do ORFS; detalhes e reprodução em [`sin
 | DRC / antena | 0 / 0 | 0 / 0 |
 | Potência total (mW) | 1,44 | 3,99 |
 | Buffers da árvore de clock (CTS) | 85 + 53 cargas de balanceamento | 55 + 46 cargas de balanceamento |
-| Período mínimo CLK_A / CLK_B (ns) | 1,19 / 2,21 | 3,57 / 6,34 |
+| Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns) | 1,19 / 2,21 | 3,57 / 6,34 |
+
+O período mínimo não é a fmax da lógica interna: o ORFS faz período − pior slack de cada clock, e o pior caminho às vezes é uma saída, que inclui os 20 % de `set_output_delay`. Na Nangate45, CLK_A é limitado pela saída `IN_READY` e CLK_B pela `DATA_OUT[10]`; na Sky130HD, CLK_A por um caminho interno (`tx_cnt[0] → tx_data[4]`) e CLK_B pela `DATA_OUT[14]` (detalhes em [`sintese_fisica.md`](sintese_fisica.md)).
 
 _Discussão: por que as áreas/atrasos diferem (nó tecnológico 45 nm × 130 nm,
 bibliotecas, altura das células, número de camadas metálicas)._
