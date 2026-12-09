@@ -106,7 +106,7 @@ _`cdc_sync` mapeado na Nangate45 (`view_mapped`): `d` entra no D do 1º `DFFR_X1
 
 _`reset_sync` mapeado na Nangate45: o 1º flip-flop recebe a constante 1 no D; `rst_n_async` vai ao RN dos dois (ativação assíncrona), e a liberação passa pelos 2 flip-flops (desativação síncrona)._
 
-A netlist do ORFS mantém a mesma estrutura. Só depois, no CTS da Nangate45, o OpenROAD coloca um buffer de hold de 0,021 ns entre os dois flip-flops de `u_req_sync` e de `u_ack_sync` (ver `sdc_cdc.md`).
+A netlist do ORFS mantém a mesma estrutura. Só depois, no CTS da Nangate45, o reparo de hold coloca um `BUF_X1` (cerca de 0,02 ns) entre os dois flip-flops de cada uma das quatro cadeias: `hold104` em `u_req_sync`, `hold105` em `u_ack_sync`, `hold106` em `u_rst_sync_a` e `hold103` em `u_rst_sync_b`. A saída de cada buffer vai só ao D do 2º flip-flop, então a cadeia continua sem lógica no meio (ver `sdc_cdc.md` e `sintese_fisica.md`). Na Sky130HD as quatro cadeias ficam sem buffer.
 
 ### Síntese independente × síntese do ORFS
 
