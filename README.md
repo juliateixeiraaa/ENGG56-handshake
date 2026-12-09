@@ -38,10 +38,12 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 │   ├── t4_saida.gtkw         mesmos sinais, na janela das esperas de saída do T4
 │   ├── compare_platforms.py  tabela comparativa Nangate45 x Sky130HD
 │   ├── cdc_scan.py           lista os caminhos entre CLK_A e CLK_B na netlist
-│   └── sta_cdc.tcl           STA só dos caminhos de CDC no layout final
+│   ├── sta_cdc.tcl           STA só dos caminhos de CDC no layout final
+│   └── layout_images.tcl     prints do layout de cada etapa (GUI do OpenROAD sem tela)
 ├── docs/
 │   ├── relatorio.md          esqueleto do relatório técnico
 │   ├── formas_de_onda.md     índice dos prints do GTKWave com legendas
+│   ├── layout.md             índice dos prints do layout com legendas
 │   ├── sdc_cdc.md            justificativa de cada restrição do SDC
 │   └── img/                  prints de ondas e layouts
 ├── config.mk                 configuração do ORFS (duas plataformas)
