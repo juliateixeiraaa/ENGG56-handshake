@@ -129,7 +129,12 @@ Síntese independente (`make -f Makefile.synth stat`, netlist achatada), Yosys 0
 5. **Não** foi usado `set_clock_groups -asynchronous` nem exceção de clock para clock: eles pegariam qualquer caminho entre os domínios, inclusive um cruzamento criado por engano. A netlist tem exatamente esses três cruzamentos (`make -f Makefile.synth cdc`); qualquer outro fica com a análise padrão e aparece como violação.
 
 ### 5.2 Etapas do fluxo
-_Prints do floorplan, placement, CTS e roteamento (Nangate45 e Sky130HD)._
+Prints do floorplan, do placement, das árvores de clock (CTS) e do roteamento nas duas plataformas, com legenda, em [`layout.md`](layout.md) (`docs/img/layout_<plataforma>_<etapa>.png`, gerados por `scripts/layout_images.tcl`).
+
+- **Floorplan:** die quadrado de 113,5 µm (Nangate45) e 252,3 µm (Sky130HD). Pinos do domínio A na esquerda, do domínio B na direita e `RESET_N` embaixo (`io_constraints.tcl`). Malha de alimentação em metal1/metal4/metal7 na Nangate45 e met1/met4/met5 na Sky130HD, que também exige tapcells.
+- **Placement e CTS:** o Sender fica do lado dos pinos de entrada e o Receiver do lado dos de saída. A árvore de `CLK_A` cobre só a metade do Sender e a de `CLK_B` só a do Receiver.
+- **Roteamento:** DRC 0 e antena 0 nas duas plataformas.
+- **Sincronizadores:** FF1 e FF2 de cada cadeia ficaram a no máximo 9,2 µm um do outro. Os de REQ e ACK ficaram na fronteira entre o Sender e o Receiver.
 
 ### 5.3 Resultados
 
