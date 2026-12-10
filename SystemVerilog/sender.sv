@@ -1,5 +1,6 @@
 // sender.sv — Bloco Sender (domínio CLK_A), FSM no estilo TanqueFSM:
 // registrador de estado + decodificador (próximo estado e saídas) + datapath.
+// tx_data só muda em S_LOAD (REQ = 0 e ACK = 0): fica estável durante o handshake.
 `timescale 1ns/1ps
 
 module sender #(
@@ -41,7 +42,8 @@ module sender #(
     logic [CW-1:0]    tx_cnt;            // palavra enviada ao Receiver
 
     // Sinais gerados pelo decodificador
-    logic req_nxt;    // próximo valor de REQ (registrado em req)
+    logic set_req;    // REQ <= 1
+    logic clr_req;    // REQ <= 0
     logic wr_mem;     // grava data_in em mem[wr_cnt]
     logic inc_wr;     // wr_cnt++
     logic load_tx;    // tx_data <= mem[tx_cnt]
@@ -69,7 +71,8 @@ module sender #(
     // Decodificador de próximo estado e de saída (atribuições default no topo)
     always_comb begin
         state_nxt = state;
-        req_nxt   = 1'b0;
+        set_req   = 1'b0;
+        clr_req   = 1'b0;
         wr_mem    = 1'b0;
         inc_wr    = 1'b0;
         load_tx   = 1'b0;
@@ -91,12 +94,13 @@ module sender #(
             end
 
             S_REQ: begin                          // fase 1: REQ = 1
-                req_nxt = 1'b1;
+                set_req = 1'b1;
                 if (ack_s)                        // fase 2 vista: ACK subiu
                     state_nxt = S_WAIT_ACK_LOW;
             end
 
-            S_WAIT_ACK_LOW: begin                 // fase 3: REQ volta a 0 (default)
+            S_WAIT_ACK_LOW: begin                 // fase 3: REQ volta a 0
+                clr_req = 1'b1;
                 if (!ack_s) begin                 // fase 4 vista: ACK caiu
                     inc_tx = 1'b1;
                     if (tx_cnt == LAST) state_nxt = S_DONE;
@@ -124,7 +128,8 @@ module sender #(
             wr_cnt  <= '0;
             tx_cnt  <= '0;
         end else begin
-            req <= req_nxt;                       // REQ sai direto de flip-flop
+            if (set_req) req <= 1'b1;             // REQ sai direto de flip-flop
+            if (clr_req) req <= 1'b0;
             if (load_tx) tx_data <= mem[tx_cnt];
             if (inc_wr)  wr_cnt  <= wr_cnt + 1'b1;
             if (inc_tx)  tx_cnt  <= tx_cnt + 1'b1;
