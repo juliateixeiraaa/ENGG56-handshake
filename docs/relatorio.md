@@ -26,9 +26,11 @@ _Copiar/ajustar a tabela de interface do README. Parâmetros: WIDTH = 16, DEPTH 
 
 ### 2.3 Máquinas de estados
 - **Sender:** CAPTURE → LOAD → REQ → WAIT_ACK_LOW → (LOAD | DONE)
-- **Receiver:** WAIT_REQ → WAIT_REQ_LOW → (WAIT_REQ | OUTPUT) → FIM
-  (o estado final se chama FIM para não confundir com a saída OUT_DONE)
-
+- **Receiver:** Máquina de Moore com 4 estados, codificados em binário (2 bits). A linha DEFAULT
+mostra o valor das saídas fora dos estados que as ativam; as ações entre colchetes
+acontecem na transição. ACK é registrado (`ack <= ack_nxt`), porque cruza para
+o domínio A. RX_DONE e OUT_DONE ficam em 1 até o reset.
+  ![FSM do Receiver](img/fsm_receiver.png)
 _Inserir os diagramas e explicar cada transição._
 
 ### 2.4 Decisões de projeto
