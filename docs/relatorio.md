@@ -26,12 +26,18 @@ _Copiar/ajustar a tabela de interface do README. Parâmetros: WIDTH = 16, DEPTH 
 
 ### 2.3 Máquinas de estados
 - **Sender:** CAPTURE → LOAD → REQ → WAIT_ACK_LOW → (LOAD | DONE)
-- **Receiver:** Máquina de Moore com 4 estados, codificados em binário (2 bits). A linha DEFAULT
-mostra o valor das saídas fora dos estados que as ativam; as ações entre colchetes
-acontecem na transição. ACK é registrado (`ack <= ack_nxt`), porque cruza para
-o domínio A. RX_DONE e OUT_DONE ficam em 1 até o reset.
-  ![FSM do Receiver](img/fsm_receiver.png)
-_Inserir os diagramas e explicar cada transição._
+- **Receiver:** WAIT_REQ → WAIT_REQ_LOW → (WAIT_REQ | OUTPUT) → FIM
+  (o estado final se chama FIM para não confundir com a saída OUT_DONE)
+
+![FSM do Receiver](img/fsm_receiver.png)
+
+Máquina de Moore com 4 estados, codificados em binário (2 bits). A linha DEFAULT
+dá o valor das saídas fora dos estados que as ativam; as ações entre colchetes
+acontecem na transição. ACK, RX_DONE e OUT_DONE saem de flip-flop: o ACK porque
+cruza para o domínio A (o decodificador gera `set_ack` na transição
+WAIT_REQ → WAIT_REQ_LOW e `clr_ack` na saída desse estado).
+
+_Sender: inserir o diagrama após a refatoração._
 
 ### 2.4 Decisões de projeto
 - **Polaridade do reset:** RESET_N ativo baixo; assertion assíncrona e deassertion síncrona por domínio (`reset_sync`).
