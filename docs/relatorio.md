@@ -31,13 +31,29 @@ _Copiar/ajustar a tabela de interface do README. Parâmetros: WIDTH = 16, DEPTH 
 
 ![FSM do Receiver](img/fsm_receiver.png)
 
-Máquina de Moore com 4 estados, codificados em binário (2 bits). A linha DEFAULT
+Máquina de Moore com 4 estados, codificados em binário (2 bits) no RTL; a
+síntese os recodifica em one-hot (seção 2.4). A linha DEFAULT
 dá o valor das saídas fora dos estados que as ativam; as ações entre colchetes
 acontecem na transição. ACK, RX_DONE e OUT_DONE saem de flip-flop: o ACK porque
 cruza para o domínio A (o decodificador gera `set_ack` na transição
 WAIT_REQ → WAIT_REQ_LOW e `clr_ack` na saída desse estado).
 
-_Sender: inserir o diagrama após a refatoração._
+![FSM do Sender](img/fsm_sender.png)
+
+Máquina de Moore com 5 estados, codificados em binário (3 bits) no RTL e em
+one-hot na síntese (seção 2.4). A leitura do diagrama segue a mesma convenção
+do Receiver. Em CAPTURE, o Sender aceita uma palavra a cada ciclo com
+IN_VALID = 1 e a grava em `mem[wr_cnt]`; a 16ª palavra leva a LOAD. LOAD copia `mem[tx_cnt]` para `tx_data` e passa sempre a REQ. REQ
+espera o ACK sincronizado (`ack_s`) subir e WAIT_ACK_LOW espera ele cair; ao
+cair, `tx_cnt` avança e a máquina volta a LOAD para a próxima palavra ou, depois
+da 16ª, vai para DONE, onde fica até o reset.
+
+IN_READY é decodificado do estado (e forçado a 0 durante o reset). REQ sai de
+flip-flop, como o ACK do Receiver, porque cruza para o domínio B: o decodificador
+gera `set_req` em REQ e `clr_req` em WAIT_ACK_LOW, e o flip-flop muda na borda
+seguinte. Assim `tx_data`, carregado na borda que sai de LOAD, já está estável um
+ciclo de CLK_A antes de REQ subir, e só volta a mudar no próximo LOAD,
+quando REQ = 0 e o ACK já caiu.
 
 ### 2.4 Decisões de projeto
 - **Polaridade do reset:** RESET_N ativo baixo; assertion assíncrona e deassertion síncrona por domínio (`reset_sync`).
@@ -45,6 +61,17 @@ _Sender: inserir o diagrama após a refatoração._
 - **Bundled-data:** `tx_data` registrado em LOAD; `req` sobe 1 ciclo de CLK_A depois; captura no Receiver só após `req` sincronizado. `tx_data` só muda com `req = ack = 0`.
 - **Sinais de CDC saem de flip-flops** (sem lógica combinacional) para evitar glitches.
 - **Armazenamento:** registradores (16 × 16 bits em cada bloco), sem reset nos dados.
+- **Codificação dos estados:** pelo critério da aula 2, a codificação binária
+  serve até 4 estados e a one-hot é indicada de 4 a 32. O Sender tem 5 estados,
+  na faixa do one-hot; o Receiver tem 4, no limite em que as duas servem. O RTL
+  declara os estados como `enum` binário (3 e 2 bits) e deixa a codificação final
+  para a síntese: o `fsm_recode` do Yosys (codificação `auto`) recodificou as duas máquinas em one-hot, o que está de
+  acordo com o critério. O custo é pequeno: 7 flip-flops de estado em vez de 5,
+  porque o Yosys removeu o bit do estado final de cada máquina (`S_DONE` e `S_FIM`),
+  de que nenhuma saída depende. Em troca, os sinais ativos em um único estado vêm
+  direto de um bit de estado, sem decodificação: na netlist, `set_req`, `load_tx`
+  e `clr_req` no Sender e OUT_VALID no Receiver são as saídas desses flip-flops
+  (tabela em `docs/sintese_yosys.md`).
 - **RX_DONE × OUT_VALID na mesma borda de CLK_B:** a seção 9 do enunciado diz que
   "A interface externa de saída só começa a disponibilizar palavras após RX_DONE
   indicar a recepção integral do bloco." A dúvida do grupo era se esse "após" exige
