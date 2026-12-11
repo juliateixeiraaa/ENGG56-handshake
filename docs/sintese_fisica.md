@@ -5,7 +5,7 @@ Ferramenta: a mesma imagem Docker oficial do ORFS da rodada de 03/12 (`openroad/
 
 Esta rodada substitui a de 03/12 (RTL da `main` 07e77d6, aprovada pelo grupo como oficial naquele dia). A refatoração não mudou o comportamento: as simulações da `main` e da `refatora-fsm` são idênticas, e a netlist continua com 563 flip-flops e os mesmos 3 cruzamentos de domínio. Em relação a 03/12, área e slack de setup mudam menos de 2 %; o hold muda mais (Nangate45: +0,003 → +0,001 ns; Sky130HD: +0,248 → +0,182 ns). As diferenças vêm da síntese (1912 → 1908 células na Nangate45 e 1010 → 1015 na Sky130HD) e, depois dela, de placement, CTS e reparo de timing diferentes.
 
-O LEC dá `IDENTICAL` depois do resizer (`4_rsz_lec_check.log`) e no layout final (`6_final_lec_check.log`). Ele compara netlists da mesma rodada (síntese × depois do resizer e × layout final), então mostra que o layout não mudou a função da netlist sintetizada; não compara o RTL refatorado com o anterior.
+O LEC dá `IDENTICAL` depois do resizer (`4_rsz_lec_check.log`) e no layout final (`6_final_lec_check.log`). Ele compara netlists da mesma rodada (antes × depois do resizer no `4_rsz`, e síntese × layout final no `6_final`), então mostra que o layout não mudou a função da netlist sintetizada; não compara o RTL refatorado com o anterior.
 
 ## Como reproduzir
 
