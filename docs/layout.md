@@ -1,7 +1,7 @@
 # Layout — prints das etapas da síntese física com legenda
 
-Tarefa: **OpenROAD na 2ª plataforma (Sky130HD)**, prints legendados do layout · feita em 07/12/2026
-Base: rodada oficial de 03/12 (imagem Docker do ORFS `openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253`, ver [`sintese_fisica.md`](sintese_fisica.md)) · Vista: GUI do OpenROAD em modo offscreen
+Tarefa: **OpenROAD na 2ª plataforma (Sky130HD)**, prints legendados do layout · feita em 07/12/2026, prints refeitos em 11/12/2026
+Base: rodada oficial de 10/12, com a FSM refatorada (imagem Docker do ORFS `openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253`, ver [`sintese_fisica.md`](sintese_fisica.md)) · Vista: GUI do OpenROAD em modo offscreen
 
 Este documento reúne os prints pedidos na seção 5.2 do relatório (floorplan, placement, CTS e roteamento), nas duas plataformas, e um print extra com a posição dos sincronizadores. Os prints ficam em `docs/img/`.
 
@@ -27,7 +27,7 @@ for p in nangate45 sky130hd; do
   img $p 6_final.odb     clocks
   img $p 6_final.odb     routing
 done
-img nangate45 6_final.odb sync "44 8 78 20"
+img nangate45 6_final.odb sync "44 8 82 20"
 img sky130hd  6_final.odb sync
 ```
 
@@ -63,17 +63,17 @@ _Nangate45, placement (antes do CTS). Com `PLACE_DENSITY` 0,60, as células se e
 
 ![Sky130HD: placement](img/layout_sky130hd_placement.png)
 
-_Sky130HD, placement. Com `PLACE_DENSITY` 0,55, o placer separa o circuito em dois blocos: o Sender (domínio A) no alto à esquerda, perto dos pinos de entrada, e o Receiver (domínio B) embaixo à direita, perto dos pinos de saída._
+_Sky130HD, placement. Com `PLACE_DENSITY` 0,55, as células ocupam uma faixa no meio do core, com sobra livre em cima e embaixo. O Sender (domínio A) fica à esquerda, perto dos pinos de entrada, e o Receiver (domínio B) à direita, perto dos pinos de saída (a divisão aparece nas árvores de clock, abaixo)._
 
 ## CTS — árvores de clock
 
 ![Nangate45: árvores de clock](img/layout_nangate45_clocks.png)
 
-_Nangate45, árvores de clock roteadas. Em amarelo/verde-claro, a árvore de `CLK_A`, que entra pela esquerda; em vermelho, a de `CLK_B`, que entra pela direita. Os tons variam com a camada de metal. Cada árvore ocupa uma metade do layout: a do domínio A cobre o Sender e a do domínio B cobre o Receiver. São 85 buffers na árvore (44 em CLK_A e 41 em CLK_B) e mais 53 cargas de balanceamento (ver [`sintese_fisica.md`](sintese_fisica.md))._
+_Nangate45, árvores de clock roteadas. Em amarelo/verde-claro, a árvore de `CLK_A`, que entra pela esquerda; em vermelho, a de `CLK_B`, que entra pela direita. Os tons variam com a camada de metal. Cada árvore ocupa uma metade do layout: a do domínio A cobre o Sender e a do domínio B cobre o Receiver. São 84 buffers na árvore (44 em CLK_A e 40 em CLK_B) e mais 55 cargas de balanceamento (ver [`sintese_fisica.md`](sintese_fisica.md))._
 
 ![Sky130HD: árvores de clock](img/layout_sky130hd_clocks.png)
 
-_Sky130HD, árvores de clock roteadas, com as mesmas cores. `CLK_A` (amarelo) cobre o bloco do Sender e `CLK_B` (vermelho) o do Receiver. São 55 buffers na árvore (29 + 26) e mais 46 cargas de balanceamento._
+_Sky130HD, árvores de clock roteadas, com as mesmas cores. `CLK_A` (amarelo) cobre o bloco do Sender e `CLK_B` (vermelho) o do Receiver. São 54 buffers na árvore (29 + 25) e mais 40 cargas de balanceamento (24 + 16)._
 
 ## Roteamento
 
@@ -89,10 +89,10 @@ _Sky130HD, layout final roteado, sem a malha de alimentação e sem as fill cell
 
 ![Nangate45: sincronizadores](img/layout_nangate45_sync.png)
 
-_Nangate45, recorte de x = 44–78 µm e y = 8–20 µm do layout final. FF1 e FF2 de cada cadeia: `u_req_sync` em amarelo, `u_ack_sync` em vermelho, `u_rst_sync_a` em verde e `u_rst_sync_b` em magenta. Os quatro `BUF_X1` de hold (`hold103` a `hold106`), em verde-escuro, ficam a poucos µm do FF2 da sua cadeia. Nas cadeias de reset, o destaque inclui também a célula de constante 1 (`LOGIC1_X1`) que alimenta o D do FF1. Distâncias entre FF1 e FF2 de 1,8 a 6,0 µm (ver [`sintese_fisica.md`](sintese_fisica.md))._
+_Nangate45, recorte de x = 44–82 µm e y = 8–20 µm do layout final. FF1 e FF2 de cada cadeia: `u_req_sync` em amarelo, `u_ack_sync` em vermelho, `u_rst_sync_a` em verde e `u_rst_sync_b` em magenta. Os quatro `BUF_X1` de hold, em verde-escuro, ficam a poucos µm do FF2 da sua cadeia: `hold102` (`u_req_sync`), `hold105` (`u_ack_sync`), `hold104` (`u_rst_sync_a`) e `hold103` (`u_rst_sync_b`). Nas cadeias de reset, o destaque inclui também a célula de constante 1 (`LOGIC1_X1`) que alimenta o D do FF1. Distâncias entre FF1 e FF2 de 3,7 a 6,8 µm (ver [`sintese_fisica.md`](sintese_fisica.md))._
 
 ![Sky130HD: sincronizadores](img/layout_sky130hd_sync.png)
 
-_Sky130HD, layout final inteiro, com as mesmas cores. FF1 e FF2 de cada cadeia ficaram na mesma linha ou na linha vizinha (5,5 a 9,2 µm), ligados direto, sem buffer. Nas cadeias de reset, o destaque inclui a célula de constante 1 (`conb_1`)._
+_Sky130HD, layout final inteiro, com as mesmas cores. FF1 e FF2 de cada cadeia ficaram a no máximo 2 linhas de distância (4,6 a 13,3 µm), ligados direto, sem buffer. Nas cadeias de reset, o destaque inclui a célula de constante 1 (`conb_1`)._
 
-Nas duas plataformas, os sincronizadores ficaram perto do meio do layout na horizontal. Os de REQ e ACK estão na fronteira entre a região do Sender e a do Receiver, onde os dois sinais cruzam de domínio, e os de reset ficam na direção do pino `RESET_N`, no centro da borda de baixo (x = 55 µm na Nangate45, 125 µm na Sky130HD). Na Nangate45, os quatro ficaram juntos, a menos de 17 µm da borda de baixo; na Sky130HD, os de REQ e ACK ficaram no alto (y ≈ 190–207 µm), onde os blocos do Sender e do Receiver se encontram, e os de reset mais abaixo (y ≈ 60–98 µm).
+Nas duas plataformas, os sincronizadores ficaram perto do meio do layout na horizontal, na fronteira entre a região do Sender e a do Receiver, onde REQ e ACK cruzam de domínio, e na direção do pino `RESET_N`, no centro da borda de baixo (x = 55 µm na Nangate45, 125 µm na Sky130HD). Na Nangate45, os quatro ficaram juntos entre x ≈ 51 e 80 µm, a menos de 19 µm da borda de baixo. Na Sky130HD, também ficaram juntos (x ≈ 120–145 µm): os de reset mais abaixo (y ≈ 43–49 µm) e os de REQ e ACK logo acima (y ≈ 57–65 µm).
