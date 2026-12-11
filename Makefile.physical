@@ -24,7 +24,7 @@ REP_DIR = $(WORK)/reports/$(PLATFORM)/$(NICK)/base
 LOG_DIR = $(WORK)/logs/$(PLATFORM)/$(NICK)/base
 RES_DIR = $(WORK)/results/$(PLATFORM)/$(NICK)/base
 
-.PHONY: help synth floorplan place cts grt route finish all both gui reports sta_cdc sync_place compare clean
+.PHONY: help synth floorplan place cts grt route finish all both gui reports sta_cdc sta_signoff sync_place compare clean
 
 help:
 	@echo "Uso: make -f Makefile.physical <alvo> [PLATFORM=nangate45|sky130hd]"
@@ -34,6 +34,7 @@ help:
 	@echo "  gui        abre o OpenROAD GUI (STAGE=floorplan|place|cts|grt|route|final)"
 	@echo "  reports    mostra área, utilização, WNS/TNS e lista os relatórios"
 	@echo "  sta_cdc    STA só dos caminhos de CDC (req, ack, tx_data) -> $(REP_DIR)/cdc_sta.rpt"
+	@echo "  sta_signoff STA de signoff (clocks, check_setup, slew/cap/fanout, setup/hold, E/S) -> $(REP_DIR)/sta_signoff.rpt"
 	@echo "  sync_place confere no DEF final se FF1/FF2 de cada sincronizador ficaram juntos"
 	@echo "  compare    gera docs/comparacao_plataformas.md com as duas plataformas"
 	@echo "  clean      apaga os resultados da PLATFORM atual"
@@ -63,6 +64,14 @@ sta_cdc:
 	@mkdir -p $(REP_DIR)
 	$(ENV) CDC_LIB=$(LIB_$(PLATFORM)) RES_DIR=$(CURDIR)/$(RES_DIR) \
 	  openroad -no_splash -exit scripts/sta_cdc.tcl | tee $(REP_DIR)/cdc_sta.rpt
+
+# STA de signoff do layout final: equivalentes de report_clock, check_timing,
+# check_design e report_timing do Comandos.pdf (rodar depois de finish)
+sta_signoff:
+	@test -f $(RES_DIR)/6_final.odb || { echo "Rode antes: make -f Makefile.physical finish PLATFORM=$(PLATFORM)"; exit 1; }
+	@mkdir -p $(REP_DIR)
+	$(ENV) STA_LIB=$(LIB_$(PLATFORM)) RES_DIR=$(CURDIR)/$(RES_DIR) \
+	  openroad -no_splash -exit scripts/sta_signoff.tcl | tee $(REP_DIR)/sta_signoff.rpt
 
 # Posição de FF1/FF2 dos sincronizadores no layout final (substitui a GUI)
 sync_place:
