@@ -9,6 +9,8 @@
 //   T5  Clocks invertidos (CLK_A lento, CLK_B rápido) com esperas
 //   T6  Clocks quase iguais (10,0 / 10,1 ns): a fase relativa escorrega
 //       0,1 ns por ciclo e passa por bordas praticamente coincidentes
+//   T7  Reset em cada estado das duas FSMs (depois do T6, para não mudar
+//       as ondas já documentadas de T1–T6)
 //
 // Semente: +seed=N (padrão 0). Todas as escolhas aleatórias usam rnd() ou
 // $urandom(rng); a semente é impressa na 1ª linha do log.
@@ -91,13 +93,23 @@ module tb_handshake_top;
     int in_count  = 0;             // palavras aceitas na entrada
     int out_count = 0;             // palavras aceitas na saída
     int hs_count  = 0;             // handshakes REQ/ACK (subidas de ACK)
-    int test_num  = 0;             // cenário atual (1 = T1 ... 6 = T6)
+    int test_num  = 0;             // cenário atual (1 = T1 ... 7 = T7)
     string test_name = "";
 
-    // Ação de toda asserção que falha: conta o erro e o reporta com $error
+    // Com um bug persistente, para a simulação depois de MAX_ERRORS erros
+    // para o log continuar legível (como no tb_receiver)
+    localparam int MAX_ERRORS = 20;
+
+    // Ação de toda asserção que falha: conta o erro e o reporta com $error.
+    // A linha que o $error mostra é a desta task; a mensagem (única para
+    // cada asserção) e o tempo dizem qual asserção falhou e onde olhar na onda.
     task automatic fail(input string msg);
         errors++;
-        $error("(%s) %s", test_name, msg);
+        $error("[%0t] (%s) %s", $time, test_name, msg);
+        if (errors >= MAX_ERRORS) begin
+            $display("\nLimite de %0d erros atingido: simulação interrompida.", MAX_ERRORS);
+            finish_sim();
+        end
     endtask
 
     // ------------------------------------------------------------------
@@ -110,6 +122,8 @@ module tb_handshake_top;
     // Icarus (que não sorteia nada quando max = 0), mas com a semente do TB:
     // com seed = 0 a sequência é igual à da versão sem semente, e as ondas
     // já documentadas (T4) não mudam.
+    // Específico do Icarus: $urandom(rng) atualiza rng a cada chamada. No
+    // padrão SV o argumento só define a semente.
     function automatic int unsigned rnd(input int unsigned max);
         if (max == 0) return 0;
         return (longint'($urandom(rng)) * (max + 1)) >> 32;
@@ -134,16 +148,18 @@ module tb_handshake_top;
     // ------------------------------------------------------------------
     // Asserções — interface de saída (CLK_B)
     // ------------------------------------------------------------------
-    logic         prev_valid = 1'b0;
-    logic         prev_ready = 1'b0;
-    logic [W-1:0] prev_data  = '0;
-    logic         prev_rxdone = 1'b0;
+    logic         prev_valid   = 1'b0;
+    logic         prev_ready   = 1'b0;
+    logic [W-1:0] prev_data    = '0;
+    logic         prev_rxdone  = 1'b0;
+    logic         prev_outdone = 1'b0;
 
     always @(posedge CLK_B) begin
         if (!RESET_N) begin
-            prev_valid  <= 1'b0;
-            prev_ready  <= 1'b0;
-            prev_rxdone <= 1'b0;
+            prev_valid   <= 1'b0;
+            prev_ready   <= 1'b0;
+            prev_rxdone  <= 1'b0;
+            prev_outdone <= 1'b0;
         end else begin
             // Transferência de saída: confere ordem e conteúdo
             if (OUT_VALID && OUT_READY) begin
@@ -178,13 +194,17 @@ module tb_handshake_top;
                 assert (RX_DONE) else fail("RX_DONE caiu sem reset");
             end
 
-            // OUT_DONE só depois da 16ª palavra (OUT_DONE implica out_count = N)
-            assert (!OUT_DONE || out_count >= N) else fail("OUT_DONE ativo antes da 16a palavra");
+            // OUT_DONE só depois da 16ª palavra (checado na subida, para não
+            // repetir a mesma mensagem em todo ciclo)
+            if (OUT_DONE && !prev_outdone) begin
+                assert (out_count >= N) else fail("OUT_DONE ativo antes da 16a palavra");
+            end
 
-            prev_valid  <= OUT_VALID;
-            prev_ready  <= OUT_READY;
-            prev_data   <= DATA_OUT;
-            prev_rxdone <= RX_DONE;
+            prev_valid   <= OUT_VALID;
+            prev_ready   <= OUT_READY;
+            prev_data    <= DATA_OUT;
+            prev_rxdone  <= RX_DONE;
+            prev_outdone <= OUT_DONE;
         end
     end
 
@@ -232,15 +252,15 @@ module tb_handshake_top;
     // Cada item é um contador por cenário. Os itens são declarados em
     // cover_init(); cover_hit() soma 1 no item do cenário atual. Um item
     // não declarado (ex.: transição fora do diagrama) conta como erro.
-    localparam int N_TESTS   = 6;
+    localparam int N_TESTS   = 7;
     localparam int MAX_ITEMS = 40;
 
     localparam string SND_STATE = "Sender: ciclos em cada estado";
     localparam string SND_ARC   = "Sender: transicoes";
-    localparam string SND_RESET = "Sender: estado quando o reset chega";
+    localparam string SND_RESET = "Sender: estado quando o reset chega (*)";
     localparam string RCV_STATE = "Receiver: ciclos em cada estado";
     localparam string RCV_ARC   = "Receiver: transicoes";
-    localparam string RCV_RESET = "Receiver: estado quando o reset chega";
+    localparam string RCV_RESET = "Receiver: estado quando o reset chega (*)";
     localparam string WAITS     = "Esperas";
 
     string cov_group [0:MAX_ITEMS-1];             // grupo do item (título na tabela)
@@ -324,6 +344,7 @@ module tb_handshake_top;
         end
 
     // Reset: em que estado cada FSM estava quando o reset interno ativou
+    // (conta no cenário atual; ver a nota (*) da tabela)
     always @(negedge dut.reset_sender_n)   if (snd_now != "") cover_hit(SND_RESET, snd_now);
     always @(negedge dut.reset_receiver_n) if (rcv_now != "") cover_hit(RCV_RESET, rcv_now);
     always @(posedge dut.reset_sender_n)   snd_now = dut.u_sender.state.name();
@@ -363,17 +384,24 @@ module tb_handshake_top;
             $write("\n");
         end
         $display("  Itens cobertos: %0d de %0d", covered, n_items);
+        $display("  (*) O reset conta na coluna do cenário que o aplica. No reset do início");
+        $display("      de um cenário, o estado é o que o cenário anterior deixou (ex.: S_DONE");
+        $display("      no início de T3 vem do fim de T2).");
     endtask
 
     // ------------------------------------------------------------------
     // Tarefas auxiliares
     // ------------------------------------------------------------------
-    task automatic new_test(input string name);
-        test_num++;
-        test_name = name;
+    task automatic clear_counts;
         in_count  = 0;
         out_count = 0;
         hs_count  = 0;
+    endtask
+
+    task automatic new_test(input string name);
+        test_num++;
+        test_name = name;
+        clear_counts();
         $display("\n==== %s ====", name);
     endtask
 
@@ -442,6 +470,42 @@ module tb_handshake_top;
         assert (OUT_DONE  === 1'b1) else fail("OUT_DONE não ativou após a 16a palavra");
         assert (OUT_VALID === 1'b0) else fail("OUT_VALID continua ativo após OUT_DONE");
         assert (RX_DONE   === 1'b1) else fail("RX_DONE deveria continuar ativo");
+    endtask
+
+    // T7: reset, contadores do TB zerados e as 16 palavras enviadas
+    task automatic restart_and_send;
+        apply_reset(20.0);
+        clear_counts();
+        drive_inputs(0);
+    endtask
+
+    // T7: espera a FSM entrar no estado alvo
+    task automatic wait_sender_state(input string target);
+        while (dut.u_sender.state.name() != target) @(dut.u_sender.state);
+    endtask
+
+    task automatic wait_receiver_state(input string target);
+        while (dut.u_receiver.state.name() != target) @(dut.u_receiver.state);
+    endtask
+
+    // T7: reset 0,3 ns depois da borda que levou a FSM ao estado alvo, antes
+    // da próxima borda (S_LOAD dura só 1 ciclo). Fica em reset até o próximo
+    // apply_reset.
+    task automatic reset_now;
+        #0.3;
+        RESET_N = 1'b0;
+        #0.01;
+        check_reset_values();
+    endtask
+
+    // Fim da simulação: tabela de cobertura e resultado
+    task automatic finish_sim;
+        cover_report();
+        $display("\n==============================================");
+        if (errors == 0) $display("  TODOS OS TESTES PASSARAM (seed = %0d)", seed);
+        else             $display("  FALHA: %0d erro(s) (seed = %0d)", errors, seed);
+        $display("==============================================\n");
+        $finish;
     endtask
 
     task automatic check_counts;
@@ -537,20 +601,58 @@ module tb_handshake_top;
         join
         check_counts();
 
+        // ---------------- T7 ----------------
+        // Reset em cada estado das duas FSMs. Fica depois do T6 para não
+        // mudar as ondas já documentadas de T1–T6.
+        new_test("T7 reset em cada estado");
+        half_a = 5.0;    // CLK_A = 10.0 ns
+        half_b = 7.15;   // CLK_B = 14.3 ns
+        gen_words(0);
+
+        // Sender em S_CAPTURE e Receiver em S_WAIT_REQ (antes da 1ª palavra)
+        apply_reset(20.0);
+        reset_now();
+
+        // Sender em S_LOAD, S_REQ e S_WAIT_ACK_LOW (envio da 1ª palavra)
+        restart_and_send();
+        wait_sender_state("S_LOAD");
+        reset_now();
+
+        restart_and_send();
+        wait_sender_state("S_REQ");
+        reset_now();
+
+        restart_and_send();
+        wait_sender_state("S_WAIT_ACK_LOW");
+        reset_now();
+
+        // Receiver em S_WAIT_REQ_LOW (ACK ativo)
+        restart_and_send();
+        wait_receiver_state("S_WAIT_REQ_LOW");
+        reset_now();
+
+        // Receiver em S_OUTPUT (OUT_READY = 0) e Sender em S_DONE
+        restart_and_send();
+        wait_receiver_state("S_OUTPUT");
+        reset_now();
+
+        // Receiver em S_FIM (as 16 palavras lidas)
+        restart_and_send();
+        consume_outputs(100);
+        reset_now();
+
+        // Solta o reset: o circuito volta a ficar pronto
+        apply_reset(20.0);
+
         // ---------------- Resultado ----------------
-        cover_report();
-        $display("\n==============================================");
-        if (errors == 0) $display("  TODOS OS TESTES PASSARAM (seed = %0d)", seed);
-        else             $display("  FALHA: %0d erro(s) (seed = %0d)", errors, seed);
-        $display("==============================================\n");
-        $finish;
+        finish_sim();
     end
 
-    // Watchdog: evita simulação infinita se algo travar
+    // Watchdog: se algum cenário travar, reporta a falha e a cobertura até ali
     initial begin
         #200_000;
-        $display("[%0t] ERRO: timeout da simulação", $time);
-        $finish;
+        fail("timeout da simulação (algum cenário travou)");
+        finish_sim();
     end
 
 endmodule
