@@ -104,6 +104,8 @@ O Yosys reconheceu as duas FSMs (`fsm_detect`) e extraiu as transições do RTL.
 | `state[3]` | `S_LOAD` | removido (`S_FIM`) |
 | `state[4]` | `S_WAIT_ACK_LOW` | – |
 
+O nome `state[n]` é o da instância do flip-flop. O fio que sai dela leva o nome do sinal que o bit gera: no Sender, `state[2]` é `set_req`, `state[3]` é `load_tx` e `state[4]` é `clr_req`; no Receiver, `state[1]` é `OUT_VALID`. Só `state[0]` (e `state[2]` do Receiver) mantêm o nome `state` no fio.
+
 Isso explica os 563 flip-flops contra os 561 da síntese genérica de 22/11 (49 com reset + 512): a recodificação troca 5 flip-flops de estado binário por 7 one-hot. A versão do Yosys influencia: com o Yosys 0.33 saem 561 (ver `sdc_cdc.md`). O `out_valid` do Receiver também é saída da FSM (estado OUTPUT), sem flip-flop próprio.
 
 ### Sincronizadores
