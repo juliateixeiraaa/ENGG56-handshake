@@ -631,12 +631,13 @@ module tb_handshake_top;
         wait_receiver_state("S_WAIT_REQ_LOW");
         reset_now();
 
-        // Receiver em S_OUTPUT (OUT_READY = 0) e Sender em S_DONE
+        // Receiver em S_OUTPUT (OUT_READY = 0); o Sender ainda está em
+        // S_WAIT_ACK_LOW, esperando o último ACK cair pelo sincronizador
         restart_and_send();
         wait_receiver_state("S_OUTPUT");
         reset_now();
 
-        // Receiver em S_FIM (as 16 palavras lidas)
+        // Receiver em S_FIM (as 16 palavras lidas) e Sender em S_DONE
         restart_and_send();
         consume_outputs(100);
         reset_now();
