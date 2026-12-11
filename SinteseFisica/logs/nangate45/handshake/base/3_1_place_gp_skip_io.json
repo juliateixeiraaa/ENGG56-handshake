@@ -1,8 +1,8 @@
 {
-	"gpl__convergence__iteration": 399,
-	"gpl__area__final": 5376.78,
+	"gpl__convergence__iteration": 398,
+	"gpl__area__final": 5376.14,
 	"gpl__area__final__percent": 0,
-	"route__wirelength__estimated": 14260,
+	"route__wirelength__estimated": 14250.8,
 	"flow__warnings__count": 0,
 	"flow__errors__count": 0,
 	"flow__warnings__type_count": 0

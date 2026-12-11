@@ -8,8 +8,8 @@
         |        |        +----------Local count, excluding submodules.
         |        |        |        +-Local area, excluding submodules.
         |        |        |        | 
-     2480        -     2480        - wires
-     2510        -     2510        - wire bits
+     2476        -     2476        - wires
+     2506        -     2506        - wire bits
       571        -      571        - public wires
       601        -      601        - public wire bits
        11        -       11        - ports
@@ -17,39 +17,38 @@
         -        -        -        - memories
         -        -        -        - memory bits
         -        -        -        - processes
-     1912  4.8E+03     1912  4.8E+03 cells
+     1908  4.8E+03     1908  4.8E+03 cells
         4    4.256        4    4.256   AND2_X1
-        5     6.65        5     6.65   AND3_X1
-        1    1.064        1    1.064   AOI21_X1
+        1     1.33        1     1.33   AND3_X1
+        4    6.384        4    6.384   AND4_X1
+        3    3.192        3    3.192   AOI21_X1
        16   46.816       16   46.816   AOI221_X2
-       64   51.072       64   51.072   BUF_X1
+       67   53.466       67   53.466   BUF_X1
         1     6.65        1     6.65   BUF_X16
-       52   55.328       52   55.328   BUF_X2
+       53   56.392       53   56.392   BUF_X2
        15    27.93       15    27.93   BUF_X4
         2    6.916        2    6.916   BUF_X8
        37   29.526       37   29.526   CLKBUF_X1
-        2    2.128        2    2.128   CLKBUF_X2
        49   260.68       49   260.68   DFFR_X1
         2    10.64        2    10.64   DFFS_X1
       512 2.32E+03      512 2.32E+03   DFF_X1
        14    37.24       14    37.24   HA_X1
-       17    9.044       17    9.044   INV_X1
+       14    7.448       14    7.448   INV_X1
         1    0.798        1    0.798   INV_X2
         1    0.532        1    0.532   LOGIC1_X1
       921 1.71E+03      921 1.71E+03   MUX2_X1
        36   28.728       36   28.728   NAND2_X1
-        1     1.33        1     1.33   NAND2_X2
-        2    2.128        2    2.128   NAND3_X1
+        3    3.192        3    3.192   NAND3_X1
         3     3.99        3     3.99   NAND4_X1
-       52   41.496       52   41.496   NOR2_X1
+       51   40.698       51   40.698   NOR2_X1
        16    21.28       16    21.28   NOR2_X2
-       34   36.176       34   36.176   NOR3_X1
-       10    10.64       10    10.64   OAI21_X1
-       17    22.61       17    22.61   OAI22_X1
+       36   38.304       36   38.304   NOR3_X1
+        5     5.32        5     5.32   OAI21_X1
+       16    21.28       16    21.28   OAI22_X1
         1    1.064        1    1.064   OR2_X1
        16   29.792       16   29.792   OR4_X2
         8   12.768        8   12.768   XNOR2_X1
 
-   Chip area for module '\handshake_top': 4799.438000
-     of which used for sequential elements: 2586.584000 (53.89%)
+   Chip area for module '\handshake_top': 4796.778000
+     of which used for sequential elements: 2586.584000 (53.92%)
 

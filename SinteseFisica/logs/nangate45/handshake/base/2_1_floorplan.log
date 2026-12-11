@@ -14,17 +14,17 @@ global_connect
 Floorplan check_setup
 --------------------------------------------------------------------------
 Warning: There is 1 input port missing set_input_delay.
-number instances in verilog is 1912
+number instances in verilog is 1908
 initialize_floorplan -utilization 40 -aspect_ratio 1 -core_space 2 -site FreePDK45_38x28_10R_NP_162NW_34O
 [INFO IFP-0107] Defining die area using utilization: 40.00% and aspect ratio: 1.
 [WARNING IFP-0028] Core area lower left (2.000, 2.000) snapped to (2.090, 2.800).
-[INFO IFP-0001] Added 77 rows of 576 site FreePDK45_38x28_10R_NP_162NW_34O.
-[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 113.540 113.540 ) um
-[INFO IFP-0101] Core BBox: (  2.090  2.800 ) ( 111.530 110.600 ) um
-[INFO IFP-0102] Core area:                        11797.632 um^2
-[INFO IFP-0103] Total instances area:              4799.438 um^2
+[INFO IFP-0001] Added 77 rows of 575 site FreePDK45_38x28_10R_NP_162NW_34O.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 113.510 113.510 ) um
+[INFO IFP-0101] Core BBox: (  2.090  2.800 ) ( 111.340 110.600 ) um
+[INFO IFP-0102] Core area:                        11777.150 um^2
+[INFO IFP-0103] Total instances area:              4796.778 um^2
 [INFO IFP-0104] Effective utilization:                0.407
-[INFO IFP-0105] Number of instances:                   1912
+[INFO IFP-0105] Number of instances:                   1908
 source /OpenROAD-flow-scripts/flow/platforms/nangate45/make_tracks.tcl
 source /OpenROAD-flow-scripts/flow/platforms/nangate45/fastroute.tcl
 set_dont_use "TAPCELL_X1 FILLCELL_X1 AOI211_X1 OAI211_X1"
@@ -35,7 +35,7 @@ repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -setup -skip_last_g
 [WARNING EST-0027] no estimated parasitics. Using wire load models.
 [INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove 
 [INFO RSZ-0098] No setup violations found
-[INFO RSZ-0505] Runtime: 0.03s
+[INFO RSZ-0505] Runtime: 0.06s
 Default units for flow
  time 1ns
  capacitance 1fF
@@ -77,12 +77,12 @@ Report metrics stage 2, floorplan final...
 ==========================================================================
 floorplan final report_design_area
 --------------------------------------------------------------------------
-Design area 4800 um^2 41% utilization.
+Design area 4797 um^2 41% utilization.
 source /work/io_constraints.tcl
 write_sdc -no_timestamp /work/SinteseFisica/results/nangate45/handshake/base/2_1_floorplan.sdc
 write_db /work/SinteseFisica/results/nangate45/handshake/base/2_1_floorplan.odb
-Elapsed time: 0:00.31[h:]min:sec. CPU time: user 0.35 sys 0.14 (157%). Peak memory: 140876KB.
+Elapsed time: 0:00.59[h:]min:sec. CPU time: user 0.66 sys 0.31 (163%). Peak memory: 134408KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-2_1_floorplan          .odb          0        0     1.58      137 1f95326ed3
+2_1_floorplan          .odb          0        1     1.64      131 b7a9ec04b8
 2_1_floorplan          .sdc                                       18810e8e9d

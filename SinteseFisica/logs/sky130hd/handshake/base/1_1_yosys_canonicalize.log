@@ -25,10 +25,10 @@ Warning: Ignoring module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\recei
 Warning: Ignoring module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010 because it contains processes (run 'proc' command first).
 12. Executing RTLIL backend.
 Warnings: 4 unique messages, 4 total
-End of script. Logfile hash: 21fcb78dd4, time: 0.16s, user: 0.08s, system: 0.02s, MEM: 54.43 MB peak
+End of script. Logfile hash: 21fcb78dd4, time: 0.33s, user: 0.17s, system: 0.04s, MEM: 52.59 MB peak
 Yosys 0.68+post (git sha1 UNKNOWN, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)
-Time spent: 81% 4x read_liberty (0 sec), 6% 2x write_rtlil (0 sec), ...
-Elapsed time: 0:00.16[h:]min:sec. CPU time: user 0.14 sys 0.03 (99%). Peak memory: 59964KB.
+Time spent: 83% 4x read_liberty (0 sec), 5% 2x write_rtlil (0 sec), ...
+Elapsed time: 0:00.34[h:]min:sec. CPU time: user 0.28 sys 0.05 (99%). Peak memory: 58084KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-1_1_yosys_canonicalize .rtlil        0        0     1.06       58 7ac2c29bc0
+1_1_yosys_canonicalize .rtlil        0        0     0.97       56 276a8ba472

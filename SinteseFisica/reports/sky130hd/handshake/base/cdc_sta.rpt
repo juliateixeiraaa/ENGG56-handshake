@@ -14,18 +14,18 @@ Path Type: max
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000 ^ u_sender.req$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
-   0.377    0.377 v u_sender.req$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
-   0.000    0.377 v u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
-            0.377   data arrival time
+   0.376    0.376 v u_sender.req$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.000    0.376 v u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
+            0.376   data arrival time
 
   10.000   10.000   max_delay
   -0.115    9.885   library setup time
             9.885   data required time
 -----------------------------------------------------------
             9.885   data required time
-           -0.377   data arrival time
+           -0.376   data arrival time
 -----------------------------------------------------------
-            9.508   slack (MET)
+            9.509   slack (MET)
 
 
 
@@ -47,18 +47,18 @@ Path Type: max
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000 ^ u_receiver.ack$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
-   0.406    0.406 v u_receiver.ack$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
-   0.000    0.407 v u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
-            0.407   data arrival time
+   0.390    0.390 v u_receiver.ack$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.000    0.391 v u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
+            0.391   data arrival time
 
   10.000   10.000   max_delay
-  -0.125    9.875   library setup time
-            9.875   data required time
+  -0.120    9.880   library setup time
+            9.880   data required time
 -----------------------------------------------------------
-            9.875   data required time
-           -0.407   data arrival time
+            9.880   data required time
+           -0.391   data arrival time
 -----------------------------------------------------------
-            9.468   slack (MET)
+            9.490   slack (MET)
 
 
 
@@ -70,28 +70,28 @@ No paths found.
 ==================================================================
 
 --- SETUP (set_max_delay) ---
-Startpoint: u_sender.tx_data[9]$_DFFE_PN0P_
+Startpoint: u_sender.tx_data[6]$_DFFE_PN0P_
             (rising edge-triggered flip-flop clocked by CLK_A)
-Endpoint: u_receiver.mem[1][9]$_DFFE_PP_
+Endpoint: u_receiver.mem[3][6]$_DFFE_PP_
           (rising edge-triggered flip-flop clocked by CLK_B)
 Path Group: path delay
 Path Type: max
 
    Delay     Time   Description
 -----------------------------------------------------------
-   0.000    0.000 ^ u_sender.tx_data[9]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
-   0.747    0.747 ^ u_sender.tx_data[9]$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
-   0.018    0.765 ^ u_receiver.mem[1][9]$_DFFE_PP_/D (sky130_fd_sc_hd__edfxtp_1)
-            0.765   data arrival time
+   0.000    0.000 ^ u_sender.tx_data[6]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.747    0.747 ^ u_sender.tx_data[6]$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.014    0.760 ^ u_receiver.mem[3][6]$_DFFE_PP_/D (sky130_fd_sc_hd__edfxtp_1)
+            0.760   data arrival time
 
   10.000   10.000   max_delay
-  -0.285    9.715   library setup time
-            9.715   data required time
+  -0.284    9.716   library setup time
+            9.716   data required time
 -----------------------------------------------------------
-            9.715   data required time
-           -0.765   data arrival time
+            9.716   data required time
+           -0.760   data arrival time
 -----------------------------------------------------------
-            8.950   slack (MET)
+            8.956   slack (MET)
 
 
 
@@ -111,24 +111,24 @@ Path Type: max
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000   clock CLK_B (rise edge)
-   0.510    0.510   clock network delay (propagated)
-   0.000    0.510 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
-   0.354    0.864 v u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
-   0.000    0.864 v u_receiver.u_req_sync.sync_ff[1]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
-            0.864   data arrival time
+   0.505    0.505   clock network delay (propagated)
+   0.000    0.505 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.355    0.860 v u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.000    0.860 v u_receiver.u_req_sync.sync_ff[1]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
+            0.860   data arrival time
 
   14.300   14.300   clock CLK_B (rise edge)
-   0.510   14.810   clock network delay (propagated)
-  -0.100   14.710   clock uncertainty
-   0.000   14.710   clock reconvergence pessimism
-           14.710 ^ u_receiver.u_req_sync.sync_ff[1]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
-  -0.107   14.603   library setup time
-           14.603   data required time
+   0.504   14.804   clock network delay (propagated)
+  -0.100   14.704   clock uncertainty
+   0.000   14.704   clock reconvergence pessimism
+           14.704 ^ u_receiver.u_req_sync.sync_ff[1]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.108   14.596   library setup time
+           14.596   data required time
 -----------------------------------------------------------
-           14.603   data required time
-           -0.864   data arrival time
+           14.596   data required time
+           -0.860   data arrival time
 -----------------------------------------------------------
-           13.739   slack (MET)
+           13.736   slack (MET)
 
 
 
@@ -145,29 +145,29 @@ Path Type: max
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000   clock CLK_A (rise edge)
-   0.528    0.528   clock network delay (propagated)
-   0.000    0.528 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
-   0.358    0.886 v u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
-   0.000    0.886 v u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
-            0.886   data arrival time
+   0.529    0.529   clock network delay (propagated)
+   0.000    0.529 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.353    0.882 v u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.000    0.882 v u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
+            0.882   data arrival time
 
   10.000   10.000   clock CLK_A (rise edge)
-   0.528   10.528   clock network delay (propagated)
-  -0.100   10.428   clock uncertainty
-   0.000   10.428   clock reconvergence pessimism
-           10.428 ^ u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
-  -0.108   10.319   library setup time
-           10.319   data required time
+   0.529   10.529   clock network delay (propagated)
+  -0.100   10.429   clock uncertainty
+   0.000   10.429   clock reconvergence pessimism
+           10.429 ^ u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.107   10.322   library setup time
+           10.322   data required time
 -----------------------------------------------------------
-           10.319   data required time
-           -0.886   data arrival time
+           10.322   data required time
+           -0.882   data arrival time
 -----------------------------------------------------------
-            9.433   slack (MET)
+            9.440   slack (MET)
 
 
 
 ==================================================================
  Pior slack do design inteiro
 ==================================================================
-worst slack max 6.428
-worst slack min 0.248
+worst slack max 6.323
+worst slack min 0.182
