@@ -1,0 +1,229 @@
+
+10. Printing statistics.
+
+=== handshake_top ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+       16        - wires
+       61        - wire bits
+       16        - public wires
+       61        - public wire bits
+       11        - ports
+       41        - port bits
+        4        - submodules
+        1        -   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+        1        -   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+        2        -   $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+   Chip area for module '\handshake_top': 0.000000
+     of which used for sequential elements: 0.000000 (-nan%)
+
+=== $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010 ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        4        - wires
+        5        - wire bits
+        4        - public wires
+        5        - public wire bits
+        3        - ports
+        3        - port bits
+        2   50.048 cells
+        2   50.048   sky130_fd_sc_hd__dfrtp_1
+
+   Chip area for module '$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010': 50.048000
+     of which used for sequential elements: 50.048000 (100.00%)
+
+=== $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      318        - wires
+      598        - wire bits
+       31        - public wires
+      311        - public wire bits
+        8        - ports
+       38        - port bits
+      573 1.06E+04 cells
+        2   15.014   sky130_fd_sc_hd__a21o_1
+        5   25.024   sky130_fd_sc_hd__a21oi_1
+        3   30.029   sky130_fd_sc_hd__a221o_1
+       43  376.611   sky130_fd_sc_hd__a221oi_1
+        1    7.507   sky130_fd_sc_hd__a22oi_1
+        1    8.758   sky130_fd_sc_hd__a31o_1
+       12   75.072   sky130_fd_sc_hd__a31oi_1
+        3   26.275   sky130_fd_sc_hd__a32oi_1
+        2   12.512   sky130_fd_sc_hd__and2_0
+        2   12.512   sky130_fd_sc_hd__and3_1
+        4   15.014   sky130_fd_sc_hd__clkinv_1
+       28  700.672   sky130_fd_sc_hd__dfrtp_1
+        1   26.275   sky130_fd_sc_hd__dfstp_2
+      256 7.69E+03   sky130_fd_sc_hd__edfxtp_1
+        1    6.256   sky130_fd_sc_hd__lpflow_inputiso1p_1
+        4   25.024   sky130_fd_sc_hd__lpflow_isobufsrc_1
+       47  470.451   sky130_fd_sc_hd__mux2i_1
+       17  382.867   sky130_fd_sc_hd__mux4_2
+        8   30.029   sky130_fd_sc_hd__nand2_1
+        2   12.512   sky130_fd_sc_hd__nand2b_1
+       14   70.067   sky130_fd_sc_hd__nand3_1
+        1    6.256   sky130_fd_sc_hd__nand4_1
+       43  161.405   sky130_fd_sc_hd__nor2_1
+        4   20.019   sky130_fd_sc_hd__nor3_1
+        1    10.01   sky130_fd_sc_hd__o211a_1
+        6   45.043   sky130_fd_sc_hd__o211ai_1
+        3   22.522   sky130_fd_sc_hd__o21a_1
+       51  255.245   sky130_fd_sc_hd__o21ai_0
+        1    8.758   sky130_fd_sc_hd__o22a_1
+        1    6.256   sky130_fd_sc_hd__or3_1
+        6    52.55   sky130_fd_sc_hd__xnor2_1
+        1        - submodules
+        1        -   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+
+   Chip area for module '$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender': 10603.920000
+     of which used for sequential elements: 8414.320000 (79.35%)
+
+=== $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      252        - wires
+      531        - wire bits
+       30        - public wires
+      309        - public wire bits
+       10        - ports
+       40        - port bits
+      508 1.02E+04 cells
+        1    8.758   sky130_fd_sc_hd__a211o_1
+        1    7.507   sky130_fd_sc_hd__a211oi_1
+        1    7.507   sky130_fd_sc_hd__a21o_1
+        9   45.043   sky130_fd_sc_hd__a21oi_1
+       13  130.125   sky130_fd_sc_hd__a221o_1
+       14  122.618   sky130_fd_sc_hd__a221oi_1
+        6   45.043   sky130_fd_sc_hd__a22oi_1
+        4   35.034   sky130_fd_sc_hd__a31o_1
+        1    6.256   sky130_fd_sc_hd__a31oi_1
+        1    10.01   sky130_fd_sc_hd__a32o_1
+        1    8.758   sky130_fd_sc_hd__a41oi_1
+        1    6.256   sky130_fd_sc_hd__and2_0
+        3   11.261   sky130_fd_sc_hd__clkinv_1
+       13  325.312   sky130_fd_sc_hd__dfrtp_1
+        1   26.275   sky130_fd_sc_hd__dfstp_2
+      256 7.69E+03   sky130_fd_sc_hd__edfxtp_1
+        2   12.512   sky130_fd_sc_hd__lpflow_inputiso1p_1
+        3   18.768   sky130_fd_sc_hd__lpflow_isobufsrc_1
+       27  270.259   sky130_fd_sc_hd__mux2i_1
+       37  833.299   sky130_fd_sc_hd__mux4_2
+       19   71.318   sky130_fd_sc_hd__nand2_1
+        4   25.024   sky130_fd_sc_hd__nand2b_1
+        1    5.005   sky130_fd_sc_hd__nand3_1
+        3   18.768   sky130_fd_sc_hd__nand4_1
+       40  150.144   sky130_fd_sc_hd__nor2_1
+        7   35.034   sky130_fd_sc_hd__nor3_1
+        2   15.014   sky130_fd_sc_hd__o21a_1
+       16   80.077   sky130_fd_sc_hd__o21ai_0
+        1    7.507   sky130_fd_sc_hd__o21bai_1
+        1   11.261   sky130_fd_sc_hd__o221a_1
+       11   68.816   sky130_fd_sc_hd__o22ai_1
+        2   17.517   sky130_fd_sc_hd__o2bb2ai_1
+        1    6.256   sky130_fd_sc_hd__or3_1
+        5   43.792   sky130_fd_sc_hd__xnor2_1
+        1        - submodules
+        1        -   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+
+   Chip area for module '$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver': 10173.507200
+     of which used for sequential elements: 8038.960000 (79.02%)
+
+=== $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010 ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        5        - wires
+        6        - wire bits
+        5        - public wires
+        6        - public wire bits
+        4        - ports
+        4        - port bits
+        2   50.048 cells
+        2   50.048   sky130_fd_sc_hd__dfrtp_1
+
+   Chip area for module '$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010': 50.048000
+     of which used for sequential elements: 50.048000 (100.00%)
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+     1089  2.1E+04 handshake_top
+      508 1.02E+04 $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+        2   50.048   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+      573 1.06E+04 $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+        2   50.048   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+        2   50.048 $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+      604        - wires
+     1212        - wire bits
+       95        - public wires
+      703        - public wire bits
+       43        - ports
+      133        - port bits
+        -        - memories
+        -        - memory bits
+        -        - processes
+     1089  2.1E+04 cells
+        1    8.758   sky130_fd_sc_hd__a211o_1
+        1    7.507   sky130_fd_sc_hd__a211oi_1
+        3   22.522   sky130_fd_sc_hd__a21o_1
+       14   70.067   sky130_fd_sc_hd__a21oi_1
+       16  160.154   sky130_fd_sc_hd__a221o_1
+       57  499.229   sky130_fd_sc_hd__a221oi_1
+        7    52.55   sky130_fd_sc_hd__a22oi_1
+        5   43.792   sky130_fd_sc_hd__a31o_1
+       13   81.328   sky130_fd_sc_hd__a31oi_1
+        1    10.01   sky130_fd_sc_hd__a32o_1
+        3   26.275   sky130_fd_sc_hd__a32oi_1
+        1    8.758   sky130_fd_sc_hd__a41oi_1
+        3   18.768   sky130_fd_sc_hd__and2_0
+        2   12.512   sky130_fd_sc_hd__and3_1
+        7   26.275   sky130_fd_sc_hd__clkinv_1
+       49 1.23E+03   sky130_fd_sc_hd__dfrtp_1
+        2    52.55   sky130_fd_sc_hd__dfstp_2
+      512 1.54E+04   sky130_fd_sc_hd__edfxtp_1
+        3   18.768   sky130_fd_sc_hd__lpflow_inputiso1p_1
+        7   43.792   sky130_fd_sc_hd__lpflow_isobufsrc_1
+       74   740.71   sky130_fd_sc_hd__mux2i_1
+       54 1.22E+03   sky130_fd_sc_hd__mux4_2
+       27  101.347   sky130_fd_sc_hd__nand2_1
+        6   37.536   sky130_fd_sc_hd__nand2b_1
+       15   75.072   sky130_fd_sc_hd__nand3_1
+        4   25.024   sky130_fd_sc_hd__nand4_1
+       83  311.549   sky130_fd_sc_hd__nor2_1
+       11   55.053   sky130_fd_sc_hd__nor3_1
+        1    10.01   sky130_fd_sc_hd__o211a_1
+        6   45.043   sky130_fd_sc_hd__o211ai_1
+        5   37.536   sky130_fd_sc_hd__o21a_1
+       67  335.322   sky130_fd_sc_hd__o21ai_0
+        1    7.507   sky130_fd_sc_hd__o21bai_1
+        1   11.261   sky130_fd_sc_hd__o221a_1
+        1    8.758   sky130_fd_sc_hd__o22a_1
+       11   68.816   sky130_fd_sc_hd__o22ai_1
+        2   17.517   sky130_fd_sc_hd__o2bb2ai_1
+        2   12.512   sky130_fd_sc_hd__or3_1
+       11   96.342   sky130_fd_sc_hd__xnor2_1
+        4  2.1E+04 submodules
+        1 1.02E+04   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+        1 1.07E+04   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+        2  100.096   $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+   Chip area for top module '\handshake_top': 20977.619200
+     of which used for sequential elements: 16653.472000 (79.39%)
+

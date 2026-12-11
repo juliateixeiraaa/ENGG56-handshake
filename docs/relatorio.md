@@ -11,15 +11,46 @@
 
 ## 1. Introdução
 
-_Objetivo do trabalho em 1 parágrafo: capturar 16 palavras de 16 bits no
-domínio CLK_A, transferi-las para o domínio CLK_B por handshake REQ/ACK de
-4 fases e disponibilizá-las por uma interface valid/ready de saída, passando
-por RTL, simulação, síntese lógica (Yosys) e física (OpenROAD)._
+Este trabalho projeta um circuito digital que transfere um bloco de dados entre
+dois domínios de clock assíncronos entre si. O bloco Sender, no domínio CLK_A,
+captura 16 palavras de 16 bits por uma interface valid/ready de entrada. Em
+seguida, envia as palavras uma a uma ao bloco Receiver, no domínio CLK_B, por um
+handshake REQ/ACK de 4 fases com o barramento de dados em *bundled-data*: o
+dado fica estável antes de REQ subir e só os sinais de controle passam por
+sincronizadores de 2 flip-flops. Depois de receber o bloco inteiro, o Receiver
+sinaliza RX_DONE e entrega as palavras por uma interface valid/ready de saída.
+
+O projeto percorre o fluxo completo de um circuito integrado digital: descrição
+RTL em SystemVerilog, verificação funcional no Icarus Verilog com testbenches
+de cenários, asserções e cobertura, síntese lógica no Yosys e síntese física no
+OpenROAD (OpenROAD-flow-scripts), com restrições de temporização próprias para
+o cruzamento entre domínios. As sínteses foram feitas em duas plataformas,
+Nangate45 e Sky130HD, para comparar os resultados.
+
+A seção 2 descreve a arquitetura e as decisões de projeto; a seção 3, a
+verificação; as seções 4 e 5, as sínteses lógica e física; a seção 6 discute os
+limites da análise estática de temporização nos caminhos de CDC; e as seções 7
+e 8 trazem as dificuldades e a conclusão.
 
 ## 2. Arquitetura
 
 ### 2.1 Diagrama de blocos
-_Inserir o diagrama (pode ser o do README exportado como imagem)._
+![Diagrama de blocos](img/diagrama_blocos.png)
+
+O módulo de topo `handshake_top` instancia quatro blocos. Cada domínio tem seu
+sincronizador de reset (`u_rst_sync_a` e `u_rst_sync_b`): RESET_N chega aos dois
+de forma assíncrona e é liberado em sincronia com o clock de cada domínio,
+gerando `reset_sender_n` e `reset_receiver_n`. O Sender (`u_sender`) guarda as
+palavras capturadas em uma memória de 16 × 16 flip-flops e as copia, uma de
+cada vez, para o registrador `tx_data`. O Receiver (`u_receiver`) grava cada
+palavra recebida na sua própria memória e, ao fim do bloco, a lê na ordem de
+chegada para a saída.
+
+Só três sinais cruzam a fronteira entre os domínios. REQ (A → B) e ACK (B → A)
+saem de flip-flop e passam por um sincronizador de 2 flip-flops no domínio de
+destino (`u_req_sync` no Receiver e `u_ack_sync` no Sender). O barramento
+`tx_data` cruza sem sincronizador: o protocolo garante que ele só muda com
+REQ = ACK = 0 e que o Receiver só o lê depois de ver REQ sincronizado.
 
 ### 2.2 Sinais e parâmetros
 _Copiar/ajustar a tabela de interface do README. Parâmetros: WIDTH = 16, DEPTH = 16, SYNC_STAGES = 2._
@@ -103,19 +134,19 @@ Síntese independente (`make -f Makefile.synth stat`, netlist achatada), Yosys 0
 
 | Recurso | Nangate45 | Sky130HD | Comentário |
 |---|---|---|---|
-| Células | 1756 | 1096 | |
+| Células | 1756 | 1089 | |
 | Flip-flops (total) | 563 | 563 | 2×256 (memórias) + 16 (`tx_data`) + 4×4 (contadores) + 7 (estados) + 8 (sincronizadores) + 4 (`req`, `ack`, `rx_done`, `out_done`) |
 | Flip-flops com reset | 51 | 51 | 49 com reset e 2 com set assíncrono (bit do estado inicial de cada FSM, one-hot) |
 | Flip-flops sem reset | 512 | 512 | memórias; na Sky130HD já com enable (`edfxtp_1`) |
-| Multiplexadores | 559 `MUX2_X1` | 122 (`mux2i`, `mux4`, `mux2`) | na Nangate45, 512 são o enable de escrita das memórias |
-| Área total (µm²) | 4362,9 | 20962,6 | 59 % e 79 % em flip-flops |
+| Multiplexadores | 567 `MUX2_X1` | 128 (74 `mux2i_1` + 54 `mux4_2`) | na Nangate45, 512 são o enable de escrita das memórias |
+| Área total (µm²) | 4361,1 | 20977,6 | 59 % e 79 % em flip-flops |
 
 ### 4.2 Análise da netlist
 - **Memórias:** 512 flip-flops sem reset. Na Nangate45, sem flip-flop com enable, cada bit tem um `MUX2_X1` que realimenta o valor fora da escrita; na Sky130HD o enable fica dentro do flip-flop. Os muxes de leitura 16:1 (`mem[tx_cnt]` e `mem[rd_cnt]`, 16 bits cada) viram portas AOI/OAI na síntese independente e `MUX2`/`mux4` na do ORFS.
 - **Contadores:** quatro contadores de 4 bits com reset assíncrono; na síntese do ORFS aparecem como 14 meio-somadores (`HA_X1`).
 - **FSMs:** o Yosys reconheceu as duas máquinas e as transições extraídas batem com os diagramas da seção 2.3. Ele recodificou as FSMs de binário para **one-hot** (5 e 4 bits) e removeu o bit do estado final (`S_DONE`, `S_FIM`), do qual não se sai e de que nenhuma saída depende: ficam 4 flip-flops no Sender e 3 no Receiver. O bit do estado inicial usa flip-flop com set assíncrono.
 - **Sincronizadores:** `u_req_sync`, `u_ack_sync`, `u_rst_sync_a` e `u_rst_sync_b` são cadeias de 2 flip-flops do mesmo domínio, com o Q do primeiro direto no D do segundo, sem lógica entre eles (esquemáticos em `docs/img/cdc_sync_mapped_nangate45.svg` e `docs/img/reset_sync_mapped_nangate45.svg`).
-- **Independente × ORFS (Nangate45):** os mesmos 563 flip-flops; o ORFS chega a 1908 células e 4796,8 µm² (contra 1756 e 4362,9 µm²) porque preserva os muxes de leitura (921 `MUX2_X1`) e os somadores e já insere 175 buffers de fanout (`BUF_*` e `CLKBUF_X1`). Na Sky130HD a síntese independente usou células `lpflow_*`, que o ORFS proíbe; os números finais vêm do ORFS.
+- **Independente × ORFS (Nangate45):** os mesmos 563 flip-flops; o ORFS chega a 1908 células e 4796,8 µm² (contra 1756 e 4361,1 µm²) porque preserva os muxes de leitura (921 `MUX2_X1`) e os somadores e já insere 175 buffers de fanout (`BUF_*` e `CLKBUF_X1`). Na Sky130HD a síntese independente usou células `lpflow_*`, que o ORFS proíbe; os números finais vêm do ORFS.
 
 ## 5. Síntese física (OpenROAD)
 
