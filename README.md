@@ -238,7 +238,7 @@ Os períodos de clock de cada plataforma ficam em `config.mk` (`CLK_A_PERIOD`, `
 
 ## Testbench
 
-`make -f Makefile.simulation sim` termina com `TODOS OS TESTES PASSARAM` ou com a lista de erros.
+`make -f Makefile.simulation sim` termina com `TODOS OS TESTES PASSARAM` ou com a lista de erros. A 1ª linha do `Simulacao/sim.log` mostra a semente; `SEED=N` muda a semente das esperas e das palavras aleatórias (padrão 0, que gera as mesmas ondas documentadas em `docs/`). Exemplo: `make -f Makefile.simulation sim SEED=7`.
 
 | Cenário | O que testa |
 |---------|-------------|
@@ -249,7 +249,9 @@ Os períodos de clock de cada plataforma ficam em `config.mk` (`CLK_A_PERIOD`, `
 | T5 | clocks invertidos (CLK_A = 23,3 ns lento, CLK_B = 7,0 ns rápido) |
 | T6 | clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns): a fase relativa escorrega 0,1 ns por ciclo e passa por bordas praticamente coincidentes |
 
-Monitores sempre ativos checam: ordem/conteúdo das palavras, estabilidade de `DATA_OUT`/`OUT_VALID` com `OUT_READY = 0`, `OUT_VALID` só após `RX_DONE` e subindo na mesma borda que ele, `RX_DONE` permanente, `OUT_DONE` só após a 16ª palavra, ordem das 4 fases REQ/ACK e estabilidade de `tx_data` durante o handshake.
+Asserções imediatas (`assert (...) else ...`) sempre ativas checam: ordem/conteúdo das palavras, estabilidade de `DATA_OUT`/`OUT_VALID` com `OUT_READY = 0`, `OUT_VALID` só após `RX_DONE` e subindo na mesma borda que ele, `RX_DONE` permanente, `OUT_DONE` só após a 16ª palavra, ordem das 4 fases REQ/ACK e estabilidade de `tx_data` durante o handshake.
+
+No fim do log, a tabela de cobertura mostra, por cenário, os ciclos em cada estado e as transições das duas FSMs, o estado de cada FSM quando o reset chega e os ciclos de espera em `IN_VALID` e `OUT_READY`. Itens que nunca ocorreram aparecem como `NAO COBERTO`; uma transição fora do diagrama conta como erro.
 
 ### Testbench unitário do Sender
 
