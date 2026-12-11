@@ -8,12 +8,12 @@ read_db /work/SinteseFisica/results/sky130hd/handshake/base/5_2_route.odb
 read_sdc /work/SinteseFisica/results/sky130hd/handshake/base/5_2_route.sdc
 source /OpenROAD-flow-scripts/flow/platforms/sky130hd/setRC.tcl
 filler_placement "sky130_fd_sc_hd__fill_1 sky130_fd_sc_hd__fill_2 sky130_fd_sc_hd__fill_4 sky130_fd_sc_hd__fill_8"
-[INFO DPL-0001] Placed 5334 filler instances.
-Design area 24418 um^2 40% utilization.
+[INFO DPL-0001] Placed 5355 filler instances.
+Design area 24385 um^2 40% utilization.
 write_sdc -no_timestamp /work/SinteseFisica/results/sky130hd/handshake/base/5_3_fillcell.sdc
 write_db /work/SinteseFisica/results/sky130hd/handshake/base/5_3_fillcell.odb
-Elapsed time: 0:00.21[h:]min:sec. CPU time: user 0.16 sys 0.04 (99%). Peak memory: 120632KB.
+Elapsed time: 0:00.39[h:]min:sec. CPU time: user 0.33 sys 0.06 (99%). Peak memory: 117620KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-5_3_fillcell           .odb          0        0     0.95      117 29232fe06f
+5_3_fillcell           .odb          0        0     1.00      114 4099948bab
 5_3_fillcell           .sdc                                       786dfb4045

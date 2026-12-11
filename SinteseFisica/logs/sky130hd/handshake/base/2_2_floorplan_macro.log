@@ -8,11 +8,11 @@ read_db /work/SinteseFisica/results/sky130hd/handshake/base/2_1_floorplan.odb
 read_sdc /work/SinteseFisica/results/sky130hd/handshake/base/2_1_floorplan.sdc
 source /OpenROAD-flow-scripts/flow/platforms/sky130hd/setRC.tcl
 No macros found: Skipping macro_placement
-Design area 21586 um^2 35% utilization.
+Design area 21589 um^2 35% utilization.
 write_sdc -no_timestamp /work/SinteseFisica/results/sky130hd/handshake/base/2_2_floorplan_macro.sdc
 write_db /work/SinteseFisica/results/sky130hd/handshake/base/2_2_floorplan_macro.odb
-Elapsed time: 0:00.19[h:]min:sec. CPU time: user 0.15 sys 0.04 (100%). Peak memory: 108372KB.
+Elapsed time: 0:00.39[h:]min:sec. CPU time: user 0.33 sys 0.06 (99%). Peak memory: 103936KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-2_2_floorplan_macro    .odb          0        0     1.00      105 7d0572f8bb
+2_2_floorplan_macro    .odb          0        0     1.00      101 a79fcc1e80
 2_2_floorplan_macro    .sdc                                       61408ffe95

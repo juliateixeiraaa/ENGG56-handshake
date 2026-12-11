@@ -9,8 +9,8 @@ read_sdc /work/SinteseFisica/results/nangate45/handshake/base/5_route.sdc
 source /OpenROAD-flow-scripts/flow/platforms/nangate45/setRC.tcl
 exec cp /work/SinteseFisica/results/nangate45/handshake/base/5_route.sdc /work/SinteseFisica/results/nangate45/handshake/base/6_1_fill.sdc
 exec cp /work/SinteseFisica/results/nangate45/handshake/base/5_route.odb /work/SinteseFisica/results/nangate45/handshake/base/6_1_fill.odb
-Elapsed time: 0:00.19[h:]min:sec. CPU time: user 0.16 sys 0.03 (99%). Peak memory: 103800KB.
+Elapsed time: 0:00.38[h:]min:sec. CPU time: user 0.31 sys 0.06 (99%). Peak memory: 99888KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-6_1_fill               .odb          0        0     1.00      101 2507d1c37c
+6_1_fill               .odb          0        0     0.97       97 500bd34afc
 6_1_fill               .sdc                                       8fb2704ba3

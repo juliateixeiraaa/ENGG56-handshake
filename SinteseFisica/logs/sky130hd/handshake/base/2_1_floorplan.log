@@ -15,17 +15,17 @@ Master sky130_ef_sc_hd__decap_12 is loaded but not used in the design
 Floorplan check_setup
 --------------------------------------------------------------------------
 Warning: There is 1 input port missing set_input_delay.
-number instances in verilog is 1010
+number instances in verilog is 1015
 initialize_floorplan -utilization 35 -aspect_ratio 1 -core_space 2 -site unithd
 [INFO IFP-0107] Defining die area using utilization: 35.00% and aspect ratio: 1.
 [WARNING IFP-0028] Core area lower left (2.000, 2.000) snapped to (2.300, 2.720).
 [INFO IFP-0001] Added 91 rows of 539 site unithd.
-[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 252.320 252.320 ) um
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 252.340 252.340 ) um
 [INFO IFP-0101] Core BBox: (  2.300  2.720 ) ( 250.240 250.240 ) um
 [INFO IFP-0102] Core area:                        61370.109 um^2
-[INFO IFP-0103] Total instances area:             21581.949 um^2
+[INFO IFP-0103] Total instances area:             21585.702 um^2
 [INFO IFP-0104] Effective utilization:                0.352
-[INFO IFP-0105] Number of instances:                   1010
+[INFO IFP-0105] Number of instances:                   1015
 source /OpenROAD-flow-scripts/flow/platforms/sky130hd/make_tracks.tcl
 source /OpenROAD-flow-scripts/flow/platforms/sky130hd/fastroute.tcl
 set_dont_use "sky130_fd_sc_hd__probe_p_8 sky130_fd_sc_hd__probec_p_8 sky130_fd_sc_hd__lpflow_bleeder_1 sky130_fd_sc_hd__lpflow_clkbufkapwr_1 sky130_fd_sc_hd__lpflow_clkbufkapwr_16 sky130_fd_sc_hd__lpflow_clkbufkapwr_2 sky130_fd_sc_hd__lpflow_clkbufkapwr_4 sky130_fd_sc_hd__lpflow_clkbufkapwr_8 sky130_fd_sc_hd__lpflow_clkinvkapwr_1 sky130_fd_sc_hd__lpflow_clkinvkapwr_16 sky130_fd_sc_hd__lpflow_clkinvkapwr_2 sky130_fd_sc_hd__lpflow_clkinvkapwr_4 sky130_fd_sc_hd__lpflow_clkinvkapwr_8 sky130_fd_sc_hd__lpflow_decapkapwr_12 sky130_fd_sc_hd__lpflow_decapkapwr_3 sky130_fd_sc_hd__lpflow_decapkapwr_4 sky130_fd_sc_hd__lpflow_decapkapwr_6 sky130_fd_sc_hd__lpflow_decapkapwr_8 sky130_fd_sc_hd__lpflow_inputiso0n_1 sky130_fd_sc_hd__lpflow_inputiso0p_1 sky130_fd_sc_hd__lpflow_inputiso1n_1 sky130_fd_sc_hd__lpflow_inputiso1p_1 sky130_fd_sc_hd__lpflow_inputisolatch_1 sky130_fd_sc_hd__lpflow_isobufsrc_1 sky130_fd_sc_hd__lpflow_isobufsrc_16 sky130_fd_sc_hd__lpflow_isobufsrc_2 sky130_fd_sc_hd__lpflow_isobufsrc_4 sky130_fd_sc_hd__lpflow_isobufsrc_8 sky130_fd_sc_hd__lpflow_isobufsrckapwr_16 sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_1 sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_2 sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_4 sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_4 sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_1 sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_2 sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_4"
@@ -36,7 +36,7 @@ repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -match_cell_footpri
 [WARNING EST-0027] no estimated parasitics. Using wire load models.
 [INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove 
 [INFO RSZ-0098] No setup violations found
-[INFO RSZ-0505] Runtime: 0.03s
+[INFO RSZ-0505] Runtime: 0.05s
 Default units for flow
  time 1ns
  capacitance 1pF
@@ -70,12 +70,12 @@ Report metrics stage 2, floorplan final...
 ==========================================================================
 floorplan final report_design_area
 --------------------------------------------------------------------------
-Design area 21586 um^2 35% utilization.
+Design area 21589 um^2 35% utilization.
 source /work/io_constraints.tcl
 write_sdc -no_timestamp /work/SinteseFisica/results/sky130hd/handshake/base/2_1_floorplan.sdc
 write_db /work/SinteseFisica/results/sky130hd/handshake/base/2_1_floorplan.odb
-Elapsed time: 0:00.30[h:]min:sec. CPU time: user 0.29 sys 0.11 (135%). Peak memory: 148320KB.
+Elapsed time: 0:00.66[h:]min:sec. CPU time: user 0.67 sys 0.19 (129%). Peak memory: 140488KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-2_1_floorplan          .odb          0        0     1.33      144 7d0572f8bb
+2_1_floorplan          .odb          0        1     1.30      137 a79fcc1e80
 2_1_floorplan          .sdc                                       61408ffe95
