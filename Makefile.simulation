@@ -24,8 +24,12 @@ RCV_RTL := SystemVerilog/cdc_sync.sv SystemVerilog/receiver.sv
 RCV_TB  := SystemVerilog/tb_receiver.sv
 RCV_VVP := $(SIM_DIR)/tb_receiver.vvp
 
-# Opções dos testbenches unitários (tb_sender e tb_receiver)
-SEED        ?= 1     # semente (+seed=N)
+# Semente (+seed=N): make -f Makefile.simulation sim SEED=7
+# Padrão 0 no TB do topo (mesmas ondas já documentadas) e 1 nos unitários.
+sim:                     SEED ?= 0
+sim_sender sim_receiver: SEED ?= 1
+
+# Opção dos testbenches unitários (tb_sender e tb_receiver)
 SYNC_STAGES ?= 2     # FFs dos sincronizadores
 
 .PHONY: help compile sim wave run sim_sender sim_receiver clean
@@ -34,6 +38,7 @@ help:
 	@echo "Uso: make -f Makefile.simulation <alvo>"
 	@echo "  compile       compila RTL + testbench (iverilog -g2012)"
 	@echo "  sim           executa a simulação (log em $(SIM_DIR)/sim.log, ondas em $(VCD))"
+	@echo "                opção: SEED=N (padrão 0); o log termina com a tabela de cobertura"
 	@echo "  wave          abre o GTKWave com os sinais principais já organizados"
 	@echo "  run           sim + wave"
 	@echo "  sim_sender    testbench unitário do Sender (log em $(SIM_DIR)/sim_sender.log)"
@@ -50,7 +55,7 @@ $(SIM_DIR):
 	mkdir -p $@
 
 sim: $(VVP)
-	cd $(SIM_DIR) && vvp -n $(TB_TOP).vvp | tee sim.log
+	cd $(SIM_DIR) && vvp -n $(TB_TOP).vvp +seed=$(strip $(SEED)) | tee sim.log
 	@grep -q "TODOS OS TESTES PASSARAM" $(SIM_DIR)/sim.log
 
 wave:
