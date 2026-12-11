@@ -115,7 +115,7 @@ Síntese independente (`make -f Makefile.synth stat`, netlist achatada), Yosys 0
 - **Contadores:** quatro contadores de 4 bits com reset assíncrono; na síntese do ORFS aparecem como 14 meio-somadores (`HA_X1`).
 - **FSMs:** o Yosys reconheceu as duas máquinas e as transições extraídas batem com os diagramas da seção 2.3. Ele recodificou as FSMs de binário para **one-hot** (5 e 4 bits) e removeu o bit do estado final (`S_DONE`, `S_FIM`), do qual não se sai e de que nenhuma saída depende: ficam 4 flip-flops no Sender e 3 no Receiver. O bit do estado inicial usa flip-flop com set assíncrono.
 - **Sincronizadores:** `u_req_sync`, `u_ack_sync`, `u_rst_sync_a` e `u_rst_sync_b` são cadeias de 2 flip-flops do mesmo domínio, com o Q do primeiro direto no D do segundo, sem lógica entre eles (esquemáticos em `docs/img/cdc_sync_mapped_nangate45.svg` e `docs/img/reset_sync_mapped_nangate45.svg`).
-- **Independente × ORFS (Nangate45):** os mesmos 563 flip-flops; o ORFS chega a 1912 células e 4799,4 µm² (contra 1756 e 4362,9 µm²) porque preserva os muxes de leitura (921 `MUX2_X1`) e os somadores e já insere 173 buffers de fanout. Na Sky130HD a síntese independente usou células `lpflow_*`, que o ORFS proíbe; os números finais vêm do ORFS.
+- **Independente × ORFS (Nangate45):** os mesmos 563 flip-flops; o ORFS chega a 1908 células e 4796,8 µm² (contra 1756 e 4361,1 µm²) porque preserva os muxes de leitura (921 `MUX2_X1`) e os somadores e já insere 175 buffers de fanout (`BUF_*` e `CLKBUF_X1`). Na Sky130HD a síntese independente usou células `lpflow_*`, que o ORFS proíbe; os números finais vêm do ORFS.
 
 ## 5. Síntese física (OpenROAD)
 
@@ -142,30 +142,31 @@ Prints do floorplan, do placement, das árvores de clock (CTS) e do roteamento n
 - **Floorplan:** die quadrado de 113,5 µm (Nangate45) e 252,3 µm (Sky130HD). Pinos do domínio A na esquerda, do domínio B na direita e `RESET_N` embaixo (`io_constraints.tcl`). Malha de alimentação em metal1/metal4/metal7 na Nangate45 e met1/met4/met5 na Sky130HD, que também exige tapcells.
 - **Placement e CTS:** o Sender fica do lado dos pinos de entrada e o Receiver do lado dos de saída. A árvore de `CLK_A` cobre só a metade do Sender e a de `CLK_B` só a do Receiver.
 - **Roteamento:** DRC 0 e antena 0 nas duas plataformas.
-- **Sincronizadores:** FF1 e FF2 de cada cadeia ficaram a no máximo 9,2 µm um do outro. Os de REQ e ACK ficaram na fronteira entre o Sender e o Receiver.
+- **Sincronizadores:** FF1 e FF2 de cada cadeia ficaram a no máximo 6,8 µm um do outro na Nangate45 e 13,3 µm na Sky130HD (cerca de 6 % do lado do die, no máximo), com a saída do FF1 ligada só ao FF2 (tabelas em [`sintese_fisica.md`](sintese_fisica.md)).
 
 ### 5.3 Resultados
 
-Rodada oficial de 03/12 (imagem Docker do ORFS; detalhes e reprodução em [`sintese_fisica.md`](sintese_fisica.md)). Tabela gerada por `make -f Makefile.physical compare` ([`comparacao_plataformas.md`](comparacao_plataformas.md)).
+Rodada de 10/12 sobre o RTL refatorado (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e reprodução em [`sintese_fisica.md`](sintese_fisica.md)). Tabela gerada por `make -f Makefile.physical compare` ([`comparacao_plataformas.md`](comparacao_plataformas.md)). O LEC dá `IDENTICAL` depois do resizer e no layout final, nas duas plataformas: o layout preserva a função da netlist sintetizada. Que a refatoração manteve o comportamento do RTL anterior é mostrado pela simulação: o testbench do topo dá o mesmo `sim.log` com o RTL da `main` e com o da `refatora-fsm`.
 
 | Métrica | Nangate45 | Sky130HD |
 |---|---|---|
-| Área das células (µm²) | 4884,3 | 24418,4 |
-| Área do die (µm²) | 12891,3 | 63665,4 |
-| Utilização do core | 41,4 % | 39,8 % |
-| Nº de células (sem fill/tap) | 1962 | 1120 |
-| WNS setup (ns) | +2,810 | +6,428 |
+| Área das células (µm²) | 4883,8 | 24384,6 |
+| Área do die (µm²) | 12884,5 | 63675,5 |
+| Utilização do core | 41,5 % | 39,7 % |
+| Nº de células (sem fill/tap) | 1958 | 1126 |
+| Flip-flops | 563 | 563 |
+| WNS setup (ns) | +2,807 | +6,323 |
 | TNS setup (ns) | 0 | 0 |
-| Pior slack hold (ns) | +0,003 | +0,248 |
+| Pior slack hold (ns) | +0,001 | +0,182 |
 | DRC / antena | 0 / 0 | 0 / 0 |
-| Potência total (mW) | 1,44 | 3,99 |
-| Buffers da árvore de clock (CTS) | 85 + 53 cargas de balanceamento | 55 + 46 cargas de balanceamento |
-| Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns) | 1,19 / 2,21 | 3,57 / 6,34 |
+| Potência total (mW) | 1,45 | 3,91 |
+| Buffers da árvore de clock (CTS) | 84 + 55 cargas de balanceamento | 54 + 40 cargas de balanceamento |
+| Skew de clock, CLK_A / CLK_B (ns) | 0,003 / 0,003 | 0,013 / 0,006 |
+| Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns) | 1,19 / 2,31 | 3,68 / 6,33 |
 
-O período mínimo não é a fmax da lógica interna: o ORFS faz período − pior slack de cada clock, e o pior caminho às vezes é uma saída, que inclui os 20 % de `set_output_delay`. Na Nangate45, CLK_A é limitado pela saída `IN_READY` e CLK_B pela `DATA_OUT[10]`; na Sky130HD, CLK_A por um caminho interno (`tx_cnt[0] → tx_data[4]`) e CLK_B pela `DATA_OUT[14]` (detalhes em [`sintese_fisica.md`](sintese_fisica.md)).
+**Caminho crítico.** O período mínimo não é a fmax da lógica interna: o ORFS faz período − pior slack de cada clock, e nas duas plataformas o pior caminho de cada clock é uma saída, que inclui os 20 % de `set_output_delay`. Em CLK_A, o limite é `IN_READY` (`u_rst_sync_a.rst_ff[1]` → AND2 → saída; `in_ready = rst_n && state == S_CAPTURE`). Em CLK_B, é `DATA_OUT` (`rd_cnt` → buffers de fanout → mux de leitura 16:1 → saída). Na Nangate45, o caminho de `DATA_OUT[10]` chega em 1,07 ns, contra 4,46 ns de tempo exigido (5,7 − 0,10 de incerteza − 1,14 de atraso de saída), e quase metade desse atraso (0,52 ns) está nos 4 buffers que distribuem `rd_cnt[1]` para os muxes. Só com caminhos internos, o período mínimo cai para 0,82 / 0,78 ns na Nangate45 e 2,67 / 2,36 ns na Sky130HD (CLK_A / CLK_B; `sta_signoff.rpt`); o pior caminho registrador → registrador da Nangate45 é `u_sender.tx_cnt[0]` → `u_sender.tx_data[10]`, com 3,18 ns de slack. Registrar `IN_READY`, `OUT_VALID` e `DATA_OUT` tiraria a lógica do caminho de saída, mas atrasaria o protocolo em um ciclo; fica como trabalho futuro. Detalhes em [`sintese_fisica.md`](sintese_fisica.md).
 
-_Discussão: por que as áreas/atrasos diferem (nó tecnológico 45 nm × 130 nm,
-bibliotecas, altura das células, número de camadas metálicas)._
+**Por que as plataformas diferem.** A Sky130HD ocupa 5,0 vezes a área de células da Nangate45 com o mesmo número de flip-flops. A Nangate45 é uma biblioteca acadêmica de 45 nm (FreePDK45), com linha de 1,4 µm e 10 camadas de metal; a Sky130HD é um PDK real de 130 nm, com linha de 2,72 µm e 5 camadas de metal mais o `li1`. Os flip-flops das memórias dominam a área nas duas (512 dos 563): na Sky130HD eles já têm enable (`edfxtp_1`, 71 % da área da síntese), e na Nangate45 o enable vira um `MUX2_X1` por bit. Por isso a Sky130HD tem menos células (1126 contra 1958) mas células maiores. Os períodos foram escolhidos por plataforma (4,0 / 5,7 ns e 10,0 / 14,3 ns), então os slacks em ns não se comparam diretamente; o período mínimo de CLK_B é 2,7 vezes maior na Sky130HD (6,33 contra 2,31 ns), o que reflete portas mais lentas e fios mais longos. A potência é 2,7 vezes maior na Sky130HD (3,91 contra 1,45 mW) mesmo com clocks 2,5 vezes mais lentos, pela capacitância maior das células e dos fios.
 
 ## 6. Limitações da STA em CDC
 - _O STA analisa caminhos entre flip-flops com relação de clock conhecida; entre clocks assíncronos o resultado de setup/hold "padrão" não tem significado físico, por isso as exceções da seção 5.1._
