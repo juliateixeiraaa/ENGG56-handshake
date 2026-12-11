@@ -142,11 +142,11 @@ Prints do floorplan, do placement, das árvores de clock (CTS) e do roteamento n
 - **Floorplan:** die quadrado de 113,5 µm (Nangate45) e 252,3 µm (Sky130HD). Pinos do domínio A na esquerda, do domínio B na direita e `RESET_N` embaixo (`io_constraints.tcl`). Malha de alimentação em metal1/metal4/metal7 na Nangate45 e met1/met4/met5 na Sky130HD, que também exige tapcells.
 - **Placement e CTS:** o Sender fica do lado dos pinos de entrada e o Receiver do lado dos de saída. A árvore de `CLK_A` cobre só a metade do Sender e a de `CLK_B` só a do Receiver.
 - **Roteamento:** DRC 0 e antena 0 nas duas plataformas.
-- **Sincronizadores:** FF1 e FF2 de cada cadeia ficaram a no máximo 6,8 µm um do outro na Nangate45 e 13,3 µm na Sky130HD (menos de 6 % do lado do die), com a saída do FF1 ligada só ao FF2 (tabelas em [`sintese_fisica.md`](sintese_fisica.md)).
+- **Sincronizadores:** FF1 e FF2 de cada cadeia ficaram a no máximo 6,8 µm um do outro na Nangate45 e 13,3 µm na Sky130HD (cerca de 6 % do lado do die, no máximo), com a saída do FF1 ligada só ao FF2 (tabelas em [`sintese_fisica.md`](sintese_fisica.md)).
 
 ### 5.3 Resultados
 
-Rodada de 10/12 sobre o RTL refatorado (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e reprodução em [`sintese_fisica.md`](sintese_fisica.md)). Tabela gerada por `make -f Makefile.physical compare` ([`comparacao_plataformas.md`](comparacao_plataformas.md)). O LEC dá `IDENTICAL` depois do resizer e no layout final, nas duas plataformas.
+Rodada de 10/12 sobre o RTL refatorado (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e reprodução em [`sintese_fisica.md`](sintese_fisica.md)). Tabela gerada por `make -f Makefile.physical compare` ([`comparacao_plataformas.md`](comparacao_plataformas.md)). O LEC dá `IDENTICAL` depois do resizer e no layout final, nas duas plataformas: o layout preserva a função da netlist sintetizada. Que a refatoração manteve o comportamento do RTL anterior é mostrado pelas simulações idênticas (seção 3).
 
 | Métrica | Nangate45 | Sky130HD |
 |---|---|---|
@@ -161,7 +161,7 @@ Rodada de 10/12 sobre o RTL refatorado (mesma imagem Docker do ORFS da rodada de
 | DRC / antena | 0 / 0 | 0 / 0 |
 | Potência total (mW) | 1,45 | 3,91 |
 | Buffers da árvore de clock (CTS) | 84 + 55 cargas de balanceamento | 54 + 40 cargas de balanceamento |
-| Skew de clock, setup (ns) | 0,10 | 0,11 |
+| Skew de clock, CLK_A / CLK_B (ns) | 0,003 / 0,003 | 0,013 / 0,006 |
 | Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns) | 1,19 / 2,31 | 3,68 / 6,33 |
 
 **Caminho crítico.** O período mínimo não é a fmax da lógica interna: o ORFS faz período − pior slack de cada clock, e nas duas plataformas o pior caminho de cada clock é uma saída, que inclui os 20 % de `set_output_delay`. Em CLK_A, o limite é `IN_READY` (`u_rst_sync_a.rst_ff[1]` → AND2 → saída; `in_ready = rst_n && state == S_CAPTURE`). Em CLK_B, é `DATA_OUT` (`rd_cnt` → buffers de fanout → mux de leitura 16:1 → saída). Na Nangate45, o caminho de `DATA_OUT[10]` chega em 1,07 ns, contra 4,46 ns de tempo exigido (5,7 − 0,10 de incerteza − 1,14 de atraso de saída), e quase metade desse atraso (0,52 ns) está nos 4 buffers que distribuem `rd_cnt[1]` para os muxes. Só com caminhos internos, o período mínimo cai para 0,82 / 0,78 ns na Nangate45 e 2,67 / 2,36 ns na Sky130HD (CLK_A / CLK_B; `sta_signoff.rpt`); o pior caminho registrador → registrador da Nangate45 é `u_sender.tx_cnt[0]` → `u_sender.tx_data[10]`, com 3,18 ns de slack. Registrar `IN_READY`, `OUT_VALID` e `DATA_OUT` tiraria a lógica do caminho de saída, mas atrasaria o protocolo em um ciclo; fica como trabalho futuro. Detalhes em [`sintese_fisica.md`](sintese_fisica.md).
