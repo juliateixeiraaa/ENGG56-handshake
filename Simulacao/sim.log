@@ -1,0 +1,147 @@
+tb_handshake_top: seed = 0
+VCD info: dumpfile tb_handshake_top.vcd opened for output.
+
+==== T1 reset inicial ====
+
+==== T2 fluxo sem esperas ====
+[1090000] (T2 fluxo sem esperas) saída  0 OK: a500
+[1095000] (T2 fluxo sem esperas) saída  1 OK: a501
+[1101000] (T2 fluxo sem esperas) saída  2 OK: a502
+[1107000] (T2 fluxo sem esperas) saída  3 OK: a503
+[1112000] (T2 fluxo sem esperas) saída  4 OK: a504
+[1118000] (T2 fluxo sem esperas) saída  5 OK: a505
+[1124000] (T2 fluxo sem esperas) saída  6 OK: a506
+[1129000] (T2 fluxo sem esperas) saída  7 OK: a507
+[1135000] (T2 fluxo sem esperas) saída  8 OK: a508
+[1141000] (T2 fluxo sem esperas) saída  9 OK: a509
+[1147000] (T2 fluxo sem esperas) saída 10 OK: a50a
+[1152000] (T2 fluxo sem esperas) saída 11 OK: a50b
+[1158000] (T2 fluxo sem esperas) saída 12 OK: a50c
+[1164000] (T2 fluxo sem esperas) saída 13 OK: a50d
+[1169000] (T2 fluxo sem esperas) saída 14 OK: a50e
+[1175000] (T2 fluxo sem esperas) saída 15 OK: a50f
+
+==== T3 reset no meio do handshake ====
+
+==== T4 esperas aleatorias (IN_VALID e OUT_READY inativos) ====
+[4590000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  0 OK: d2aa
+[4675000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  1 OK: f7e5
+[4775000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  2 OK: 7277
+[4790000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  3 OK: d612
+[4833000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  4 OK: db8f
+[4861000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  5 OK: 69f2
+[5004000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  6 OK: 96ce
+[5019000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  7 OK: 7ae8
+[5033000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  8 OK: 4ec5
+[5061000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída  9 OK: 495c
+[5104000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída 10 OK: 28bd
+[5176000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída 11 OK: 582d
+[5219000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída 12 OK: 2665
+[5305000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída 13 OK: 6263
+[5347000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída 14 OK: 870a
+[5390000] (T4 esperas aleatorias (IN_VALID e OUT_READY inativos)) saída 15 OK: 2280
+
+==== T5 clocks invertidos (CLK_A lento, CLK_B rapido) ====
+[9840000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  0 OK: 0c8e
+[9847000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  1 OK: f29c
+[9861000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  2 OK: 99fa
+[9875000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  3 OK: bc26
+[9896000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  4 OK: 1773
+[9903000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  5 OK: b4a3
+[9917000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  6 OK: a82f
+[9931000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  7 OK: 92b3
+[9938000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  8 OK: 565f
+[9966000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída  9 OK: 0d44
+[9994000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída 10 OK: fdf7
+[10015000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída 11 OK: 36cb
+[10022000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída 12 OK: 1ae6
+[10029000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída 13 OK: db5a
+[10036000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída 14 OK: c129
+[10050000] (T5 clocks invertidos (CLK_A lento, CLK_B rapido)) saída 15 OK: e2ed
+
+==== T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns) ====
+[12402000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  0 OK: 0729
+[12413000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  1 OK: 901c
+[12423000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  2 OK: 6786
+[12433000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  3 OK: 08da
+[12443000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  4 OK: c63d
+[12453000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  5 OK: a766
+[12463000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  6 OK: c470
+[12473000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  7 OK: 0473
+[12483000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  8 OK: 99ba
+[12493000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída  9 OK: b35e
+[12503000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída 10 OK: 79fa
+[12514000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída 11 OK: 05d5
+[12524000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída 12 OK: f61a
+[12534000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída 13 OK: 00b9
+[12544000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída 14 OK: 6137
+[12554000] (T6 clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns)) saída 15 OK: 3796
+
+==== T7 reset em cada estado ====
+[19227000] (T7 reset em cada estado) saída  0 OK: a500
+[19242000] (T7 reset em cada estado) saída  1 OK: a501
+[19256000] (T7 reset em cada estado) saída  2 OK: a502
+[19270000] (T7 reset em cada estado) saída  3 OK: a503
+[19285000] (T7 reset em cada estado) saída  4 OK: a504
+[19299000] (T7 reset em cada estado) saída  5 OK: a505
+[19313000] (T7 reset em cada estado) saída  6 OK: a506
+[19328000] (T7 reset em cada estado) saída  7 OK: a507
+[19342000] (T7 reset em cada estado) saída  8 OK: a508
+[19356000] (T7 reset em cada estado) saída  9 OK: a509
+[19370000] (T7 reset em cada estado) saída 10 OK: a50a
+[19385000] (T7 reset em cada estado) saída 11 OK: a50b
+[19399000] (T7 reset em cada estado) saída 12 OK: a50c
+[19413000] (T7 reset em cada estado) saída 13 OK: a50d
+[19428000] (T7 reset em cada estado) saída 14 OK: a50e
+[19442000] (T7 reset em cada estado) saída 15 OK: a50f
+
+==============================================
+  COBERTURA FUNCIONAL (seed = 0)
+==============================================
+  item                                          T1    T2    T3    T4    T5    T6    T7   total
+  Sender: ciclos em cada estado
+    S_CAPTURE                                    7    15    26    45    44    21   148     306
+    S_LOAD                                       0    16     5    16    16    16    35     104
+    S_REQ                                        0   110    32   108    64    97   231     642
+    S_WAIT_ACK_LOW                               0   116    29   117    64    96   229     651
+    S_DONE                                       0    37     0    85     8    19    28     177
+  Sender: transicoes
+    S_CAPTURE -> S_LOAD                          0     1     1     1     1     1     6      11
+    S_LOAD -> S_REQ                              0    16     5    16    16    16    35     104
+    S_REQ -> S_WAIT_ACK_LOW                      0    16     4    16    16    16    33     101
+    S_WAIT_ACK_LOW -> S_LOAD                     0    15     4    15    15    15    30      94
+    S_WAIT_ACK_LOW -> S_DONE                     0     1     0     1     1     1     1       5
+  Sender: estado quando o reset chega (*)
+    S_CAPTURE                                    0     0     0     1     0     0     1       2
+    S_LOAD                                       0     0     0     0     0     0     1       1
+    S_REQ                                        0     0     1     0     0     0     2       3
+    S_WAIT_ACK_LOW                               0     0     0     0     0     0     2       2
+    S_DONE                                       0     0     1     0     1     1     2       5
+  Receiver: ciclos em cada estado
+    S_WAIT_REQ                                   4    99    44   118   410   130   285    1090
+    S_WAIT_REQ_LOW                               0    80    21    80   212    95   162     650
+    S_OUTPUT                                     0    17     0    58    32    17    17     141
+    S_FIM                                        0    11     0     3     3     4     4      25
+  Receiver: transicoes
+    S_WAIT_REQ -> S_WAIT_REQ_LOW                 0    16     5    16    16    16    34     103
+    S_WAIT_REQ_LOW -> S_WAIT_REQ                 0    15     4    15    15    15    30      94
+    S_WAIT_REQ_LOW -> S_OUTPUT                   0     1     0     1     1     1     2       6
+    S_OUTPUT -> S_FIM                            0     1     0     1     1     1     1       5
+  Receiver: estado quando o reset chega (*)
+    S_WAIT_REQ                                   0     0     0     1     0     0     3       4
+    S_WAIT_REQ_LOW                               0     0     1     0     0     0     2       3
+    S_OUTPUT                                     0     0     0     0     0     0     1       1
+    S_FIM                                        0     0     1     0     1     1     2       5
+  Esperas
+    IN_VALID = 0 entre palavras (CLK_A)          0     0     0    21    24     0     0      45
+    OUT_READY = 0 com OUT_VALID = 1 (CLK_B)      0     1     0    42    16     1     1      61
+  Itens cobertos: 29 de 29
+  (*) O reset conta na coluna do cenário que o aplica. No reset do início
+      de um cenário, o estado é o que o cenário anterior deixou (ex.: S_DONE
+      no início de T3 vem do fim de T2).
+
+==============================================
+  TODOS OS TESTES PASSARAM (seed = 0)
+==============================================
+
+SystemVerilog/tb_handshake_top.sv:508: $finish called at 19613550 (1ps)
