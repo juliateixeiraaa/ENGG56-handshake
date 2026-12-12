@@ -57,7 +57,7 @@ switch $::env(VIEW) {
     select -name "*u_ack_sync*" -type Inst -highlight 4
     select -name "*u_rst_sync_a*" -type Inst -highlight 0
     select -name "*u_rst_sync_b*" -type Inst -highlight 3
-    select -name "hold10\[3-6\]" -type Inst -highlight 5
+    select -name "hold10\[2-5\]" -type Inst -highlight 5
   }
 }
 
