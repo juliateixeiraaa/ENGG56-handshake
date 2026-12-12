@@ -247,17 +247,17 @@ de palavras geradas.
 | Monitor de saída | `always @(posedge CLK_B)` | registra cada palavra aceita na saída (`out_count`) e acompanha OUT_VALID, DATA_OUT, RX_DONE e OUT_DONE |
 | Modelo de referência | `words[0:15]` | resultado esperado: a palavra i da saída é a palavra i da entrada. O sistema não transforma os dados, então o modelo é a lista gerada |
 | Checker e scoreboard | comparações nos monitores e `check_counts()` | compara DATA_IN e DATA_OUT com `words[]`, na ordem; ao fim de cada transferência confere 16 capturas, 16 handshakes e 16 entregas. Como as palavras não podem sair fora de ordem, basta um índice de cada lado, sem fila |
-| Clock e reset | dois `initial` com `forever`, `apply_reset()`, `reset_now()` | gera CLK_A e CLK_B independentes, com período trocado por cenário, e aplica RESET_N fora das bordas de clock |
+| Clock e reset | dois `initial` com `forever`, `apply_reset()`, `reset_now()` | gera CLK_A e CLK_B independentes, com período trocado por cenário; ativa RESET_N de forma assíncrona e o solta fora das bordas de clock |
 | Asserções | `assert (...) else fail(...)` | verificam o protocolo o tempo todo (seção 3.4) |
 | Cobertura funcional | `cover_hit()`, `cover_report()` | contam estados, transições, resets e esperas (seção 3.6) |
 | Sequência de cenários | `initial` principal | roda T1 a T7 e termina com `finish_sim()`, que imprime a cobertura e o resultado |
 
 **Sem corrida entre TB e DUV.** O driver e o actor escrevem IN_VALID, DATA_IN e
-OUT_READY com atribuição não bloqueante (`<=`) logo depois da borda ativa. A
-atualização só acontece na região NBA, então o DUV, que amostra na mesma borda,
-vê o valor anterior. Os monitores também leem na borda ativa e veem os mesmos
-valores que o DUV amostra. A cobertura de estados lê `state` na borda de
-descida, no meio do ciclo, quando ele já está estável.
+OUT_READY sempre com atribuição não bloqueante (`<=`). Quando a escrita cai numa
+borda ativa, a atualização só acontece na região NBA, então o DUV, que amostra
+na mesma borda, vê o valor anterior. Os monitores também leem na borda ativa e
+veem os mesmos valores que o DUV amostra. A cobertura de estados lê `state` na
+borda de descida, no meio do ciclo, quando ele já está estável.
 
 **Caixa-branca.** As asserções do handshake e a cobertura leem sinais internos
 (`dut.req`, `dut.ack`, `dut.tx_data`, `dut.u_sender.state` e
@@ -284,7 +284,7 @@ asserções da seção 3.4 ficam ligadas em todos os cenários.
 | T4 | 10,0 / 14,3 | palavras aleatórias; até 4 ciclos com IN_VALID = 0 antes de cada palavra; OUT_READY = 1 em 35 % dos ciclos | esperas nas duas interfaces; DATA_OUT e OUT_VALID parados enquanto OUT_READY = 0 | passou: 16/16, com 21 ciclos de espera na entrada e 42 na saída |
 | T5 | 23,3 / 7,0 | palavras aleatórias; até 3 ciclos de espera; OUT_READY = 1 em 50 % dos ciclos | clocks invertidos (CLK_A lento) | passou: 16/16, com 24 ciclos de espera na entrada e 16 na saída |
 | T6 | 10,0 / 10,1 | palavras aleatórias, sem esperas | bordas quase coincidentes: a fase escorrega 0,1 ns por ciclo | passou: 16/16 |
-| T7 | 10,0 / 14,3 | palavras `A500`+i; 8 resets, cada um 0,3 ns depois de a FSM entrar no estado alvo | reset em cada estado das duas FSMs e retomada depois dele | passou: reset nos 5 estados do Sender e nos 4 do Receiver; 16/16 palavras no último envio |
+| T7 | 10,0 / 14,3 | palavras `A500`+i; 7 resets, cada um 0,3 ns depois de a FSM entrar no estado alvo | reset em cada estado das duas FSMs e retomada depois dele | passou: reset nos 5 estados do Sender e nos 4 do Receiver; 16/16 palavras no último envio |
 
 T1 a T6 são os cenários pedidos no enunciado (reset, transferência, esperas na
 entrada e na saída, relação de fase não fixa). O T7 foi acrescentado para fechar
@@ -296,13 +296,14 @@ ciclo de CLK_A.
 
 As checagens são asserções imediatas, `assert (expressão) else fail(mensagem)`,
 avaliadas quando a execução chega nelas: em blocos `always` disparados por uma
-borda de clock ou de um sinal, e dentro das tasks. O Icarus Verilog 12 não aceita
-asserções concorrentes (`assert property` dá erro de sintaxe). Por isso as
-propriedades temporais foram escritas como asserções imediatas amostradas na
-borda certa, guardando o valor do ciclo anterior quando é preciso (`prev_valid`,
-`prev_data`, `prev_rxdone`, `prev_outdone`). A coluna SVA mostra a propriedade
-equivalente na notação da aula. Nas linhas do handshake, `req` e `ack` são de
-domínios diferentes; no TB, o evento de amostragem é a própria borda do sinal.
+borda de clock, pela borda ou mudança de um sinal, e dentro das tasks. O Icarus
+Verilog 12 não aceita asserções concorrentes (`assert property` dá erro de
+sintaxe). Por isso as propriedades temporais foram escritas como asserções
+imediatas amostradas na borda certa, guardando o valor do ciclo anterior quando
+é preciso (`prev_valid`, `prev_data`, `prev_rxdone`, `prev_outdone`). A coluna
+SVA mostra a propriedade equivalente na notação da aula. Nas linhas do
+handshake, `req` e `ack` são de domínios diferentes; no TB, o evento de
+amostragem é a própria borda do sinal.
 
 | Grupo | Propriedade | Amostrada em | SVA equivalente |
 |---|---|---|---|
@@ -362,11 +363,11 @@ em qual. Fica como limitação; o print do T1 (Figura 3.2) mostra a liberação 
 
 ### 3.5 Semente
 
-O testbench lê `+seed=N` (padrão 0) e imprime a semente na primeira e na última
-linha do `sim.log`. Todas as escolhas aleatórias (palavras de T4 a T6, esperas
-na entrada e OUT_READY na saída) usam essa semente, então qualquer falha se
-repete rodando de novo com a semente do log (`make -f Makefile.simulation sim
-SEED=N`).
+O testbench lê `+seed=N` (padrão 0) e imprime a semente na primeira linha do
+`sim.log` e na linha do resultado. Todas as escolhas aleatórias (palavras de T4
+a T6, esperas na entrada e OUT_READY na saída) usam essa semente, então qualquer
+falha se repete rodando de novo com a semente do log (`make -f
+Makefile.simulation sim SEED=N`).
 
 A função `rnd(max)` sorteia um inteiro em [0, max] com a mesma conta do
 `$urandom_range` do Icarus, mas com a semente do TB. Com seed = 0 ela reproduz a
