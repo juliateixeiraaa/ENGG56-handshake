@@ -25,7 +25,7 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 │   ├── tb_handshake_top.sv   testbench do topo (7 cenários + asserções e cobertura)
 │   ├── tb_sender.sv          testbench unitário do Sender (6 cenários)
 │   └── tb_receiver.sv        testbench unitário do Receiver (6 cenários)
-├── Simulacao/                saídas da simulação (.vcd, sim.log, sim_sender.log, sim_receiver.log)
+├── Simulacao/                saídas da simulação (sim.log da seed 0; .vcd e logs dos TBs unitários são gerados)
 ├── SinteseLogica/            saídas do Yosys
 ├── SinteseFisica/            saídas do OpenROAD (results/, reports/, logs/)
 ├── scripts/
@@ -39,13 +39,22 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 │   ├── compare_platforms.py  tabela comparativa Nangate45 x Sky130HD
 │   ├── cdc_scan.py           lista os caminhos entre CLK_A e CLK_B na netlist
 │   ├── sta_cdc.tcl           STA só dos caminhos de CDC no layout final
+│   ├── sta_signoff.tcl       STA de signoff do layout final (todos os caminhos)
+│   ├── sync_placement.py     distância entre FF1 e FF2 de cada sincronizador no DEF final
 │   └── layout_images.tcl     prints do layout de cada etapa (GUI do OpenROAD sem tela)
 ├── docs/
-│   ├── relatorio.md          esqueleto do relatório técnico
-│   ├── formas_de_onda.md     índice dos prints do GTKWave com legendas
-│   ├── layout.md             índice dos prints do layout com legendas
-│   ├── sdc_cdc.md            justificativa de cada restrição do SDC
-│   └── img/                  prints de ondas e layouts
+│   ├── relatorio.md              texto completo do relatório técnico (o PDF entregue é uma versão resumida, montada no Overleaf)
+│   ├── verificacao_topo_rtl.md   conferência do topo no view_rtl do Yosys
+│   ├── verificacao_tb_topo.md    testbench do topo: cenários, asserções e cobertura
+│   ├── verificacao_reset_t3.md   ondas do reset no meio do handshake (T3)
+│   ├── verificacao_esperas_t4.md ondas das esperas na entrada e na saída (T4)
+│   ├── formas_de_onda.md         índice dos prints do GTKWave com legendas
+│   ├── sintese_yosys.md          síntese lógica: células e inspeção da netlist
+│   ├── sdc_cdc.md                justificativa de cada restrição do SDC
+│   ├── sintese_fisica.md         síntese física nas duas plataformas
+│   ├── layout.md                 índice dos prints do layout com legendas
+│   ├── comparacao_plataformas.md tabela gerada por make -f Makefile.physical compare
+│   └── img/                      prints de ondas e layouts, diagramas
 ├── config.mk                 configuração do ORFS (duas plataformas)
 ├── handshake.sdc             restrições de temporização (CLK_A, CLK_B, CDC)
 ├── io_constraints.tcl        posição dos pinos no floorplan
@@ -190,11 +199,10 @@ stateDiagram-v2
    cd ~/ENGG56/ENGG56-handshake
    ```
 6. Confira onde está o OpenROAD-flow-scripts na VM (o guia cita `OpenROAD-flow-scripts/flow/platforms`). Se não for `~/OpenROAD-flow-scripts`, passe o caminho nos comandos: `ORFS_DIR=/caminho/para/OpenROAD-flow-scripts`.
-7. **Compare nossos Makefiles com os do `~/ENGG56/Exemplo/`.** Os nossos seguem os mesmos alvos do guia, mas foram escritos sem acesso aos originais; se algum caminho ou variável for diferente na VM, ajuste com base no Exemplo.
 
 ### Sem a VM: imagem Docker do ORFS
 
-Se a VM não estiver acessível, a imagem oficial do OpenROAD-flow-scripts roda o mesmo fluxo (OpenROAD, Yosys, Nangate45 e Sky130HD). A rodada oficial do projeto (03/12) usou a imagem abaixo, fixada pelo digest para os resultados saírem idênticos; ela é mais nova que a VM (ver `docs/sdc_cdc.md`).
+Se a VM não estiver acessível, a imagem oficial do OpenROAD-flow-scripts roda o mesmo fluxo (OpenROAD, Yosys, Nangate45 e Sky130HD). As rodadas de 03/12 e de 10/12 (a que vale para os resultados) usaram a imagem abaixo, fixada pelo digest para os resultados saírem idênticos; ela é mais nova que a VM (ver `docs/sdc_cdc.md`).
 
 ```bash
 ORFS_IMG=openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253
@@ -224,6 +232,7 @@ Todos os comandos na raiz do projeto. Rodar um Makefile sem alvo mostra a ajuda.
 | 8 | `make -f Makefile.physical gui` | Layout no OpenROAD GUI |
 | 9 | `make -f Makefile.physical reports` | Área, utilização, WNS/TNS |
 | 10 | `make -f Makefile.physical sta_cdc` | STA dos três caminhos de CDC → `cdc_sta.rpt` |
+| 11 | `make -f Makefile.physical sta_signoff` | STA de signoff (setup, hold, removal, slew/cap/fanout) → `sta_signoff.rpt` |
 
 **Segunda plataforma (Sky130HD):** acrescente `PLATFORM=sky130hd` a qualquer comando de síntese ou físico, ou rode as duas de uma vez:
 
@@ -234,7 +243,7 @@ make -f Makefile.physical compare    # gera docs/comparacao_plataformas.md
 
 Layout final: `SinteseFisica/results/<plataforma>/handshake/base/6_final.gds`.
 
-Os períodos de clock de cada plataforma ficam em `config.mk` (`CLK_A_PERIOD`, `CLK_B_PERIOD`). Se o WNS sair negativo, aumente os períodos; se sobrar muito slack, dá para apertar e discutir isso no relatório.
+Os períodos de clock de cada plataforma ficam em `config.mk` (`CLK_A_PERIOD`, `CLK_B_PERIOD`).
 
 ## Testbench
 
@@ -248,9 +257,9 @@ Os períodos de clock de cada plataforma ficam em `config.mk` (`CLK_A_PERIOD`, `
 | T4 | `IN_VALID` e `OUT_READY` inativos aleatoriamente (esperas nas duas interfaces); CLK_A = 10,0 ns, CLK_B = 14,3 ns (par do SDC Sky130HD) |
 | T5 | clocks invertidos (CLK_A = 23,3 ns lento, CLK_B = 7,0 ns rápido) |
 | T6 | clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns): a fase relativa escorrega 0,1 ns por ciclo e passa por bordas praticamente coincidentes |
-| T7 | reset em cada estado das duas FSMs: `RESET_N` cai 0,3 ns depois de a FSM entrar no estado alvo (fica depois do T6 para não mudar as ondas de T1–T6) |
+| T7 | reset em cada estado das duas FSMs: `RESET_N` cai 0,3 ns depois de uma borda de clock, com a FSM no estado alvo (fica depois do T6 para não mudar as ondas de T1–T6) |
 
-Asserções imediatas (`assert (...) else ...`) sempre ativas checam: ordem/conteúdo das palavras, estabilidade de `DATA_OUT`/`OUT_VALID` com `OUT_READY = 0`, `OUT_VALID` só após `RX_DONE` e subindo na mesma borda que ele, `RX_DONE` permanente, `OUT_DONE` só após a 16ª palavra, ordem das 4 fases REQ/ACK e estabilidade de `tx_data` durante o handshake.
+Asserções imediatas (`assert (...) else ...`) sempre ativas checam: ordem/conteúdo das palavras, estabilidade de `DATA_OUT`/`OUT_VALID` com `OUT_READY = 0`, `OUT_VALID` só após `RX_DONE` e subindo na mesma borda que ele, `RX_DONE` permanente, `OUT_DONE` só após a 16ª palavra, ordem das 4 fases REQ/ACK, estabilidade de `tx_data` durante o handshake, valores durante o reset e liberação na borda do próprio clock, e 16 capturas, 16 handshakes e 16 entregas no fim de cada transferência.
 
 No fim do log, a tabela de cobertura mostra, por cenário, os ciclos em cada estado e as transições das duas FSMs, o estado de cada FSM quando o reset chega e os ciclos de espera em `IN_VALID` e `OUT_READY`. Itens que nunca ocorreram aparecem como `NAO COBERTO`; uma transição fora do diagrama conta como erro. O estado em que o reset chega conta na coluna do cenário que aplica o reset: no início de um cenário, é o estado que o cenário anterior deixou. Com um bug persistente, a simulação para depois de 20 erros, e o watchdog também imprime a tabela e a linha `FALHA`.
 
@@ -316,10 +325,10 @@ cd Simulacao && vvp -n tb_receiver_net.vvp +seed=1
 
 ## Entregáveis (checklist)
 
-- [ ] Código SystemVerilog (`SystemVerilog/`)
-- [ ] Testbench e arquivos de simulação
-- [ ] Formas de onda / prints dos cenários (`docs/img/`)
-- [ ] Scripts e Makefiles de síntese lógica e física
-- [ ] Relatórios do Yosys (`SinteseLogica/`) e do OpenROAD (`SinteseFisica/reports/`)
-- [ ] Layout final (`6_final.gds` + prints do GUI) nas duas plataformas
-- [ ] Relatório técnico com tabela comparativa (`docs/relatorio.md`)
+- [x] Código SystemVerilog (`SystemVerilog/`)
+- [x] Testbench e arquivos de simulação
+- [x] Formas de onda / prints dos cenários (`docs/img/`)
+- [x] Scripts e Makefiles de síntese lógica e física
+- [x] Relatórios do Yosys (`SinteseLogica/`) e do OpenROAD (`SinteseFisica/reports/`)
+- [x] Layout final (`6_final.gds` + prints do GUI) nas duas plataformas
+- [x] Relatório técnico com tabela comparativa (PDF no Drive; texto completo em `docs/relatorio.md`)
