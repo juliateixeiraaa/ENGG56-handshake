@@ -237,7 +237,7 @@ vazia (slides 52 a 55). Um ponteiro binário de vários bits não pode passar
 direto por sincronizadores de 2 flip-flops, porque os bits mudam juntos e podem
 ser capturados em ciclos diferentes (slide 56). Por isso os ponteiros são
 convertidos para código Gray, em que valores sucessivos diferem em um só bit,
-sincronizados e comparados no outro domínio (slides 57 a 59). Com uma FIFO de 16
+sincronizados e comparados no outro domínio (slides 57 a 61). Com uma FIFO de 16
 palavras, a escrita e a leitura poderiam acontecer ao mesmo tempo, a uma palavra
 por ciclo do clock mais lento depois da latência dos sincronizadores, e o
 projeto teria uma memória de 16 × 16 no lugar das duas atuais (256 flip-flops a
@@ -698,11 +698,13 @@ resets dentro de cada domínio).
 O fluxo do ORFS executou floorplan, placement, CTS, roteamento global,
 roteamento detalhado e finishing nas duas plataformas. As Figuras 5.1 a 5.4
 mostram o layout ao fim de cada etapa e a Figura 5.5 mostra a posição dos
-sincronizadores. Em cada figura, a Nangate45 fica à esquerda e a Sky130HD à
-direita, e cada painel mostra o die inteiro; por isso a escala muda de um painel
-para o outro (o lado do die da Sky130HD é 2,2 vezes o da Nangate45). Os números
-de área, temporização e utilização do layout final estão na seção 5.3, e o
-layout final de cada plataforma (`6_final.gds`) está na pasta de entrega.
+sincronizadores. Nas Figuras 5.1 a 5.4, a Nangate45 fica à esquerda e a Sky130HD
+à direita, e cada painel mostra o die inteiro; por isso a escala muda de um
+painel para o outro (o lado do die da Sky130HD é 2,2 vezes o da Nangate45). Na
+Figura 5.5, a Nangate45 fica em cima, num recorte, e a Sky130HD embaixo, com o
+die inteiro. Os números de área, temporização e utilização do layout final estão
+na seção 5.3, e o layout final de cada plataforma (`6_final.gds`) está na pasta
+de entrega.
 
 ![Floorplan nas duas plataformas](img/layout_floorplan.png)
 
@@ -767,7 +769,7 @@ Rodada de 10/12 (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e repr
 | DRC / antena | 0 / 0 | 0 / 0 |
 | Potência total (mW) | 1,45 | 3,91 |
 | Buffers da árvore de clock (CTS) | 84 + 55 cargas de balanceamento | 54 + 40 cargas de balanceamento |
-| Skew de clock, CLK_A / CLK_B (ns) | 0,003 / 0,003 | 0,013 / 0,006 |
+| Skew de clock (diferença de latência, sem a incerteza de 0,10 ns), CLK_A / CLK_B (ns) | 0,003 / 0,003 | 0,013 / 0,006 |
 | Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns) | 1,19 / 2,31 | 3,68 / 6,33 |
 
 **Caminho crítico.** O período mínimo não é a fmax da lógica interna: o ORFS faz período − pior slack de cada clock, e nas duas plataformas o pior caminho de cada clock é uma saída, que inclui os 20 % de `set_output_delay`. Em CLK_A, o limite é `IN_READY` (`u_rst_sync_a.rst_ff[1]` → AND2 → saída; `in_ready = rst_n && state == S_CAPTURE`). Em CLK_B, é `DATA_OUT` (`rd_cnt` → buffers de fanout → mux de leitura 16:1 → saída). Na Nangate45, o caminho de `DATA_OUT[10]` chega em 1,07 ns, contra 4,46 ns de tempo exigido (5,7 − 0,10 de incerteza − 1,14 de atraso de saída), e quase metade desse atraso (0,52 ns) está nos 4 buffers que distribuem `rd_cnt[1]` para os muxes. Só com caminhos internos, o período mínimo cai para 0,82 / 0,78 ns na Nangate45 e 2,67 / 2,36 ns na Sky130HD (CLK_A / CLK_B; `sta_signoff.rpt`); o pior caminho registrador → registrador da Nangate45 é `u_sender.tx_cnt[0]` → `u_sender.tx_data[10]`, com 3,18 ns de slack. Registrar `IN_READY`, `OUT_VALID` e `DATA_OUT` tiraria a lógica do caminho de saída, mas atrasaria o protocolo em um ciclo. Detalhes em [`sintese_fisica.md`](sintese_fisica.md).
@@ -898,13 +900,14 @@ leitura, sincronizadores de 2 flip-flops nos sinais de controle e barramento
 
 A verificação funcional cobre os cenários pedidos e um cenário de reset em cada
 estado: os sete cenários passam com 42 sementes, as 37 asserções vigiam o
-protocolo o tempo todo, a cobertura funcional fecha em 29 de 29 itens, e o
-testbench detectou 15 de 16 erros plantados no RTL. Na síntese lógica, as duas
-plataformas têm os mesmos 563 flip-flops e só os três cruzamentos esperados
-(`req`, `ack` e `tx_data`). Na síntese física, as duas fecham com slack de setup
-positivo (+2,807 ns na Nangate45 e +6,323 ns na Sky130HD), DRC 0 e LEC
-`IDENTICAL`. A Sky130HD ocupa 5,0 vezes a área de células da Nangate45 e
-consome 2,7 vezes a potência, reflexo do nó de 130 nm contra 45 nm.
+protocolo e os resets, a cobertura funcional fecha em 29 de 29 itens, e o
+testbench detectou 15 de 16 erros plantados no RTL (seção 3.4). Na síntese
+lógica, as duas plataformas têm os mesmos 563 flip-flops e só os três
+cruzamentos esperados (`req`, `ack` e `tx_data`). Na síntese física, as duas
+fecham com slack de setup positivo (+2,807 ns na Nangate45 e +6,323 ns na
+Sky130HD), DRC 0 e LEC `IDENTICAL`. A Sky130HD ocupa 5,0 vezes a área de células
+da Nangate45 e consome 2,7 vezes a potência mesmo com clocks 2,5 vezes mais
+lentos, reflexo do nó de 130 nm contra 45 nm.
 
 A principal lição do trabalho é que a correção de um cruzamento de domínio vem
 da arquitetura, e não do STA. O STA só limita o atraso dos três caminhos e mede
