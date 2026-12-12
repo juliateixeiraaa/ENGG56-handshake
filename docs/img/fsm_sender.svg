@@ -1,28 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1520" width="2400" height="1520" font-family="Noto Sans, Liberation Sans, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1440" width="2400" height="1440" font-family="Noto Sans, Liberation Sans, sans-serif">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
     </marker>
   </defs>
-  <rect width="2400" height="1520" fill="#fff"/>
+  <rect width="2400" height="1440" fill="#fff"/>
 
   <!-- título -->
   <text x="98" y="132" font-size="48" font-weight="700" fill="#0f172a">FSM do Sender</text>
   <text x="98" y="185" font-size="24" fill="#475569">Máquina de Moore · <tspan fill="#1d4ed8">[ação na transição]</tspan></text>
 
   <!-- DEFAULT -->
-  <rect x="98" y="245" width="720" height="84" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="130" y="297" font-size="28" fill="#0f172a"><tspan font-weight="700">DEFAULT:</tspan> IN_READY = 0 / REQ = 0</text>
+  <rect x="98" y="245" width="900" height="84" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="130" y="297" font-size="28" fill="#0f172a"><tspan font-weight="700">DEFAULT:</tspan> IN_READY = 0 / set_req = 0 / clr_req = 0</text>
 
   <g fill="none" stroke="#475569" stroke-width="3">
     <!-- reset -->
-    <line x1="400" y1="395" x2="400" y2="490" marker-end="url(#a)"/>
+    <line x1="730" y1="395" x2="730" y2="490" marker-end="url(#a)"/>
     <!-- CAPTURE: laço -->
-    <path d="M224 560 H120 V640 H218" marker-end="url(#a)"/>
+    <path d="M554 560 H450 V640 H548" marker-end="url(#a)"/>
     <!-- CAPTURE: laço com IN_VALID = 0 -->
-    <path d="M480 695 V790 H560 V666" marker-end="url(#a)"/>
+    <path d="M810 695 V790 H890 V666" marker-end="url(#a)"/>
     <!-- CAPTURE -> LOAD -->
-    <line x1="590" y1="600" x2="1564" y2="600" marker-end="url(#a)"/>
+    <line x1="920" y1="600" x2="1564" y2="600" marker-end="url(#a)"/>
     <!-- LOAD -> REQ -->
     <line x1="1760" y1="705" x2="1760" y2="1039" marker-end="url(#a)"/>
     <!-- REQ: laço -->
@@ -41,36 +41,37 @@
 
   <!-- estados -->
   <g fill="#fff" stroke="#1e293b" stroke-width="3">
-    <ellipse cx="400" cy="600" rx="190" ry="105"/>
+    <ellipse cx="730" cy="600" rx="190" ry="105"/>
     <ellipse cx="1760" cy="600" rx="190" ry="105"/>
     <ellipse cx="1760" cy="1150" rx="190" ry="105"/>
     <ellipse cx="1080" cy="1150" rx="190" ry="105"/>
     <ellipse cx="400" cy="1150" rx="190" ry="105"/>
   </g>
   <g font-size="30" text-anchor="middle" fill="#0f172a">
-    <text x="400" y="590" font-weight="700">S_CAPTURE</text>
-    <text x="400" y="630" font-size="27">IN_READY = 1</text>
+    <text x="730" y="590" font-weight="700">S_CAPTURE</text>
+    <text x="730" y="630" font-size="27">IN_READY = 1</text>
     <text x="1760" y="611" font-weight="700">S_LOAD</text>
     <text x="1760" y="1140" font-weight="700">S_REQ</text>
-    <text x="1760" y="1180" font-size="27">REQ = 1*</text>
-    <text x="1080" y="1161" font-weight="700">S_WAIT_ACK_LOW</text>
+    <text x="1760" y="1180" font-size="27">set_req = 1</text>
+    <text x="1080" y="1140" font-weight="700">S_WAIT_ACK_LOW</text>
+    <text x="1080" y="1180" font-size="27">clr_req = 1</text>
     <text x="400" y="1161" font-weight="700">S_DONE</text>
   </g>
 
   <!-- rótulos das transições -->
   <g font-size="24" fill="#334155">
-    <text x="420" y="452">rst_n = 0 (assíncrono)</text>
+    <text x="750" y="452">rst_n = 0 (assíncrono)</text>
 
-    <text x="30" y="750">IN_VALID = 1 e wr_cnt &lt; 15</text>
-    <text x="30" y="780" fill="#1d4ed8">[mem[wr_cnt] ← DATA_IN, wr_cnt++]</text>
+    <text x="430" y="590" text-anchor="end">IN_VALID = 1 e wr_cnt &lt; 15</text>
+    <text x="430" y="620" text-anchor="end" fill="#1d4ed8">[mem[wr_cnt] <tspan font-family="DejaVu Sans">←</tspan> DATA_IN, wr_cnt++]</text>
 
-    <text x="520" y="825" text-anchor="middle">IN_VALID = 0</text>
+    <text x="850" y="825" text-anchor="middle">IN_VALID = 0</text>
 
-    <text x="1078" y="548" text-anchor="middle">IN_VALID = 1 e wr_cnt = 15</text>
-    <text x="1078" y="578" text-anchor="middle" fill="#1d4ed8">[mem[wr_cnt] ← DATA_IN, wr_cnt++]</text>
+    <text x="1242" y="548" text-anchor="middle">IN_VALID = 1 e wr_cnt = 15</text>
+    <text x="1242" y="578" text-anchor="middle" fill="#1d4ed8">[mem[wr_cnt] <tspan font-family="DejaVu Sans">←</tspan> DATA_IN, wr_cnt++]</text>
 
     <text x="1780" y="860">sempre</text>
-    <text x="1780" y="890" fill="#1d4ed8">[tx_data ← mem[tx_cnt]]</text>
+    <text x="1780" y="890" fill="#1d4ed8">[tx_data <tspan font-family="DejaVu Sans">←</tspan> mem[tx_cnt]]</text>
 
     <text x="2060" y="1158">ack_s = 0</text>
 
@@ -88,5 +89,4 @@
     <text x="105" y="1158" text-anchor="end">sempre</text>
   </g>
 
-  <text x="98" y="1460" font-size="24" fill="#334155">* REQ sai de flip-flop (set_req em S_REQ, clr_req em S_WAIT_ACK_LOW): sobe na borda seguinte à entrada em S_REQ e cai na borda seguinte à saída de S_REQ.</text>
 </svg>
