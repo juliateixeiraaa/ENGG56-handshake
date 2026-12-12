@@ -8,7 +8,8 @@
 | Células após síntese (Yosys) | 1908 | 1015 |
 | Células no layout (sem fill/tap) | 1958 (563 flip-flops) | 1126 (563 flip-flops) |
 | WNS / TNS setup (ns) | 2,807 / 0 | 6,323 / 0 |
-| Pior slack hold (ns) | 0,001 | 0,182 |
+| Pior slack de hold (ns) | 0,001 | 0,247 |
+| Pior slack de removal do reset (ns) | 0,011 | 0,182 |
 | DRC / antena | 0 / 0 | 0 / 0 |
 | Potência total (mW) | 1,45 | 3,91 |
 | Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns) | 1,19 / 2,31 | 3,68 / 6,33 |
