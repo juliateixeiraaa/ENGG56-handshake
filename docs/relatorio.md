@@ -4,9 +4,6 @@
 **Prof.:** Wagner L. A. de Oliveira
 **Grupo:** Amanda Bastos de Melo Correia, Júlia Teixeira Gonçalves, Maria Clara Andrade Magalhães Paternostro D'Oliveira
 
-> Esqueleto do relatório. Trechos em _itálico_ ou marcados com **TODO** devem
-> ser preenchidos com os resultados obtidos na VM.
-
 ---
 
 ## 1. Introdução
@@ -182,6 +179,78 @@ quando REQ = 0 e o ACK já caiu.
   antes de RX_DONE e que sobe na mesma borda. Acrescentar um estado de espera de
   1 ciclo antes de OUTPUT foi considerado e descartado: atrasaria a saída sem mudar
   a funcionalidade. Decisão tomada pelo grupo em 22/11.
+
+### 2.5 Cruzamento de domínios e alternativas (aula 14)
+A aula 14 ("Synchronous / Asynchronous Design Solutions") apresenta as soluções
+clássicas para levar sinais de um domínio de clock a outro. Esta seção mostra
+onde o projeto se encaixa entre elas e o que as outras mudariam.
+
+**Níveis × pulsos.** Para um sinal de 1 bit, o sincronizador de 2 flip-flops
+basta quando os clocks não são muito diferentes (slide 3): ele só impede que a
+metaestabilidade se propague. Se o sinal for um pulso, aparecem dois problemas.
+Do domínio rápido para o lento, um pulso de um ciclo pode cair entre duas bordas
+do clock lento e nunca ser visto (slides 2 e 4); a correção é um esticador de
+pulso com (T_lento / T_rápido) + 1 flip-flops, que depende da razão entre os
+clocks e não serve para todos os casos (slides 5 a 7). Do domínio lento para o
+rápido, o pulso aparece repetido por vários ciclos e precisa de um detector de
+borda para virar um pulso único (slides 8 a 11).
+
+No projeto, REQ e ACK são **níveis**: cada um fica parado até o outro lado
+responder, e essa resposta só chega depois de o sinal passar pelo sincronizador
+do destino. Assim, nenhum dos dois pode ser perdido, qualquer que seja a razão
+entre os clocks, e o projeto não precisa de esticador. O papel do detector de
+borda fica com as FSMs, que já estão no domínio de destino: o Receiver passa de
+`S_WAIT_REQ` para `S_WAIT_REQ_LOW` quando vê `req_s = 1` e volta quando vê
+`req_s = 0`, e o Sender faz o mesmo com `ack_s`. O testbench exercita razões
+nos dois sentidos: CLK_B 1,4 vez mais lento (T2), CLK_A 3,3 vezes mais lento
+(T5) e clocks quase iguais (T6).
+
+**Handshake de 4 fases.** É o protocolo pedido no enunciado e o dos slides 12
+e 13, com REQ no papel de VALID e o dado em `tx_data`:
+
+| Fase | Slides 12 e 13 | No projeto |
+|---|---|---|
+| 1 | o emissor põe DATA e ativa VALID | `S_LOAD` carrega `tx_data`; no ciclo seguinte, `S_REQ` ativa REQ |
+| 2 | o receptor vê VALID sincronizado, toma DATA e ativa ACK | em `S_WAIT_REQ`, `req_s = 1` grava `mem[rx_cnt]` e ativa ACK |
+| 3 | o emissor vê ACK sincronizado e desativa VALID | `ack_s = 1` leva o Sender a `S_WAIT_ACK_LOW`, que desativa REQ |
+| 4 | o receptor vê VALID desativado e desativa ACK | em `S_WAIT_REQ_LOW`, `req_s = 0` desativa ACK e avança `rx_cnt` |
+
+Cada palavra atravessa os sincronizadores quatro vezes (REQ sobe, ACK sobe, REQ
+cai, ACK cai). No T2 (CLK_A = 4,0 ns, CLK_B = 5,7 ns), isso dá cerca de 15
+ciclos de CLK_A, ou 60 ns, por palavra.
+
+**Alternativa 1: handshake de 2 fases** (slides 14 e 15). VALID e ACK não
+voltam a zero: o emissor põe DATA e inverte VALID, o receptor vê a mudança
+sincronizada, toma DATA e inverte ACK, e o emissor vê a mudança de ACK. Cada
+palavra atravessa os sincronizadores duas vezes em vez de quatro, o que corta a
+latência por palavra para perto da metade. O custo é detectar mudança em vez de
+nível: cada lado guarda o último valor sincronizado e compara com o atual (um
+flip-flop e uma porta XOR), e os estados de espera do retorno a zero
+(`S_WAIT_ACK_LOW` e `S_WAIT_REQ_LOW`) saem das FSMs. O enunciado pede 4 fases, e
+com 16 palavras por bloco a latência não é requisito do projeto.
+
+**Alternativa 2: FIFO assíncrona com ponteiros em Gray** (slides 16 a 19 e 51 a
+77). A FIFO resolve a diferença de taxa entre emissor e receptor sem handshake
+por palavra (slide 18): a memória é escrita no clock de escrita e lida no de
+leitura, e só os ponteiros cruzam de domínio, para gerar as flags de cheia e
+vazia (slides 52 a 55). Um ponteiro binário de vários bits não pode passar
+direto por sincronizadores de 2 flip-flops, porque os bits mudam juntos e podem
+ser capturados em ciclos diferentes (slide 56). Por isso os ponteiros são
+convertidos para código Gray, em que valores sucessivos diferem em um só bit,
+sincronizados e comparados no outro domínio (slides 57 a 59). Com uma FIFO de 16
+palavras, a escrita e a leitura poderiam acontecer ao mesmo tempo, a uma palavra
+por ciclo do clock mais lento depois da latência dos sincronizadores, e o
+projeto teria uma memória de 16 × 16 no lugar das duas atuais (256 flip-flops a
+menos na memória, em troca dos ponteiros em Gray e de seus sincronizadores). O
+enunciado, porém, pede o bloco inteiro no Receiver antes de RX_DONE e a
+transferência por REQ/ACK, então a FIFO não foi usada.
+
+As três soluções evitam o mesmo erro: sincronizar bit a bit um barramento de
+vários bits (slide 56). Na FIFO, o dado atravessa pela memória e só os ponteiros
+em Gray são sincronizados; nos handshakes de 2 e de 4 fases, o dado atravessa
+sem sincronizador (*bundled-data*, `tx_data` no projeto) e só REQ e ACK, de 1 bit
+cada, passam pelos 2 flip-flops. Em todos os casos, o protocolo garante que o
+dado está parado quando o outro domínio o lê.
 
 ## 3. Verificação funcional
 
@@ -737,7 +806,75 @@ bundled-data com handshake de 4 fases), conferida pela varredura estrutural da
 netlist e pelas asserções da simulação.
 
 ## 7. Dificuldades encontradas
-_Listar._
+
+1. **Uma arquitetura simples o bastante para ser explicada.** A primeira versão
+   das FSMs foi considerada complexa demais na avaliação do professor. As duas
+   foram reescritas no estilo do exemplo TanqueFSM (registrador de estado,
+   decodificador combinacional com atribuições default e datapath separado),
+   sem mudar os nomes de sinais e estados. Para mostrar que o comportamento
+   continuou o mesmo, o testbench do topo foi rodado com o RTL antigo e com o
+   novo: o `sim.log` saiu idêntico (seção 5.3).
+
+2. **Restringir os cruzamentos sem esconder caminhos.** Sem exceções, o STA
+   mede os cruzamentos contra 0,1 ns, o mdc dos períodos; com
+   `set_clock_groups -asynchronous`, todos sairiam da análise, como o enunciado
+   alerta. A saída foi uma exceção por caminho, nomeando origem e destino
+   (`set_max_delay -ignore_clock_latency` no setup e `set_false_path -hold`),
+   junto com uma varredura da netlist que confirma que só existem os três
+   cruzamentos esperados (seções 5.1 e 6).
+
+3. **Síntese independente × síntese do ORFS.** Na Sky130HD, o Yosys sozinho usou
+   células `lpflow_*`, que o ORFS não permite. Os números finais dessa
+   plataforma vêm da síntese do ORFS (seção 4.2).
+
+4. **Ler o "período mínimo" do ORFS.** O valor estimado pelo ORFS (período −
+   pior slack) é limitado pelos caminhos de saída, IN_READY e DATA_OUT, que
+   incluem o atraso de saída do SDC, e não pela lógica interna. Foi preciso
+   separar os caminhos internos com o STA de signoff para interpretar o número
+   (seção 5.3).
+
+5. **Limitações do simulador.** O Icarus Verilog 12 não aceita asserções
+   concorrentes nem `covergroup`. As propriedades foram escritas como asserções
+   imediatas e a cobertura como contadores (seções 3.4 e 3.6). Para introduzir a
+   semente sem mudar as ondas já documentadas, foi preciso reproduzir a conta
+   do `$urandom_range` do Icarus (seção 3.5).
+
+6. **Interpretar o enunciado.** A frase "a interface externa de saída só começa
+   a disponibilizar palavras após RX_DONE" deixava em aberto se era preciso um
+   ciclo entre RX_DONE e OUT_VALID. O grupo decidiu que os dois sobem na mesma
+   borda e o testbench confere isso em todos os cenários (seção 2.4).
+
+7. **Ambiente de execução.** As ferramentas rodam em Linux (na VM da disciplina
+   ou em Docker), e parte do grupo trabalhava no Windows, sem `make`.
+   Para garantir que os resultados não dependem da máquina, o `sim.log` foi
+   comparado por sha256 em máquinas diferentes, e o ORFS foi rodado sempre com a
+   mesma imagem Docker.
 
 ## 8. Conclusão
-_Resumo dos resultados e do que foi aprendido._
+
+O circuito atende ao enunciado: Sender e Receiver com FSMs de Moore, memórias
+de 16 × 16 bits em flip-flops, contadores para captura, transferência e
+leitura, sincronizadores de 2 flip-flops nos sinais de controle e barramento
+*bundled-data* sem sincronizador, que só muda com REQ = ACK = 0.
+
+A verificação funcional cobre os cenários pedidos e um cenário de reset em cada
+estado: os sete cenários passam com 42 sementes, as 37 asserções vigiam o
+protocolo o tempo todo, a cobertura funcional fecha em 29 de 29 itens, e o
+testbench detectou 15 de 16 erros plantados no RTL. Na síntese lógica, as duas
+plataformas têm os mesmos 563 flip-flops e só os três cruzamentos esperados
+(`req`, `ack` e `tx_data`). Na síntese física, as duas fecham com slack de setup
+positivo (+2,807 ns na Nangate45 e +6,323 ns na Sky130HD), DRC 0 e LEC
+`IDENTICAL`. A Sky130HD ocupa 5,0 vezes a área de células da Nangate45 e
+consome 2,7 vezes a potência, reflexo do nó de 130 nm contra 45 nm.
+
+A principal lição do trabalho é que a correção de um cruzamento de domínio vem
+da arquitetura, e não do STA. O STA só limita o atraso dos três caminhos e mede
+a folga de cada sincronizador; a ausência de metaestabilidade propagada e a
+ordem do protocolo dependem dos sincronizadores, do handshake de 4 fases e da
+regra do *bundled-data*, conferidos pela varredura da netlist e pelas asserções
+da simulação. Entre as soluções da aula 14 (seção 2.5), o handshake de 4 fases é
+o mais lento por palavra, mas não depende da razão entre os clocks e só
+sincroniza dois sinais de 1 bit. Como trabalho futuro, ficam registrar IN_READY,
+OUT_VALID e DATA_OUT para tirar a lógica dos caminhos de saída, conferir no
+testbench em qual borda cada reset é liberado e usar uma ferramenta dedicada de
+CDC.
