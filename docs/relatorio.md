@@ -87,8 +87,7 @@ RX_DONE sobe e a máquina vai para OUTPUT, senão volta para WAIT_REQ.
 Em OUTPUT, OUT_VALID = 1 e DATA_OUT = `mem[rd_cnt]`. Cada ciclo com OUT_READY = 1
 entrega uma palavra e avança `rd_cnt`; com OUT_READY = 0 a máquina fica parada e
 DATA_OUT não muda. Depois da 16ª palavra aceita, OUT_DONE sobe e a máquina vai
-para FIM, onde fica até o reset (o estado se chama FIM para não confundir com a
-saída OUT_DONE).
+para FIM, onde fica até o reset.
 
 OUT_VALID é decodificado do estado e DATA_OUT é a leitura combinacional de
 `mem[rd_cnt]`: os dois ficam no domínio B e não cruzam domínio, então um glitch
@@ -270,8 +269,9 @@ caminhos sem restrição (slide 10-27); o equivalente no OpenSTA é o
 `check_setup -verbose` do `scripts/sta_signoff.tcl`.
 
 **Conferência no layout final.** O `make -f Makefile.physical sta_cdc` lê o
-`6_final.sdc` e os parasitas extraídos (`6_final.spef`) e relata só os
-cruzamentos (`SinteseFisica/reports/<plataforma>/handshake/base/cdc_sta.rpt`):
+`6_final.sdc` e os parasitas extraídos (`6_final.spef`) e relata os três
+cruzamentos, os caminhos de resolução `sync_ff[0] → sync_ff[1]` e o pior slack do
+design (`SinteseFisica/reports/<plataforma>/handshake/base/cdc_sta.rpt`):
 
 | Caminho | Orçamento (ns), Nangate45 · Sky130HD | Atraso (ns) | Slack de setup (ns) | Hold |
 |---|---|---|---|---|
