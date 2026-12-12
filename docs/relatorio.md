@@ -98,9 +98,11 @@ Parâmetros:
 ![FSM do Receiver](img/fsm_receiver.png)
 
 Máquina de Moore com 4 estados, codificados em binário (2 bits) no RTL; a
-síntese os recodifica em one-hot (seção 2.4). A linha DEFAULT dá o valor das
-saídas fora dos estados que as ativam; as ações entre colchetes acontecem na
-transição.
+síntese os recodifica em one-hot (seção 2.4). O diagrama usa os nomes do RTL
+(`S_WAIT_REQ`, `S_WAIT_REQ_LOW`, `S_OUTPUT`, `S_FIM`); no texto o prefixo `S_`
+fica de fora. A linha DEFAULT dá o valor das saídas fora dos estados que as
+ativam; as ações entre colchetes acontecem na transição. A versão vetorial está
+em `img/fsm_receiver.svg`.
 
 | | Receiver |
 |---|---|
