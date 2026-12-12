@@ -330,8 +330,7 @@ borda de descida, no meio do ciclo, quando ele já está estável.
 
 **Caixa-branca.** As asserções do handshake e a cobertura leem sinais internos
 (`dut.req`, `dut.ack`, `dut.tx_data`, `dut.u_sender.state` e
-`dut.u_receiver.state`). Por isso o TB do topo roda só no RTL, e os nomes desses
-sinais e estados ficaram fixos na refatoração.
+`dut.u_receiver.state`). Por isso o TB do topo roda só no RTL.
 
 **Testbenches unitários.** `tb_sender.sv` e `tb_receiver.sv` testam cada bloco
 sozinho, com 6 cenários cada (S1–S6 e R1–R6, descritos no README). Neles o
@@ -705,7 +704,7 @@ Prints do floorplan, do placement, das árvores de clock (CTS) e do roteamento n
 
 ### 5.3 Resultados
 
-Rodada de 10/12 sobre o RTL refatorado (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e reprodução em [`sintese_fisica.md`](sintese_fisica.md)). Tabela gerada por `make -f Makefile.physical compare` ([`comparacao_plataformas.md`](comparacao_plataformas.md)). O LEC dá `IDENTICAL` depois do resizer e no layout final, nas duas plataformas: o layout preserva a função da netlist sintetizada. Que a refatoração manteve o comportamento do RTL anterior é mostrado pela simulação: o testbench do topo dá o mesmo `sim.log` com o RTL da `main` e com o da `refatora-fsm`.
+Rodada de 10/12 (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e reprodução em [`sintese_fisica.md`](sintese_fisica.md)). Tabela gerada por `make -f Makefile.physical compare` ([`comparacao_plataformas.md`](comparacao_plataformas.md)). O LEC dá `IDENTICAL` depois do resizer e no layout final, nas duas plataformas: o layout preserva a função da netlist sintetizada.
 
 | Métrica | Nangate45 | Sky130HD |
 |---|---|---|
