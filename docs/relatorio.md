@@ -769,7 +769,8 @@ Rodada de 10/12 (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e repr
 | Flip-flops | 563 | 563 |
 | WNS setup (ns) | +2,807 | +6,323 |
 | TNS setup (ns) | 0 | 0 |
-| Pior slack hold (ns) | +0,001 | +0,182 |
+| Pior slack de hold (ns) | +0,001 | +0,247 |
+| Pior slack de removal do reset (ns) | +0,011 | +0,182 |
 | DRC / antena | 0 / 0 | 0 / 0 |
 | Potência total (mW) | 1,45 | 3,91 |
 | Buffers da árvore de clock (CTS) | 84 + 55 cargas de balanceamento | 54 + 40 cargas de balanceamento |
