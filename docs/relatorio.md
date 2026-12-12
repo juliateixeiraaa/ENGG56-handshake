@@ -12,7 +12,7 @@
 ## 1. Introdução
 
 Este trabalho projeta um circuito digital que transfere um bloco de dados entre
-dois domínios de clock assíncronos entre si. O bloco Sender, no domínio CLK_A,
+dois domínios de clock assíncronos entre si. O bloco Sender, no domínio CLK_A, 
 captura 16 palavras de 16 bits por uma interface valid/ready de entrada. Em
 seguida, envia as palavras uma a uma ao bloco Receiver, no domínio CLK_B, por um
 handshake REQ/ACK de 4 fases com o barramento de dados em *bundled-data*: o
@@ -182,7 +182,6 @@ quando REQ = 0 e o ACK já caiu.
   antes de RX_DONE e que sobe na mesma borda. Acrescentar um estado de espera de
   1 ciclo antes de OUTPUT foi considerado e descartado: atrasaria a saída sem mudar
   a funcionalidade. Decisão tomada pelo grupo em 22/11.
-- _Outras decisões/alternativas consideradas._
 
 ## 3. Verificação funcional
 
@@ -230,7 +229,7 @@ Síntese independente (`make -f Makefile.synth stat`, netlist achatada), Yosys 0
 
 | Recurso | Nangate45 | Sky130HD | Comentário |
 |---|---|---|---|
-| Células | 1756 | 1089 | |
+| Células | 1756 | 1089 | sem os 6 marcadores de hierarquia (`$scopeinfo`) que o `yosys_stat_*.txt` lista junto com as células (1762 e 1095) |
 | Flip-flops (total) | 563 | 563 | 2×256 (memórias) + 16 (`tx_data`) + 4×4 (contadores) + 7 (estados) + 8 (sincronizadores) + 4 (`req`, `ack`, `rx_done`, `out_done`) |
 | Flip-flops com reset | 51 | 51 | 49 com reset e 2 com set assíncrono (bit do estado inicial de cada FSM, one-hot) |
 | Flip-flops sem reset | 512 | 512 | memórias; na Sky130HD já com enable (`edfxtp_1`) |
