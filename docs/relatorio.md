@@ -726,11 +726,11 @@ células ocupam a largura do core, com uma faixa livre em cima e embaixo._
 
 _Figura 5.3 — Árvores de clock no layout final: CLK_A em amarelo, entrando pela
 esquerda, e CLK_B em vermelho, entrando pela direita. Cada árvore cobre só a
-metade do seu domínio: a de CLK_A, o Sender, e a de CLK_B, o Receiver. O CTS
-inseriu 84 buffers (44 em CLK_A e 40 em CLK_B) e 55 cargas de balanceamento na
-Nangate45, e 54 buffers (29 e 25) e 40 cargas de balanceamento na Sky130HD. O
-skew ficou em 0,003 / 0,003 ns na Nangate45 e 0,013 / 0,006 ns na Sky130HD
-(CLK_A / CLK_B)._
+metade do layout em que fica o seu domínio: a de CLK_A, a metade do Sender, e a
+de CLK_B, a do Receiver. O CTS inseriu 84 buffers (44 em CLK_A e 40 em CLK_B) e
+55 cargas de balanceamento na Nangate45, e 54 buffers (29 e 25) e 40 cargas de
+balanceamento na Sky130HD. O skew ficou em 0,003 / 0,003 ns na Nangate45 e 0,013
+/ 0,006 ns na Sky130HD (CLK_A / CLK_B)._
 
 ![Layout final roteado nas duas plataformas](img/layout_routing.png)
 
