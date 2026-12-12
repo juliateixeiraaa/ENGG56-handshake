@@ -37,7 +37,7 @@ Monitores sempre ligados (contam erro em qualquer cenário):
 
 - **Ordem e conteúdo:** cada transferência de saída (`OUT_VALID && OUT_READY`) é comparada com a palavra esperada naquela posição.
 - **Estabilidade da saída:** `DATA_OUT` e `OUT_VALID` não mudam enquanto `OUT_VALID=1` e `OUT_READY=0`.
-- **`OUT_VALID` × `RX_DONE`:** `OUT_VALID` nunca ativo antes de `RX_DONE` e sobe na mesma borda de CLK_B (decisão do grupo em 22/11, relatório seção 2.4); `RX_DONE` fica ativo até o reset.
+- **`OUT_VALID` × `RX_DONE`:** `OUT_VALID` nunca ativo antes de `RX_DONE` e sobe na mesma borda de CLK_B (relatório, decisões de projeto); `RX_DONE` fica ativo até o reset.
 - **`OUT_DONE`:** só depois da 16ª palavra.
 - **Handshake de 4 fases:** REQ não sobe com ACK ativo, ACK não sobe sem REQ, REQ não cai antes do ACK, ACK não cai com REQ ativo. Cada subida de ACK conta um handshake (`hs_count`).
 - **Bundled-data:** `tx_data` não muda enquanto REQ ou ACK estão ativos.

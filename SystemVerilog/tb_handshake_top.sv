@@ -16,16 +16,16 @@
 // $urandom(rng); a semente é impressa na 1ª linha do log.
 //
 // Asserções imediatas (sempre ligadas):
-//   - ordem e conteúdo das 16 palavras em DATA_OUT
+//   - DATA_IN e DATA_OUT na ordem e com o conteúdo esperados; sem 17ª captura nem 17ª entrega
 //   - DATA_OUT/OUT_VALID estáveis enquanto OUT_VALID=1 e OUT_READY=0
-//   - OUT_VALID nunca ativo antes de RX_DONE e sobe junto com ele;
-//     RX_DONE "grudado" até o reset
-//   - sequência correta das 4 fases do handshake REQ/ACK
-//   - tx_data estável enquanto REQ ou ACK estiverem ativos
-//   - reset_sender_n / reset_receiver_n sobem só na borda do próprio clock
+//   - OUT_VALID nunca antes de RX_DONE e sobe junto com ele; RX_DONE "grudado" até o reset
+//   - sequência correta das 4 fases do handshake REQ/ACK; tx_data estável com REQ ou ACK ativos
+//   - reset_sender_n / reset_receiver_n sobem só na borda do próprio clock; valores de reset em 0
+//   - IN_READY = 1 depois da liberação; no fim de cada transferência, 16 capturas, 16 handshakes,
+//     16 entregas, OUT_DONE = 1 só depois da 16ª palavra, OUT_VALID = 0 e RX_DONE = 1
 //
 // Cobertura funcional (tabela no fim do log, uma coluna por cenário):
-//   - estados e transições das FSMs do Sender e do Receiver
+//   - estados e transições das FSMs do Sender e do Receiver (transição fora do diagrama é erro)
 //   - estado de cada FSM no instante em que o reset chega
 //   - esperas: IN_VALID inativo na entrada e OUT_READY inativo na saída
 // =============================================================================
@@ -184,7 +184,7 @@ module tb_handshake_top;
             assert (!OUT_VALID || RX_DONE) else fail("OUT_VALID ativo antes de RX_DONE");
 
             // OUT_VALID sobe na mesma borda de CLK_B que RX_DONE
-            // (decisão do grupo em 22/11, ver README e relatório 2.4)
+            // (ver relatório, decisões de projeto)
             if (RX_DONE && !prev_rxdone) begin
                 assert (OUT_VALID) else fail("OUT_VALID não subiu junto com RX_DONE");
             end
@@ -282,7 +282,7 @@ module tb_handshake_top;
         if (i < n_items) cov_hits[i][test_num]++;
     endtask
 
-    // Itens de cobertura. Os nomes dos estados são os do RTL (regra 5 do plano).
+    // Itens de cobertura. Os nomes dos estados são os do enum do RTL (state.name()).
     task automatic cover_init;
         cover_item(SND_STATE, "S_CAPTURE");
         cover_item(SND_STATE, "S_LOAD");
@@ -488,9 +488,9 @@ module tb_handshake_top;
         while (dut.u_receiver.state.name() != target) @(dut.u_receiver.state);
     endtask
 
-    // T7: reset 0,3 ns depois da borda que levou a FSM ao estado alvo, antes
-    // da próxima borda (S_LOAD dura só 1 ciclo). Fica em reset até o próximo
-    // apply_reset.
+    // T7: reset 0,3 ns depois de uma borda de clock, com a FSM no estado alvo
+    // e antes da próxima borda (S_LOAD dura só 1 ciclo). Fica em reset até o
+    // próximo apply_reset.
     task automatic reset_now;
         #0.3;
         RESET_N = 1'b0;

@@ -182,7 +182,7 @@ diagrama mostra `set_req` e `clr_req` nos estados, e não REQ.
   RX_DONE = 1. O testbench confirma, em todos os cenários, que OUT_VALID nunca sobe
   antes de RX_DONE e que sobe na mesma borda. Acrescentar um estado de espera de
   1 ciclo antes de OUTPUT foi considerado e descartado: atrasaria a saída sem mudar
-  a funcionalidade. Decisão tomada pelo grupo em 22/11.
+  a funcionalidade.
 
 ### 2.5 Cruzamento de domínios e alternativas (aula 14)
 A aula 14 ("Synchronous / Asynchronous Design Solutions") apresenta as soluções
@@ -356,7 +356,7 @@ asserções da seção 3.4 ficam ligadas em todos os cenários.
 | T4 | 10,0 / 14,3 | palavras aleatórias; até 4 ciclos com IN_VALID = 0 antes de cada palavra; OUT_READY = 1 em 35 % dos ciclos | esperas nas duas interfaces; DATA_OUT e OUT_VALID parados enquanto OUT_READY = 0 | passou: 16/16, com 21 ciclos de espera na entrada e 42 na saída |
 | T5 | 23,3 / 7,0 | palavras aleatórias; até 3 ciclos de espera; OUT_READY = 1 em 50 % dos ciclos | clocks invertidos (CLK_A lento) | passou: 16/16, com 24 ciclos de espera na entrada e 16 na saída |
 | T6 | 10,0 / 10,1 | palavras aleatórias, sem esperas | bordas quase coincidentes: a fase escorrega 0,1 ns por ciclo | passou: 16/16 |
-| T7 | 10,0 / 14,3 | palavras `A500`+i; 7 resets, cada um 0,3 ns depois de a FSM entrar no estado alvo | reset em cada estado das duas FSMs e retomada depois dele | passou: reset nos 5 estados do Sender e nos 4 do Receiver; 16/16 palavras no último envio |
+| T7 | 10,0 / 14,3 | palavras `A500`+i; 7 resets, cada um 0,3 ns depois de uma borda de clock, com a FSM no estado alvo | reset em cada estado das duas FSMs e retomada depois dele | passou: reset nos 5 estados do Sender e nos 4 do Receiver; 16/16 palavras no último envio |
 
 T1 a T6 são os cenários pedidos no enunciado (reset, transferência, esperas na
 entrada e na saída, relação de fase não fixa). O T7 foi acrescentado para fechar
@@ -769,7 +769,8 @@ Rodada de 10/12 (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e repr
 | Flip-flops | 563 | 563 |
 | WNS setup (ns) | +2,807 | +6,323 |
 | TNS setup (ns) | 0 | 0 |
-| Pior slack hold (ns) | +0,001 | +0,182 |
+| Pior slack de hold (ns) | +0,001 | +0,247 |
+| Pior slack de removal do reset (ns) | +0,011 | +0,182 |
 | DRC / antena | 0 / 0 | 0 / 0 |
 | Potência total (mW) | 1,45 | 3,91 |
 | Buffers da árvore de clock (CTS) | 84 + 55 cargas de balanceamento | 54 + 40 cargas de balanceamento |

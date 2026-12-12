@@ -7,6 +7,10 @@ Lê as métricas que o ORFS grava em logs/<plat>/<nick>/base/6_report.json e
 5_2_route.json (formato estável entre versões). Se o JSON não existir, cai
 nas expressões regulares sobre o 6_finish.rpt. Valor não encontrado aparece
 como "?" e deve ser preenchido à mão a partir dos relatórios.
+
+O hold e o removal do reset saem dos caminhos de tipo min do sta_signoff.rpt
+(ou do 6_finish.rpt, se ele não existir), separados pelo Path Group: o
+finish__timing__hold__ws do 6_report.json junta os dois.
 """
 import json
 import re
@@ -35,6 +39,19 @@ def load_json(path):
         return {}
 
 
+def min_slacks(text):
+    """Pior slack dos caminhos min: (hold nos grupos de clock, removal no grupo asynchronous)."""
+    hold, removal = None, None
+    for grp, slack in re.findall(r"^Path Group: ([^\n]+?)\s*\nPath Type: min\s*\n.*?^\s*(-?[\d.]+)\s+slack",
+                                 text, re.MULTILINE | re.DOTALL):
+        v = float(slack)
+        if grp == "asynchronous":
+            removal = v if removal is None else min(removal, v)
+        elif grp != "path delay":
+            hold = v if hold is None else min(hold, v)
+    return hold, removal
+
+
 def fmt(value, scale=1.0, digits=2, suffix=""):
     if value is None:
         return "?"
@@ -45,6 +62,7 @@ def metrics(work, nick, plat):
     rep = Path(work) / "reports" / plat / nick / "base"
     log = Path(work) / "logs" / plat / nick / "base"
     fin = read(rep / "6_finish.rpt")
+    hold, removal = min_slacks(read(rep / "sta_signoff.rpt") or fin)
     synth = read(rep / "synth_stat.txt")
     js = load_json(log / "6_report.json")
     rt = load_json(log / "5_2_route.json")
@@ -73,7 +91,8 @@ def metrics(work, nick, plat):
         "WNS / TNS setup (ns)": f"{fmt(g('finish__timing__setup__ws'), digits=3)} / "
         f"{fmt(g('finish__timing__setup__tns'), digits=0)}"
         if js else find(r"^wns\s+(?:max\s+)?(-?[\d.]+)", fin),
-        "Pior slack hold (ns)": fmt(g("finish__timing__hold__ws"), digits=3),
+        "Pior slack de hold (ns)": fmt(hold, digits=3),
+        "Pior slack de removal do reset (ns)": fmt(removal, digits=3),
         "DRC / antena": f"{drc if drc is not None else '?'} / {ant if ant is not None else '?'}",
         "Potência total (mW)": fmt(g("finish__power__total"), 1e3)
         if js else find(r"^Total\s+\S+\s+\S+\s+\S+\s+(\S+)", fin),

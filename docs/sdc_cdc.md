@@ -161,7 +161,7 @@ O SDC foi lido sem erro em todas as etapas, e o `write_sdc` levou as exceções 
 | `u_req_sync` `sync_ff[0] → [1]` (resolução) | 5,7 · 14,3 (CLK_B) | 0,124 · 0,355 | 5,446 | 13,736 | analisado normalmente |
 | `u_ack_sync` `sync_ff[0] → [1]` (resolução) | 4,0 · 10,0 (CLK_A) | 0,124 · 0,353 | 3,745 | 9,440 | analisado normalmente |
 
-Design inteiro: pior slack de setup 2,807 ns (Nangate45) e 6,323 ns (Sky130HD); pior slack de hold 0,001 ns e 0,182 ns.
+Design inteiro: pior slack de setup 2,807 ns (Nangate45) e 6,323 ns (Sky130HD); pior slack de hold 0,001 ns e 0,247 ns; pior slack de removal do reset 0,011 ns e 0,182 ns.
 
 **O que isso mostra:**
 

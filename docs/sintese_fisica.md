@@ -3,7 +3,7 @@
 Tarefa: **OpenROAD nas duas plataformas: floorplan → place → CTS → GRT → route → finish** · rodada de 10/12/2026 sobre a branch `refatora-fsm` (c58dab2, FSMs refatoradas), resultados no PR #20
 Ferramenta: a mesma imagem Docker oficial do ORFS da rodada de 03/12 (`openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253`, Yosys 0.68+post), com o SDC do PR #13 sem mudanças. A VM ASIC estava inacessível; a imagem é mais nova que a da VM, então área, slack e número de células podem sair um pouco diferentes lá.
 
-Esta rodada substitui a de 03/12 (RTL da `main` 07e77d6, aprovada pelo grupo como oficial naquele dia). A refatoração não mudou o comportamento: as simulações da `main` e da `refatora-fsm` são idênticas, e a netlist continua com 563 flip-flops e os mesmos 3 cruzamentos de domínio. Em relação a 03/12, área e slack de setup mudam menos de 2 %; o hold muda mais (Nangate45: +0,003 → +0,001 ns; Sky130HD: +0,248 → +0,182 ns). As diferenças vêm da síntese (1912 → 1908 células na Nangate45 e 1010 → 1015 na Sky130HD) e, depois dela, de placement, CTS e reparo de timing diferentes.
+Esta rodada substitui a de 03/12 (RTL da `main` 07e77d6, aprovada pelo grupo como oficial naquele dia). A refatoração não mudou o comportamento: as simulações da `main` e da `refatora-fsm` são idênticas, e a netlist continua com 563 flip-flops e os mesmos 3 cruzamentos de domínio. Em relação a 03/12, área e slack de setup mudam menos de 2 %; o pior slack mínimo do ORFS (`timing__hold__ws`, que junta hold e removal do reset) muda mais (Nangate45: +0,003 → +0,001 ns; Sky130HD: +0,248 → +0,182 ns). As diferenças vêm da síntese (1912 → 1908 células na Nangate45 e 1010 → 1015 na Sky130HD) e, depois dela, de placement, CTS e reparo de timing diferentes.
 
 O LEC dá `IDENTICAL` depois do resizer (`4_rsz_lec_check.log`) e no layout final (`6_final_lec_check.log`). Ele compara netlists da mesma rodada (antes × depois do resizer no `4_rsz`, e síntese × layout final no `6_final`), então mostra que o layout não mudou a função da netlist sintetizada; não compara o RTL refatorado com o anterior.
 
@@ -43,7 +43,8 @@ O resto de `results/` (`.odb`, `.def`, `.spef`, netlists intermediárias) fica f
 | Utilização | 41,5 % |
 | Células (sem fill/tap) | 1958 (563 flip-flops) |
 | WNS / TNS setup (ns) | +2,807 / 0 |
-| Pior slack hold (ns) | +0,001 |
+| Pior slack de hold (ns) | +0,001 |
+| Pior slack de removal do reset (ns) | +0,011 |
 | DRC / antena | 0 / 0 |
 | Potência total | 1,45 mW |
 | Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B | 1,19 / 2,31 ns |
@@ -52,7 +53,7 @@ O resto de `results/` (`.odb`, `.def`, `.spef`, netlists intermediárias) fica f
 
 Na árvore de clock, os buffers vêm do `CTS-0018` e as cargas do `CTS-0207` (“Dummy loads inserted”) do `4_1_cts.log`. As contagens `class:clock_buffer` / `clock_inverter` do `6_report.json` (129 + 10) classificam pelo tipo de célula e misturam os buffers da árvore com as `clkload*`, cargas que o CTS acrescenta para balancear o atraso e que têm só a entrada ligada. Na Sky130HD: 54 buffers (29 + 25) + 40 cargas (24 + 16), skew de 0,013 / 0,006 ns. O skew é a diferença entre a latência de clock da origem e a do destino no pior caminho; o `setup skew` do `report_clock_skew` (0,103 / 0,113 ns) também soma os 0,100 ns de `set_clock_uncertainty` do SDC.
 
-Os números da Sky130HD estão em [`comparacao_plataformas.md`](comparacao_plataformas.md): 24384,6 µm² de células, die de 63675,5 µm², utilização de 39,7 %, 1126 células, WNS +6,323 ns, hold +0,182 ns e 3,91 mW.
+Os números da Sky130HD estão em [`comparacao_plataformas.md`](comparacao_plataformas.md): 24384,6 µm² de células, die de 63675,5 µm², utilização de 39,7 %, 1126 células, WNS +6,323 ns, hold +0,247 ns, removal do reset +0,182 ns e 3,91 mW.
 
 O período mínimo vem do `report_clock_min_period` do ORFS (período − pior slack de setup de cada clock). Não é a fmax da lógica interna, porque o pior caminho de cada clock pode ser uma saída, e aí entra o `set_output_delay` de 20 % do período:
 
@@ -101,4 +102,4 @@ Em cada cadeia, o FF2 ficou a no máximo 2 linhas e 13,3 µm do FF1 (cerca de 6 
 ### Pontos de atenção
 
 - O pior slack de hold da Nangate45 é +0,001 ns (`u_sender.tx_cnt[3]` → `u_sender.state[3]`, CLK_A): fecha, mas com pouca folga. Uma rodada na VM (versão mais antiga do ORFS) pode dar um valor um pouco diferente.
-- O pior caminho do grupo `asynchronous` da Nangate45 é um removal com +0,01 ns de folga (`u_rst_sync_b.rst_ff[1]` → pino de reset de `u_receiver.state[2]`, contra CLK_B). Também fecha, com pouca margem, e vale o mesmo cuidado numa rodada na VM.
+- O pior caminho do grupo `asynchronous` da Nangate45 é um removal com +0,011 ns de folga (`u_rst_sync_b.rst_ff[1]` → reset de `u_receiver.u_req_sync.sync_ff[1]`, contra CLK_B). Também fecha, com pouca margem, e vale o mesmo cuidado numa rodada na VM.
