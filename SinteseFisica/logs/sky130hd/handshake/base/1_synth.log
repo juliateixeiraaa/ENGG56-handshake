@@ -11,12 +11,12 @@ read_sdc /work/SinteseFisica/results/sky130hd/handshake/base/1_2_yosys.sdc
 source /OpenROAD-flow-scripts/flow/platforms/sky130hd/setRC.tcl
 eliminate_dead_logic
 Removed 0 unused instances and 0 unused nets.
-Design area 21582 um^2 100% utilization.
+Design area 21586 um^2 100% utilization.
 write_sdc -no_timestamp /work/SinteseFisica/results/sky130hd/handshake/base/1_synth.sdc
 write_db /work/SinteseFisica/results/sky130hd/handshake/base/1_synth.odb
 Warning: master sky130_ef_sc_hd__decap_12 has signal pins but no liberty cell
-Elapsed time: 0:00.23[h:]min:sec. CPU time: user 0.20 sys 0.03 (99%). Peak memory: 111256KB.
+Elapsed time: 0:00.47[h:]min:sec. CPU time: user 0.41 sys 0.05 (99%). Peak memory: 107312KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-1_synth                .odb          0        0     1.00      108 6977956f9b
+1_synth                .odb          0        0     0.98      104 d11ea2f644
 1_synth                .sdc                                       61408ffe95

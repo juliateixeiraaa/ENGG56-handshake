@@ -8,11 +8,11 @@ read_db /work/SinteseFisica/results/sky130hd/handshake/base/2_2_floorplan_macro.
 read_sdc /work/SinteseFisica/results/sky130hd/handshake/base/2_2_floorplan_macro.sdc
 source /OpenROAD-flow-scripts/flow/platforms/sky130hd/setRC.tcl
 [INFO TAP-0005] Inserted 790 tapcells.
-Design area 22574 um^2 37% utilization.
+Design area 22578 um^2 37% utilization.
 write_sdc -no_timestamp /work/SinteseFisica/results/sky130hd/handshake/base/2_3_floorplan_tapcell.sdc
 write_db /work/SinteseFisica/results/sky130hd/handshake/base/2_3_floorplan_tapcell.odb
-Elapsed time: 0:00.17[h:]min:sec. CPU time: user 0.15 sys 0.03 (99%). Peak memory: 108960KB.
+Elapsed time: 0:00.56[h:]min:sec. CPU time: user 0.49 sys 0.06 (98%). Peak memory: 104140KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-2_3_floorplan_tapcell  .odb          0        0     1.06      106 53a1fe147a
+2_3_floorplan_tapcell  .odb          0        1     0.98      101 4c23021bab
 2_3_floorplan_tapcell  .sdc                                       61408ffe95

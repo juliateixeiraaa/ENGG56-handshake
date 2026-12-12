@@ -8,11 +8,11 @@ read_db /work/SinteseFisica/results/nangate45/handshake/base/2_1_floorplan.odb
 read_sdc /work/SinteseFisica/results/nangate45/handshake/base/2_1_floorplan.sdc
 source /OpenROAD-flow-scripts/flow/platforms/nangate45/setRC.tcl
 No macros found: Skipping macro_placement
-Design area 4800 um^2 41% utilization.
+Design area 4797 um^2 41% utilization.
 write_sdc -no_timestamp /work/SinteseFisica/results/nangate45/handshake/base/2_2_floorplan_macro.sdc
 write_db /work/SinteseFisica/results/nangate45/handshake/base/2_2_floorplan_macro.odb
-Elapsed time: 0:00.17[h:]min:sec. CPU time: user 0.14 sys 0.03 (99%). Peak memory: 102024KB.
+Elapsed time: 0:00.31[h:]min:sec. CPU time: user 0.26 sys 0.05 (99%). Peak memory: 97140KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-2_2_floorplan_macro    .odb          0        0     1.00       99 1f95326ed3
+2_2_floorplan_macro    .odb          0        0     1.00       94 b7a9ec04b8
 2_2_floorplan_macro    .sdc                                       18810e8e9d

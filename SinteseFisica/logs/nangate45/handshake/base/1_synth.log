@@ -11,11 +11,11 @@ read_sdc /work/SinteseFisica/results/nangate45/handshake/base/1_2_yosys.sdc
 source /OpenROAD-flow-scripts/flow/platforms/nangate45/setRC.tcl
 eliminate_dead_logic
 Removed 0 unused instances and 0 unused nets.
-Design area 4799 um^2 100% utilization.
+Design area 4797 um^2 100% utilization.
 write_sdc -no_timestamp /work/SinteseFisica/results/nangate45/handshake/base/1_synth.sdc
 write_db /work/SinteseFisica/results/nangate45/handshake/base/1_synth.odb
-Elapsed time: 0:00.18[h:]min:sec. CPU time: user 0.15 sys 0.03 (100%). Peak memory: 104560KB.
+Elapsed time: 0:00.41[h:]min:sec. CPU time: user 0.35 sys 0.05 (94%). Peak memory: 97992KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-1_synth                .odb          0        0     1.00      102 876866251f
+1_synth                .odb          0        0     0.98       95 5085386ca2
 1_synth                .sdc                                       18810e8e9d

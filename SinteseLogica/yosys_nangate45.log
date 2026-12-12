@@ -1,0 +1,2282 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.68+post (git sha1 UNKNOWN, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)
+
+-- Running command `read_verilog -sv SystemVerilog/cdc_sync.sv SystemVerilog/reset_sync.sv SystemVerilog/sender.sv SystemVerilog/receiver.sv SystemVerilog/handshake_top.sv;       synth -top handshake_top; dfflibmap -liberty /OpenROAD-flow-scripts/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib; abc -liberty /OpenROAD-flow-scripts/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib; opt_clean;       tee -o SinteseLogica/yosys_stat_nangate45_hier.txt stat -liberty /OpenROAD-flow-scripts/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib;       flatten; opt_clean;       tee -o SinteseLogica/yosys_stat_nangate45.txt stat -liberty /OpenROAD-flow-scripts/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib;       write_verilog -noattr SinteseLogica/handshake_top_nangate45_mapped.v' --
+
+1. Executing Verilog-2005 frontend: SystemVerilog/cdc_sync.sv
+Parsing SystemVerilog input from `SystemVerilog/cdc_sync.sv' to AST representation.
+Generating RTLIL representation for module `\cdc_sync'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: SystemVerilog/reset_sync.sv
+Parsing SystemVerilog input from `SystemVerilog/reset_sync.sv' to AST representation.
+Generating RTLIL representation for module `\reset_sync'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: SystemVerilog/sender.sv
+Parsing SystemVerilog input from `SystemVerilog/sender.sv' to AST representation.
+Generating RTLIL representation for module `\sender'.
+Successfully finished Verilog frontend.
+
+4. Executing Verilog-2005 frontend: SystemVerilog/receiver.sv
+Parsing SystemVerilog input from `SystemVerilog/receiver.sv' to AST representation.
+Generating RTLIL representation for module `\receiver'.
+Successfully finished Verilog frontend.
+
+5. Executing Verilog-2005 frontend: SystemVerilog/handshake_top.sv
+Parsing SystemVerilog input from `SystemVerilog/handshake_top.sv' to AST representation.
+Generating RTLIL representation for module `\handshake_top'.
+Successfully finished Verilog frontend.
+
+6. Executing SYNTH pass.
+
+6.1. Executing HIERARCHY pass (managing design hierarchy).
+
+6.1.1. Analyzing design hierarchy..
+Top module:  \handshake_top
+Used module:     \receiver
+Used module:         \cdc_sync
+Used module:     \sender
+Used module:     \reset_sync
+Parameter \STAGES = 2
+
+6.1.2. Executing AST frontend in derive mode using pre-parsed AST for module `\cdc_sync'.
+Parameter \STAGES = 2
+Generating RTLIL representation for module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Parameter \STAGES = 2
+Found cached RTLIL representation for module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Parameter \WIDTH = 16
+Parameter \DEPTH = 16
+Parameter \SYNC_STAGES = 2
+
+6.1.3. Executing AST frontend in derive mode using pre-parsed AST for module `\receiver'.
+Parameter \WIDTH = 16
+Parameter \DEPTH = 16
+Parameter \SYNC_STAGES = 2
+Generating RTLIL representation for module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Parameter \WIDTH = 16
+Parameter \DEPTH = 16
+Parameter \SYNC_STAGES = 2
+
+6.1.4. Executing AST frontend in derive mode using pre-parsed AST for module `\sender'.
+Parameter \WIDTH = 16
+Parameter \DEPTH = 16
+Parameter \SYNC_STAGES = 2
+Generating RTLIL representation for module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Parameter \STAGES = 2
+
+6.1.5. Executing AST frontend in derive mode using pre-parsed AST for module `\reset_sync'.
+Parameter \STAGES = 2
+Generating RTLIL representation for module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Parameter \STAGES = 2
+Found cached RTLIL representation for module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+
+6.1.6. Analyzing design hierarchy..
+Top module:  \handshake_top
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+Used module:         \cdc_sync
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+Used module:     $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+Parameter \STAGES = 2
+Found cached RTLIL representation for module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Parameter \STAGES = 2
+Found cached RTLIL representation for module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+
+6.1.7. Analyzing design hierarchy..
+Top module:  \handshake_top
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+Used module:         $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+Used module:     $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+6.1.8. Analyzing design hierarchy..
+Top module:  \handshake_top
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+Used module:         $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+Used module:     $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+Removing unused module `\receiver'.
+Removing unused module `\sender'.
+Removing unused module `\reset_sync'.
+Removing unused module `\cdc_sync'.
+Removed 4 unused modules.
+
+6.2. Executing PROC pass (convert processes to netlists).
+
+6.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+6.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$SystemVerilog/reset_sync.sv:40$91 in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Marked 1 switch rules as full_case in process $proc$SystemVerilog/sender.sv:124$86 in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Marked 1 switch rules as full_case in process $proc$SystemVerilog/sender.sv:118$79 in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Marked 6 switch rules as full_case in process $proc$SystemVerilog/sender.sv:72$74 in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Marked 1 switch rules as full_case in process $proc$SystemVerilog/sender.sv:66$72 in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Marked 1 switch rules as full_case in process $proc$SystemVerilog/receiver.sv:129$65 in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Marked 1 switch rules as full_case in process $proc$SystemVerilog/receiver.sv:123$58 in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Removed 1 dead cases from process $proc$SystemVerilog/receiver.sv:74$54 in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Marked 6 switch rules as full_case in process $proc$SystemVerilog/receiver.sv:74$54 in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Marked 1 switch rules as full_case in process $proc$SystemVerilog/receiver.sv:68$52 in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Marked 1 switch rules as full_case in process $proc$SystemVerilog/cdc_sync.sv:41$47 in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+Removed a total of 1 dead cases.
+
+6.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 4 redundant assignments.
+Promoted 21 assignments to connections.
+
+6.2.4. Executing PROC_INIT pass (extract init attributes).
+
+6.2.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n_async in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.$proc$SystemVerilog/reset_sync.sv:40$91'.
+Found async reset \rst_n in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:124$86'.
+Found async reset \rst_n in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:66$72'.
+Found async reset \rst_n in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:129$65'.
+Found async reset \rst_n in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:68$52'.
+Found async reset \rst_n in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.$proc$SystemVerilog/cdc_sync.sv:41$47'.
+
+6.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~25 debug messages>
+
+6.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.$proc$SystemVerilog/reset_sync.sv:40$91'.
+     1/1: $0\rst_ff[1:0]
+Creating decoders for process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:124$86'.
+     1/4: $0\tx_cnt[3:0]
+     2/4: $0\wr_cnt[3:0]
+     3/4: $0\tx_data[15:0]
+     4/4: $0\req[0:0]
+Creating decoders for process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:118$79'.
+     1/3: $1$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$85
+     2/3: $1$memwr$\mem$SystemVerilog/sender.sv:120$69_DATA[15:0]$84
+     3/3: $1$memwr$\mem$SystemVerilog/sender.sv:120$69_ADDR[3:0]$83
+Creating decoders for process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+     1/15: $6\state_nxt[2:0]
+     2/15: $5\state_nxt[2:0]
+     3/15: $2\inc_tx[0:0]
+     4/15: $4\state_nxt[2:0]
+     5/15: $3\state_nxt[2:0]
+     6/15: $2\state_nxt[2:0]
+     7/15: $2\inc_wr[0:0]
+     8/15: $2\wr_mem[0:0]
+     9/15: $1\inc_wr[0:0]
+    10/15: $1\wr_mem[0:0]
+    11/15: $1\state_nxt[2:0]
+    12/15: $1\inc_tx[0:0]
+    13/15: $1\load_tx[0:0]
+    14/15: $1\clr_req[0:0]
+    15/15: $1\set_req[0:0]
+Creating decoders for process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:66$72'.
+     1/1: $0\state[2:0]
+Creating decoders for process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:129$65'.
+     1/5: $0\rd_cnt[3:0]
+     2/5: $0\rx_cnt[3:0]
+     3/5: $0\out_done[0:0]
+     4/5: $0\rx_done[0:0]
+     5/5: $0\ack[0:0]
+Creating decoders for process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:123$58'.
+     1/3: $1$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$64
+     2/3: $1$memwr$\mem$SystemVerilog/receiver.sv:125$49_DATA[15:0]$63
+     3/3: $1$memwr$\mem$SystemVerilog/receiver.sv:125$49_ADDR[3:0]$62
+Creating decoders for process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+     1/22: $6\state_nxt[1:0]
+     2/22: $3\set_out_done[0:0]
+     3/22: $2\set_out_done[0:0]
+     4/22: $5\state_nxt[1:0]
+     5/22: $2\inc_rd[0:0]
+     6/22: $4\state_nxt[1:0]
+     7/22: $3\set_rx_done[0:0]
+     8/22: $2\set_rx_done[0:0]
+     9/22: $3\state_nxt[1:0]
+    10/22: $2\inc_rx[0:0]
+    11/22: $2\clr_ack[0:0]
+    12/22: $2\state_nxt[1:0]
+    13/22: $2\set_ack[0:0]
+    14/22: $2\wr_mem[0:0]
+    15/22: $1\set_ack[0:0]
+    16/22: $1\wr_mem[0:0]
+    17/22: $1\state_nxt[1:0]
+    18/22: $1\set_out_done[0:0]
+    19/22: $1\inc_rd[0:0]
+    20/22: $1\set_rx_done[0:0]
+    21/22: $1\inc_rx[0:0]
+    22/22: $1\clr_ack[0:0]
+Creating decoders for process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:68$52'.
+     1/1: $0\state[1:0]
+Creating decoders for process `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.$proc$SystemVerilog/cdc_sync.sv:41$47'.
+     1/1: $0\sync_ff[1:0]
+
+6.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\state_nxt' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\set_req' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\clr_req' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\wr_mem' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\inc_wr' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\load_tx' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\inc_tx' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\state_nxt' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\wr_mem' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\set_ack' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\clr_ack' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\inc_rx' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\set_rx_done' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\inc_rd' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+No latch inferred for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\set_out_done' from process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+
+6.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.\rst_ff' using process `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.$proc$SystemVerilog/reset_sync.sv:40$91'.
+  created $adff cell `$procdff$400' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\req' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:124$86'.
+  created $adff cell `$procdff$405' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\tx_data' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:124$86'.
+  created $adff cell `$procdff$410' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\wr_cnt' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:124$86'.
+  created $adff cell `$procdff$415' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\tx_cnt' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:124$86'.
+  created $adff cell `$procdff$420' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$memwr$\mem$SystemVerilog/sender.sv:120$69_ADDR' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:118$79'.
+  created $dff cell `$procdff$421' with positive edge clock.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$memwr$\mem$SystemVerilog/sender.sv:120$69_DATA' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:118$79'.
+  created $dff cell `$procdff$422' with positive edge clock.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$memwr$\mem$SystemVerilog/sender.sv:120$69_EN' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:118$79'.
+  created $dff cell `$procdff$423' with positive edge clock.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.\state' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:66$72'.
+  created $adff cell `$procdff$428' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\ack' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:129$65'.
+  created $adff cell `$procdff$433' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\rx_done' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:129$65'.
+  created $adff cell `$procdff$438' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\out_done' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:129$65'.
+  created $adff cell `$procdff$443' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\rx_cnt' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:129$65'.
+  created $adff cell `$procdff$448' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\rd_cnt' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:129$65'.
+  created $adff cell `$procdff$453' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$memwr$\mem$SystemVerilog/receiver.sv:125$49_ADDR' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:123$58'.
+  created $dff cell `$procdff$454' with positive edge clock.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$memwr$\mem$SystemVerilog/receiver.sv:125$49_DATA' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:123$58'.
+  created $dff cell `$procdff$455' with positive edge clock.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:123$58'.
+  created $dff cell `$procdff$456' with positive edge clock.
+Creating register for signal `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.\state' using process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:68$52'.
+  created $adff cell `$procdff$461' with positive edge clock and positive level reset.
+Creating register for signal `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.\sync_ff' using process `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.$proc$SystemVerilog/cdc_sync.sv:41$47'.
+  created $adff cell `$procdff$466' with positive edge clock and positive level reset.
+
+6.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+6.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.$proc$SystemVerilog/reset_sync.sv:40$91'.
+Found and cleaned up 5 empty switches in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:124$86'.
+Removing empty process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:124$86'.
+Found and cleaned up 1 empty switch in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:118$79'.
+Removing empty process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:118$79'.
+Found and cleaned up 6 empty switches in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+Removing empty process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:72$74'.
+Removing empty process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$proc$SystemVerilog/sender.sv:66$72'.
+Found and cleaned up 6 empty switches in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:129$65'.
+Removing empty process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:129$65'.
+Found and cleaned up 1 empty switch in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:123$58'.
+Removing empty process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:123$58'.
+Found and cleaned up 6 empty switches in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+Removing empty process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:74$54'.
+Removing empty process `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$proc$SystemVerilog/receiver.sv:68$52'.
+Removing empty process `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.$proc$SystemVerilog/cdc_sync.sv:41$47'.
+Cleaned up 25 empty switches.
+
+6.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+<suppressed ~2 debug messages>
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+<suppressed ~21 debug messages>
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+<suppressed ~29 debug messages>
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+<suppressed ~2 debug messages>
+
+6.3. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 27 unused cells and 180 unused wires.
+<suppressed ~31 debug messages>
+
+6.5. Executing CHECK pass (checking for obvious problems).
+Checking module handshake_top...
+Checking module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010...
+Checking module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender...
+Checking module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver...
+Checking module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010...
+Found and reported 0 problems.
+
+6.6. Executing OPT pass (performing simple optimizations).
+
+6.6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 67 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 52 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+<suppressed ~45 debug messages>
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 109 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 66 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+<suppressed ~129 debug messages>
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 58 cells.
+
+6.6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \handshake_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$185.
+    dead port 2/2 on $mux $procmux$175.
+    dead port 2/2 on $mux $procmux$165.
+    dead port 2/2 on $mux $procmux$155.
+    dead port 2/2 on $mux $procmux$153.
+    dead port 2/2 on $mux $procmux$142.
+    dead port 2/2 on $mux $procmux$134.
+    dead port 2/2 on $mux $procmux$127.
+    dead port 2/2 on $mux $procmux$120.
+    dead port 1/2 on $mux $procmux$118.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$354.
+    dead port 2/2 on $mux $procmux$346.
+    dead port 2/2 on $mux $procmux$338.
+    dead port 2/2 on $mux $procmux$330.
+    dead port 2/2 on $mux $procmux$323.
+    dead port 2/2 on $mux $procmux$316.
+    dead port 2/2 on $mux $procmux$309.
+    dead port 2/2 on $mux $procmux$302.
+    dead port 1/2 on $mux $procmux$300.
+    dead port 2/2 on $mux $procmux$292.
+    dead port 1/2 on $mux $procmux$290.
+    dead port 2/2 on $mux $procmux$282.
+    dead port 2/2 on $mux $procmux$276.
+    dead port 2/2 on $mux $procmux$270.
+    dead port 2/2 on $mux $procmux$264.
+    dead port 2/2 on $mux $procmux$262.
+    dead port 2/2 on $mux $procmux$255.
+    dead port 2/2 on $mux $procmux$253.
+Running muxtree optimizer on module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 28 multiplexer ports.
+<suppressed ~112 debug messages>
+
+6.6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \handshake_top.
+  Optimizing cells in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+    Consolidated identical input bits for $mux cell $procmux$104:
+      Old ports: A=16'0000000000000000, B=16'1111111111111111, Y=$0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82
+      New ports: A=1'0, B=1'1, Y=$0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0]
+      New connections: $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [15:1] = { $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] $0$memwr$\mem$SystemVerilog/sender.sv:120$69_EN[15:0]$82 [0] }
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+    New ctrl vector for $pmux cell $procmux$381: { $auto$opt_reduce.cc:137:opt_pmux$470 $procmux$394_CMP }
+    New ctrl vector for $pmux cell $procmux$376: { $auto$opt_reduce.cc:137:opt_pmux$472 $procmux$393_CMP }
+    New ctrl vector for $pmux cell $procmux$391: { $auto$opt_reduce.cc:137:opt_pmux$474 $procmux$394_CMP }
+    New ctrl vector for $pmux cell $procmux$361: { $auto$opt_reduce.cc:137:opt_pmux$476 $procmux$395_CMP }
+    New ctrl vector for $pmux cell $procmux$371: { $auto$opt_reduce.cc:137:opt_pmux$478 $procmux$393_CMP }
+    New ctrl vector for $pmux cell $procmux$386: { $auto$opt_reduce.cc:137:opt_pmux$480 $procmux$394_CMP }
+    Consolidated identical input bits for $mux cell $procmux$240:
+      Old ports: A=16'0000000000000000, B=16'1111111111111111, Y=$0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61
+      New ports: A=1'0, B=1'1, Y=$0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0]
+      New connections: $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [15:1] = { $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] $0$memwr$\mem$SystemVerilog/receiver.sv:125$49_EN[15:0]$61 [0] }
+    New ctrl vector for $pmux cell $procmux$356: { $auto$opt_reduce.cc:137:opt_pmux$482 $procmux$395_CMP }
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+  Optimizing cells in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+Performed a total of 9 changes.
+
+6.6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 42 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 41 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 40 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+<suppressed ~6 debug messages>
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 55 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 49 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 47 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+<suppressed ~24 debug messages>
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 10 cells.
+
+6.6.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 0 unused cells and 93 unused wires.
+<suppressed ~2 debug messages>
+
+6.6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \handshake_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~75 debug messages>
+
+6.6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \handshake_top.
+  Optimizing cells in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+  Optimizing cells in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+Performed a total of 0 changes.
+
+6.6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 40 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 47 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.6.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+
+6.6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.6.16. Finished fast OPT passes. (There is nothing left to do.)
+
+6.7. Executing FSM pass (extract and optimize FSM).
+
+6.7.1. Executing FSM_DETECT pass (finding FSMs in design).
+Found FSM state register $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.state.
+Found FSM state register $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.state.
+
+6.7.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+Extracting FSM `\state' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+  found $adff cell for state register: $procdff$428
+  root of input selection tree: \state_nxt
+  found reset state: 3'000 (from async reset)
+  found ctrl input: $procmux$203_CMP
+  found ctrl input: $procmux$121_CMP
+  found ctrl input: $procmux$143_CMP
+  found ctrl input: $procmux$206_CMP
+  found ctrl input: $eq$SystemVerilog/sender.sv:63$70_Y
+  found ctrl input: \ack_s
+  found ctrl input: $eq$SystemVerilog/sender.sv:106$78_Y
+  found state code: 3'001
+  found state code: 3'100
+  found state code: 3'011
+  found state code: 3'010
+  found ctrl input: $logic_and$SystemVerilog/sender.sv:83$75_Y
+  found ctrl input: $eq$SystemVerilog/sender.sv:86$76_Y
+  found ctrl output: $procmux$203_CMP
+  found ctrl output: $eq$SystemVerilog/sender.sv:63$70_Y
+  found ctrl output: $procmux$206_CMP
+  found ctrl output: $procmux$121_CMP
+  found ctrl output: $procmux$143_CMP
+  ctrl inputs: { $eq$SystemVerilog/sender.sv:106$78_Y $eq$SystemVerilog/sender.sv:86$76_Y $logic_and$SystemVerilog/sender.sv:83$75_Y \ack_s }
+  ctrl outputs: { $procmux$206_CMP $procmux$203_CMP $procmux$143_CMP $procmux$121_CMP $eq$SystemVerilog/sender.sv:63$70_Y \state_nxt }
+  transition:      3'000 4'--0- ->      3'000 8'00001000
+  transition:      3'000 4'-01- ->      3'000 8'00001000
+  transition:      3'000 4'-11- ->      3'001 8'00001001
+  transition:      3'100 4'---- ->      3'100 8'01000100
+  transition:      3'010 4'---0 ->      3'010 8'00100010
+  transition:      3'010 4'---1 ->      3'011 8'00100011
+  transition:      3'001 4'---- ->      3'010 8'10000010
+  transition:      3'011 4'0--0 ->      3'001 8'00010001
+  transition:      3'011 4'1--0 ->      3'100 8'00010100
+  transition:      3'011 4'---1 ->      3'011 8'00010011
+Extracting FSM `\state' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+  found $adff cell for state register: $procdff$461
+  root of input selection tree: \state_nxt
+  found reset state: 2'00 (from async reset)
+  found ctrl input: $procmux$357_CMP
+  found ctrl input: \out_valid
+  found ctrl input: $procmux$293_CMP
+  found ctrl input: $procmux$339_CMP
+  found ctrl input: \out_ready
+  found ctrl input: $eq$SystemVerilog/receiver.sv:109$57_Y
+  found state code: 2'11
+  found ctrl input: \req_s
+  found ctrl input: $eq$SystemVerilog/receiver.sv:97$56_Y
+  found state code: 2'10
+  found state code: 2'01
+  found ctrl output: $procmux$357_CMP
+  found ctrl output: \out_valid
+  found ctrl output: $procmux$293_CMP
+  found ctrl output: $procmux$339_CMP
+  ctrl inputs: { $eq$SystemVerilog/receiver.sv:109$57_Y $eq$SystemVerilog/receiver.sv:97$56_Y \req_s \out_ready }
+  ctrl outputs: { $procmux$357_CMP $procmux$339_CMP $procmux$293_CMP \out_valid \state_nxt }
+  transition:       2'00 4'--0- ->       2'00 6'010000
+  transition:       2'00 4'--1- ->       2'01 6'010001
+  transition:       2'10 4'---0 ->       2'10 6'000110
+  transition:       2'10 4'0--1 ->       2'10 6'000110
+  transition:       2'10 4'1--1 ->       2'11 6'000111
+  transition:       2'01 4'-00- ->       2'00 6'001000
+  transition:       2'01 4'-10- ->       2'10 6'001010
+  transition:       2'01 4'--1- ->       2'01 6'001001
+  transition:       2'11 4'---- ->       2'11 6'100011
+
+6.7.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\state$483' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Optimizing FSM `$fsm$\state$490' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+
+6.7.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 23 unused cells and 23 unused wires.
+<suppressed ~25 debug messages>
+
+6.7.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\state$483' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+  Removing unused output signal \state_nxt [0].
+  Removing unused output signal \state_nxt [1].
+  Removing unused output signal \state_nxt [2].
+  Removing unused output signal $procmux$203_CMP.
+Optimizing FSM `$fsm$\state$490' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+  Removing unused output signal \state_nxt [0].
+  Removing unused output signal \state_nxt [1].
+
+6.7.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+Recoding FSM `$fsm$\state$483' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender' using `auto' encoding:
+  mapping auto encoding to `one-hot` for this FSM.
+  000 -> ----1
+  100 -> ---1-
+  010 -> --1--
+  001 -> -1---
+  011 -> 1----
+Recoding FSM `$fsm$\state$490' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver' using `auto' encoding:
+  mapping auto encoding to `one-hot` for this FSM.
+  00 -> ---1
+  10 -> --1-
+  01 -> -1--
+  11 -> 1---
+
+6.7.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+FSM `$fsm$\state$483' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender':
+-------------------------------------
+
+  Information on FSM $fsm$\state$483 (\state):
+
+  Number of input signals:    4
+  Number of output signals:   4
+  Number of state bits:       5
+
+  Input signals:
+    0: \ack_s
+    1: $logic_and$SystemVerilog/sender.sv:83$75_Y
+    2: $eq$SystemVerilog/sender.sv:86$76_Y
+    3: $eq$SystemVerilog/sender.sv:106$78_Y
+
+  Output signals:
+    0: $eq$SystemVerilog/sender.sv:63$70_Y
+    1: $procmux$121_CMP
+    2: $procmux$143_CMP
+    3: $procmux$206_CMP
+
+  State encoding:
+    0:    5'----1  <RESET STATE>
+    1:    5'---1-
+    2:    5'--1--
+    3:    5'-1---
+    4:    5'1----
+
+  Transition Table (state_in, ctrl_in, state_out, ctrl_out):
+      0:     0 4'--0-   ->     0 4'0001
+      1:     0 4'-01-   ->     0 4'0001
+      2:     0 4'-11-   ->     3 4'0001
+      3:     1 4'----   ->     1 4'0000
+      4:     2 4'---0   ->     2 4'0100
+      5:     2 4'---1   ->     4 4'0100
+      6:     3 4'----   ->     2 4'1000
+      7:     4 4'1--0   ->     1 4'0010
+      8:     4 4'0--0   ->     3 4'0010
+      9:     4 4'---1   ->     4 4'0010
+
+-------------------------------------
+
+FSM `$fsm$\state$490' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver':
+-------------------------------------
+
+  Information on FSM $fsm$\state$490 (\state):
+
+  Number of input signals:    4
+  Number of output signals:   4
+  Number of state bits:       4
+
+  Input signals:
+    0: \out_ready
+    1: \req_s
+    2: $eq$SystemVerilog/receiver.sv:97$56_Y
+    3: $eq$SystemVerilog/receiver.sv:109$57_Y
+
+  Output signals:
+    0: \out_valid
+    1: $procmux$293_CMP
+    2: $procmux$339_CMP
+    3: $procmux$357_CMP
+
+  State encoding:
+    0:     4'---1  <RESET STATE>
+    1:     4'--1-
+    2:     4'-1--
+    3:     4'1---
+
+  Transition Table (state_in, ctrl_in, state_out, ctrl_out):
+      0:     0 4'--0-   ->     0 4'0100
+      1:     0 4'--1-   ->     2 4'0100
+      2:     1 4'---0   ->     1 4'0001
+      3:     1 4'0--1   ->     1 4'0001
+      4:     1 4'1--1   ->     3 4'0001
+      5:     2 4'-00-   ->     0 4'0010
+      6:     2 4'-10-   ->     1 4'0010
+      7:     2 4'--1-   ->     2 4'0010
+      8:     3 4'----   ->     3 4'1000
+
+-------------------------------------
+
+6.7.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+Mapping FSM `$fsm$\state$483' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Mapping FSM `$fsm$\state$490' from module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+
+6.8. Executing OPT pass (performing simple optimizations).
+
+6.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+<suppressed ~4 debug messages>
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+<suppressed ~4 debug messages>
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 47 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 54 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \handshake_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~61 debug messages>
+
+6.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \handshake_top.
+  Optimizing cells in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+  Optimizing cells in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+Performed a total of 0 changes.
+
+6.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 47 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 54 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$415 ($adff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = $add$SystemVerilog/sender.sv:134$89_Y, Q = \wr_cnt).
+Adding EN signal on $procdff$420 ($adff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = $add$SystemVerilog/sender.sv:135$90_Y, Q = \tx_cnt).
+Adding EN signal on $procdff$410 ($adff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = $memrd$\mem$SystemVerilog/sender.sv:133$88_DATA, Q = \tx_data).
+Adding EN signal on $procdff$405 ($adff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = $0\req[0:0], Q = \req).
+Adding EN signal on $procdff$443 ($adff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = 1'1, Q = \out_done).
+Adding EN signal on $procdff$453 ($adff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = $add$SystemVerilog/receiver.sv:140$68_Y, Q = \rd_cnt).
+Adding EN signal on $procdff$433 ($adff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = $0\ack[0:0], Q = \ack).
+Adding EN signal on $procdff$438 ($adff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = 1'1, Q = \rx_done).
+Adding EN signal on $procdff$448 ($adff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = $add$SystemVerilog/receiver.sv:139$67_Y, Q = \rx_cnt).
+
+6.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 7 unused cells and 23 unused wires.
+<suppressed ~11 debug messages>
+
+6.8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+<suppressed ~1 debug messages>
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+<suppressed ~1 debug messages>
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \handshake_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~47 debug messages>
+
+6.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \handshake_top.
+  Optimizing cells in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+  Optimizing cells in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+Performed a total of 0 changes.
+
+6.8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 45 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 51 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+
+6.8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.8.16. Finished fast OPT passes. (There is nothing left to do.)
+
+6.9. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 2) from port B of cell $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.$auto$fsm_map.cc:77:implement_pattern_cache$505 ($eq).
+Removed top 1 bits (of 2) from port B of cell $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.$auto$fsm_map.cc:77:implement_pattern_cache$552 ($eq).
+
+6.10. Executing PEEPOPT pass (run peephole optimizers).
+
+6.11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+
+6.12. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module handshake_top:
+  created 0 $alu and 0 $macc cells.
+Extracting $alu and $macc cells in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010:
+  created 0 $alu and 0 $macc cells.
+Extracting $alu and $macc cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender:
+  creating $macc model for $add$SystemVerilog/sender.sv:135$90 ($add).
+  creating $macc model for $add$SystemVerilog/sender.sv:134$89 ($add).
+  creating $alu model for $macc $add$SystemVerilog/sender.sv:134$89.
+  creating $alu model for $macc $add$SystemVerilog/sender.sv:135$90.
+  creating $alu cell for $add$SystemVerilog/sender.sv:135$90: $auto$alumacc.cc:548:replace_alu$584
+  creating $alu cell for $add$SystemVerilog/sender.sv:134$89: $auto$alumacc.cc:548:replace_alu$587
+  created 2 $alu and 0 $macc cells.
+Extracting $alu and $macc cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver:
+  creating $macc model for $add$SystemVerilog/receiver.sv:140$68 ($add).
+  creating $macc model for $add$SystemVerilog/receiver.sv:139$67 ($add).
+  creating $alu model for $macc $add$SystemVerilog/receiver.sv:139$67.
+  creating $alu model for $macc $add$SystemVerilog/receiver.sv:140$68.
+  creating $alu cell for $add$SystemVerilog/receiver.sv:140$68: $auto$alumacc.cc:548:replace_alu$590
+  creating $alu cell for $add$SystemVerilog/receiver.sv:139$67: $auto$alumacc.cc:548:replace_alu$593
+  created 2 $alu and 0 $macc cells.
+Extracting $alu and $macc cells in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010:
+  created 0 $alu and 0 $macc cells.
+
+6.13. Executing SHARE pass (SAT-based resource sharing).
+
+6.14. Executing OPT pass (performing simple optimizations).
+
+6.14.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.14.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 45 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 51 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.14.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \handshake_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~47 debug messages>
+
+6.14.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \handshake_top.
+  Optimizing cells in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+  Optimizing cells in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+Performed a total of 0 changes.
+
+6.14.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 45 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 51 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.14.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.14.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+
+6.14.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.14.9. Finished fast OPT passes. (There is nothing left to do.)
+
+6.15. Executing MEMORY pass.
+
+6.15.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+6.15.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+6.15.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+  Analyzing $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.mem write port 0.
+  Analyzing $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.mem write port 0.
+
+6.15.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+6.15.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+Checking read port `\mem'[0] in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender': merging output FF to cell.
+    Write port 0: don't care on collision.
+Checking read port `\mem'[0] in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver': no output FF found.
+Checking read port address `\mem'[0] in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver': address FF has async set and/or reset, not supported.
+
+6.15.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 1 unused cells and 17 unused wires.
+<suppressed ~2 debug messages>
+
+6.15.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+6.15.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+6.15.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+
+6.15.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+6.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+
+6.17. Executing OPT pass (performing simple optimizations).
+
+6.17.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+<suppressed ~11 debug messages>
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+<suppressed ~20 debug messages>
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.17.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 36 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 35 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+<suppressed ~3 debug messages>
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 42 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 41 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+<suppressed ~3 debug messages>
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 2 cells.
+
+6.17.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.17.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 3 unused cells and 18 unused wires.
+<suppressed ~5 debug messages>
+
+6.17.5. Finished fast OPT passes.
+
+6.18. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+Mapping memory \mem in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender:
+  created 16 $dff cells and 0 static cells of width 16.
+Extracted data FF from read port 0 of $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.mem: $\mem$rdreg[0]
+  read interface: 1 $dff and 15 $mux cells.
+  write interface: 16 write mux blocks.
+Mapping memory \mem in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver:
+  created 16 $dff cells and 0 static cells of width 16.
+  read interface: 0 $dff and 15 $mux cells.
+  write interface: 16 write mux blocks.
+
+6.19. Executing OPT pass (performing simple optimizations).
+
+6.19.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+<suppressed ~11 debug messages>
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+<suppressed ~9 debug messages>
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.19.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 128 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 128 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.19.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \handshake_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~98 debug messages>
+
+6.19.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \handshake_top.
+  Optimizing cells in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+  Optimizing cells in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+Performed a total of 0 changes.
+
+6.19.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 128 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 128 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.19.6. Executing OPT_SHARE pass.
+
+6.19.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.19.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 3 unused cells and 76 unused wires.
+<suppressed ~5 debug messages>
+
+6.19.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.19.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.19.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \handshake_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~98 debug messages>
+
+6.19.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \handshake_top.
+  Optimizing cells in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+  Optimizing cells in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+Performed a total of 0 changes.
+
+6.19.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 125 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 128 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.19.14. Executing OPT_SHARE pass.
+
+6.19.15. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $memory\mem[0]$617 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[0]).
+Adding EN signal on $memory\mem[1]$619 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[1]).
+Adding EN signal on $memory\mem[2]$621 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[2]).
+Adding EN signal on $memory\mem[3]$623 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[3]).
+Adding EN signal on $memory\mem[4]$625 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[4]).
+Adding EN signal on $memory\mem[5]$627 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[5]).
+Adding EN signal on $memory\mem[6]$629 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[6]).
+Adding EN signal on $memory\mem[7]$631 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[7]).
+Adding EN signal on $memory\mem[8]$633 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[8]).
+Adding EN signal on $memory\mem[9]$635 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[9]).
+Adding EN signal on $memory\mem[10]$637 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[10]).
+Adding EN signal on $memory\mem[11]$639 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[11]).
+Adding EN signal on $memory\mem[12]$641 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[12]).
+Adding EN signal on $memory\mem[13]$643 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[13]).
+Adding EN signal on $memory\mem[14]$645 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[14]).
+Adding EN signal on $memory\mem[15]$647 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender (D = \data_in, Q = \mem[15]).
+Adding EN signal on $memory\mem[0]$825 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[0]).
+Adding EN signal on $memory\mem[1]$827 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[1]).
+Adding EN signal on $memory\mem[2]$829 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[2]).
+Adding EN signal on $memory\mem[3]$831 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[3]).
+Adding EN signal on $memory\mem[4]$833 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[4]).
+Adding EN signal on $memory\mem[5]$835 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[5]).
+Adding EN signal on $memory\mem[6]$837 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[6]).
+Adding EN signal on $memory\mem[7]$839 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[7]).
+Adding EN signal on $memory\mem[8]$841 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[8]).
+Adding EN signal on $memory\mem[9]$843 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[9]).
+Adding EN signal on $memory\mem[10]$845 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[10]).
+Adding EN signal on $memory\mem[11]$847 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[11]).
+Adding EN signal on $memory\mem[12]$849 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[12]).
+Adding EN signal on $memory\mem[13]$851 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[13]).
+Adding EN signal on $memory\mem[14]$853 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[14]).
+Adding EN signal on $memory\mem[15]$855 ($dff) from module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver (D = \rx_data, Q = \mem[15]).
+
+6.19.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 32 unused cells and 32 unused wires.
+<suppressed ~34 debug messages>
+
+6.19.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.19.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.19.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \handshake_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+<suppressed ~34 debug messages>
+
+6.19.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \handshake_top.
+  Optimizing cells in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+  Optimizing cells in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+  Optimizing cells in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+Performed a total of 0 changes.
+
+6.19.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 109 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 112 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 1 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.19.22. Executing OPT_SHARE pass.
+
+6.19.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.19.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+
+6.19.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.19.26. Finished fast OPT passes. (There is nothing left to do.)
+
+6.20. Executing TECHMAP pass (map to technology primitives).
+
+6.20.1. Executing Verilog-2005 frontend: /OpenROAD-flow-scripts/tools/install/yosys/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/OpenROAD-flow-scripts/tools/install/yosys/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+6.20.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $adff.
+Using extmapper simplemap for cells of type $dffe.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $not.
+Using template $paramod$32a7b7b86c07519b7537abc18e96f0331f97914d\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $adffe.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000100 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000100 for cells of type $lcu.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $logic_and.
+No more expansions possible.
+<suppressed ~531 debug messages>
+
+6.21. Executing OPT pass (performing simple optimizations).
+
+6.21.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+<suppressed ~82 debug messages>
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+<suppressed ~82 debug messages>
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.21.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 2 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 641 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 622 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 621 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+<suppressed ~60 debug messages>
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 629 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 611 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 610 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+<suppressed ~57 debug messages>
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 2 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 39 cells.
+
+6.21.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.21.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 14 unused cells and 250 unused wires.
+<suppressed ~16 debug messages>
+
+6.21.5. Finished fast OPT passes.
+
+6.22. Executing ABC pass (technology mapping using ABC).
+
+6.22.1. Extracting gate netlist of module `\handshake_top' to `<abc-temp-dir>/input.blif'..
+
+6.22.1.1. Executed ABC.
+Extracted 0 gates and 0 wires to a netlist network with 0 inputs and 0 outputs.
+Don't call ABC as there is nothing to map.
+Removing temp directory.
+
+6.22.2. Extracting gate netlist of module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010' to `<abc-temp-dir>/input.blif'..
+
+6.22.2.1. Executed ABC.
+Extracted 0 gates and 0 wires to a netlist network with 0 inputs and 0 outputs.
+Don't call ABC as there is nothing to map.
+Removing temp directory.
+
+6.22.3. Extracting gate netlist of module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender' to `<abc-temp-dir>/input.blif'..
+
+6.22.3.1. Executed ABC.
+Extracted 328 gates and 599 wires to a netlist network with 271 inputs and 49 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled 0 0)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+
+6.22.3.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:      170
+ABC RESULTS:            ANDNOT cells:        7
+ABC RESULTS:               MUX cells:       80
+ABC RESULTS:              NAND cells:      182
+ABC RESULTS:               NOR cells:       18
+ABC RESULTS:               NOT cells:        4
+ABC RESULTS:                OR cells:       17
+ABC RESULTS:             ORNOT cells:       64
+ABC RESULTS:              XNOR cells:        1
+ABC RESULTS:               XOR cells:        5
+ABC RESULTS:        internal signals:      279
+ABC RESULTS:           input signals:      271
+ABC RESULTS:          output signals:       49
+Removing temp directory.
+
+6.22.4. Extracting gate netlist of module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver' to `<abc-temp-dir>/input.blif'..
+
+6.22.4.1. Executed ABC.
+Extracted 332 gates and 602 wires to a netlist network with 269 inputs and 49 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled 0 0)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+
+6.22.4.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:      177
+ABC RESULTS:            ANDNOT cells:        6
+ABC RESULTS:               MUX cells:       83
+ABC RESULTS:              NAND cells:      174
+ABC RESULTS:               NOR cells:       24
+ABC RESULTS:               NOT cells:        3
+ABC RESULTS:                OR cells:       10
+ABC RESULTS:             ORNOT cells:       65
+ABC RESULTS:              XNOR cells:        1
+ABC RESULTS:               XOR cells:        5
+ABC RESULTS:        internal signals:      284
+ABC RESULTS:           input signals:      269
+ABC RESULTS:          output signals:       49
+Removing temp directory.
+
+6.22.5. Extracting gate netlist of module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010' to `<abc-temp-dir>/input.blif'..
+
+6.22.5.1. Executed ABC.
+Extracted 0 gates and 0 wires to a netlist network with 0 inputs and 0 outputs.
+Don't call ABC as there is nothing to map.
+Removing temp directory.
+Removing global temp directory.
+
+6.23. Executing OPT pass (performing simple optimizations).
+
+6.23.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module handshake_top.
+Optimizing module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Optimizing module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Optimizing module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+
+6.23.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\handshake_top'.
+Computing hashes of 4 cells of `\handshake_top'.
+Finding duplicate cells in `\handshake_top'.
+Finding identical cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 2 cells of `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Computing hashes of 834 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender'.
+Finding identical cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Computing hashes of 819 cells of `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding duplicate cells in `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver'.
+Finding identical cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Computing hashes of 2 cells of `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Finding duplicate cells in `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010'.
+Removed a total of 0 cells.
+
+6.23.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.23.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 0 unused cells and 768 unused wires.
+<suppressed ~4 debug messages>
+
+6.23.5. Finished fast OPT passes.
+
+6.24. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `handshake_top'. Setting top module to handshake_top.
+
+6.24.1. Analyzing design hierarchy..
+Top module:  \handshake_top
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+Used module:         $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+Used module:     $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+6.24.2. Analyzing design hierarchy..
+Top module:  \handshake_top
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+Used module:         $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+Used module:     $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+Used module:     $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+Removed 0 unused modules.
+
+6.25. Printing statistics.
+
+=== handshake_top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       16 wires
+       61 wire bits
+       16 public wires
+       61 public wire bits
+       11 ports
+       41 port bits
+        4 submodules
+        1   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+        1   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+        2   $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+=== $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        4 wires
+        5 wire bits
+        4 public wires
+        5 public wire bits
+        3 ports
+        3 port bits
+        2 cells
+        2   $_DFF_PN0_
+
+=== $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      560 wires
+      867 wire bits
+       34 public wires
+      314 public wire bits
+        8 ports
+       38 port bits
+      833 cells
+        7   $_ANDNOT_
+      170   $_AND_
+       25   $_DFFE_PN0P_
+      256   $_DFFE_PP_
+        3   $_DFF_PN0_
+        1   $_DFF_PN1_
+       80   $_MUX_
+      182   $_NAND_
+       18   $_NOR_
+        4   $_NOT_
+       64   $_ORNOT_
+       17   $_OR_
+        1   $_XNOR_
+        5   $_XOR_
+        1 submodules
+        1   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+
+=== $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      559 wires
+      850 wire bits
+       35 public wires
+      314 public wire bits
+       10 ports
+       40 port bits
+      818 cells
+        6   $_ANDNOT_
+      177   $_AND_
+       11   $_DFFE_PN0P_
+      256   $_DFFE_PP_
+        2   $_DFF_PN0_
+        1   $_DFF_PN1_
+       83   $_MUX_
+      174   $_NAND_
+       24   $_NOR_
+        3   $_NOT_
+       65   $_ORNOT_
+       10   $_OR_
+        1   $_XNOR_
+        5   $_XOR_
+        1 submodules
+        1   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+
+=== $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        5 wires
+        6 wire bits
+        5 public wires
+        6 public wire bits
+        4 ports
+        4 port bits
+        2 cells
+        2   $_DFF_PN0_
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+     1659 handshake_top
+      818 $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+        2   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+      833 $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+        2   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+        2 $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+        +----------Count including submodules.
+        | 
+     1153 wires
+     1800 wire bits
+      103 public wires
+      711 public wire bits
+       43 ports
+      133 port bits
+        - memories
+        - memory bits
+        - processes
+     1659 cells
+       13   $_ANDNOT_
+      347   $_AND_
+       36   $_DFFE_PN0P_
+      512   $_DFFE_PP_
+       13   $_DFF_PN0_
+        2   $_DFF_PN1_
+      163   $_MUX_
+      356   $_NAND_
+       42   $_NOR_
+        7   $_NOT_
+      129   $_ORNOT_
+       27   $_OR_
+        2   $_XNOR_
+       10   $_XOR_
+        4 submodules
+        1   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+        1   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+        2   $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+6.26. Executing CHECK pass (checking for obvious problems).
+Checking module handshake_top...
+Checking module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010...
+Checking module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender...
+Checking module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver...
+Checking module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010...
+Found and reported 0 problems.
+
+7. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
+  cell DFF_X1 (noninv, pins=4, area=4.52) is a direct match for cell type $_DFF_P_.
+  cell DFFR_X1 (noninv, pins=5, area=5.32) is a direct match for cell type $_DFF_PN0_.
+  cell DFFS_X1 (noninv, pins=5, area=5.32) is a direct match for cell type $_DFF_PN1_.
+  cell DFFRS_X1 (noninv, pins=6, area=6.38) is a direct match for cell type $_DFFSR_PNN_.
+  final dff cell mappings:
+    unmapped dff cell: $_DFF_N_
+    \DFF_X1 _DFF_P_ (.CK( C), .D( D), .Q( Q), .QN(~Q));
+    unmapped dff cell: $_DFF_NN0_
+    unmapped dff cell: $_DFF_NN1_
+    unmapped dff cell: $_DFF_NP0_
+    unmapped dff cell: $_DFF_NP1_
+    \DFFR_X1 _DFF_PN0_ (.CK( C), .D( D), .Q( Q), .QN(~Q), .RN( R));
+    \DFFS_X1 _DFF_PN1_ (.CK( C), .D( D), .Q( Q), .QN(~Q), .SN( R));
+    unmapped dff cell: $_DFF_PP0_
+    unmapped dff cell: $_DFF_PP1_
+    unmapped dff cell: $_DFFE_NN_
+    unmapped dff cell: $_DFFE_NP_
+    unmapped dff cell: $_DFFE_PN_
+    unmapped dff cell: $_DFFE_PP_
+    unmapped dff cell: $_DFFSR_NNN_
+    unmapped dff cell: $_DFFSR_NNP_
+    unmapped dff cell: $_DFFSR_NPN_
+    unmapped dff cell: $_DFFSR_NPP_
+    \DFFRS_X1 _DFFSR_PNN_ (.CK( C), .D( D), .Q( Q), .QN(~Q), .RN( R), .SN( S));
+    unmapped dff cell: $_DFFSR_PNP_
+    unmapped dff cell: $_DFFSR_PPN_
+    unmapped dff cell: $_DFFSR_PPP_
+
+7.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
+<suppressed ~8 debug messages>
+Mapping DFF cells in module `\handshake_top':
+Mapping DFF cells in module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010':
+  mapped 2 $_DFF_PN0_ cells to \DFFR_X1 cells.
+Mapping DFF cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender':
+  mapped 28 $_DFF_PN0_ cells to \DFFR_X1 cells.
+  mapped 1 $_DFF_PN1_ cells to \DFFS_X1 cells.
+  mapped 256 $_DFF_P_ cells to \DFF_X1 cells.
+Mapping DFF cells in module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver':
+  mapped 13 $_DFF_PN0_ cells to \DFFR_X1 cells.
+  mapped 1 $_DFF_PN1_ cells to \DFFS_X1 cells.
+  mapped 256 $_DFF_P_ cells to \DFF_X1 cells.
+Mapping DFF cells in module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010':
+  mapped 2 $_DFF_PN0_ cells to \DFFR_X1 cells.
+
+8. Executing ABC pass (technology mapping using ABC).
+
+8.1. Extracting gate netlist of module `\handshake_top' to `<abc-temp-dir>/input.blif'..
+
+8.1.1. Executed ABC.
+Extracted 0 gates and 0 wires to a netlist network with 0 inputs and 0 outputs.
+Don't call ABC as there is nothing to map.
+Removing temp directory.
+
+8.2. Extracting gate netlist of module `$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010' to `<abc-temp-dir>/input.blif'..
+ABC: using cached merged SCL: /tmp/yosys-liberty-scl-cache/yosys_merged_28d360c5.scl (1 files)
+
+8.2.1. Executed ABC.
+Extracted 0 gates and 0 wires to a netlist network with 0 inputs and 0 outputs.
+Don't call ABC as there is nothing to map.
+Removing temp directory.
+
+8.3. Extracting gate netlist of module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender' to `<abc-temp-dir>/input.blif'..
+ABC: using cached merged SCL: /tmp/yosys-liberty-scl-cache/yosys_merged_28d360c5.scl (1 files)
+
+8.3.1. Executed ABC.
+Extracted 829 gates and 1136 wires to a netlist network with 307 inputs and 286 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled 0 0)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_scl /tmp/yosys-liberty-scl-cache/yosys_merged_28d360c5.scl 
+ABC: Warning: Detected 2 multi-output cells (for example, "FA_X1").
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+
+8.3.2. Re-integrating ABC results.
+ABC RESULTS:           AND2_X1 cells:        3
+ABC RESULTS:           AND3_X1 cells:        1
+ABC RESULTS:          AOI21_X1 cells:       49
+ABC RESULTS:         AOI221_X1 cells:       80
+ABC RESULTS:         AOI222_X1 cells:       12
+ABC RESULTS:          AOI22_X1 cells:        3
+ABC RESULTS:            INV_X1 cells:       73
+ABC RESULTS:           MUX2_X1 cells:      276
+ABC RESULTS:          NAND2_X1 cells:       17
+ABC RESULTS:          NAND3_X1 cells:        8
+ABC RESULTS:           NOR2_X1 cells:       13
+ABC RESULTS:           NOR3_X1 cells:        2
+ABC RESULTS:          OAI21_X1 cells:       80
+ABC RESULTS:         OAI221_X1 cells:        1
+ABC RESULTS:            OR2_X1 cells:        2
+ABC RESULTS:          XNOR2_X1 cells:        6
+ABC RESULTS:        internal signals:      543
+ABC RESULTS:           input signals:      307
+ABC RESULTS:          output signals:      286
+Removing temp directory.
+
+8.4. Extracting gate netlist of module `$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver' to `<abc-temp-dir>/input.blif'..
+ABC: using cached merged SCL: /tmp/yosys-liberty-scl-cache/yosys_merged_28d360c5.scl (1 files)
+
+8.4.1. Executed ABC.
+Extracted 815 gates and 1106 wires to a netlist network with 290 inputs and 286 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled 0 0)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_scl /tmp/yosys-liberty-scl-cache/yosys_merged_28d360c5.scl 
+ABC: Warning: Detected 2 multi-output cells (for example, "FA_X1").
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+
+8.4.2. Re-integrating ABC results.
+ABC RESULTS:           AND2_X1 cells:       11
+ABC RESULTS:           AND4_X1 cells:        1
+ABC RESULTS:         AOI211_X1 cells:        6
+ABC RESULTS:          AOI21_X1 cells:        8
+ABC RESULTS:         AOI221_X1 cells:       49
+ABC RESULTS:         AOI222_X1 cells:       19
+ABC RESULTS:          AOI22_X1 cells:       15
+ABC RESULTS:            INV_X1 cells:       23
+ABC RESULTS:           MUX2_X1 cells:      291
+ABC RESULTS:          NAND2_X1 cells:       18
+ABC RESULTS:          NAND3_X1 cells:        7
+ABC RESULTS:          NAND4_X1 cells:        1
+ABC RESULTS:           NOR2_X1 cells:       27
+ABC RESULTS:           NOR3_X1 cells:        6
+ABC RESULTS:         OAI211_X1 cells:       29
+ABC RESULTS:          OAI21_X1 cells:       10
+ABC RESULTS:          OAI22_X1 cells:        6
+ABC RESULTS:            OR2_X1 cells:       37
+ABC RESULTS:          XNOR2_X1 cells:        3
+ABC RESULTS:        internal signals:      530
+ABC RESULTS:           input signals:      290
+ABC RESULTS:          output signals:      286
+Removing temp directory.
+
+8.5. Extracting gate netlist of module `$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010' to `<abc-temp-dir>/input.blif'..
+ABC: using cached merged SCL: /tmp/yosys-liberty-scl-cache/yosys_merged_28d360c5.scl (1 files)
+
+8.5.1. Executed ABC.
+Extracted 0 gates and 0 wires to a netlist network with 0 inputs and 0 outputs.
+Don't call ABC as there is nothing to map.
+Removing temp directory.
+Removing global temp directory.
+
+9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+Finding unused cells or wires in module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender..
+Finding unused cells or wires in module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver..
+Finding unused cells or wires in module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010..
+Removed 0 unused cells and 2225 unused wires.
+<suppressed ~10 debug messages>
+
+10. Printing statistics.
+
+=== handshake_top ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+       16        - wires
+       61        - wire bits
+       16        - public wires
+       61        - public wire bits
+       11        - ports
+       41        - port bits
+        4        - submodules
+        1        -   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+        1        -   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+        2        -   $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+   Chip area for module '\handshake_top': 0.000000
+     of which used for sequential elements: 0.000000 (-nan%)
+
+=== $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010 ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        6        - wires
+        7        - wire bits
+        4        - public wires
+        5        - public wire bits
+        3        - ports
+        3        - port bits
+        2    10.64 cells
+        2    10.64   DFFR_X1
+
+   Chip area for module '$paramod\reset_sync\STAGES=s32'00000000000000000000000000000010': 10.640000
+     of which used for sequential elements: 10.640000 (100.00%)
+
+=== $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      941        - wires
+     1227        - wire bits
+       31        - public wires
+      311        - public wire bits
+        8        - ports
+       38        - port bits
+      911 2.21E+03 cells
+        3    3.192   AND2_X1
+        1     1.33   AND3_X1
+       49   52.136   AOI21_X1
+       80   127.68   AOI221_X1
+       12   25.536   AOI222_X1
+        3     3.99   AOI22_X1
+       28   148.96   DFFR_X1
+        1     5.32   DFFS_X1
+      256 1.16E+03   DFF_X1
+       73   38.836   INV_X1
+      276  513.912   MUX2_X1
+       17   13.566   NAND2_X1
+        8    8.512   NAND3_X1
+       13   10.374   NOR2_X1
+        2    2.128   NOR3_X1
+       80    85.12   OAI21_X1
+        1    1.596   OAI221_X1
+        2    2.128   OR2_X1
+        6    9.576   XNOR2_X1
+        1        - submodules
+        1        -   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+
+   Chip area for module '$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender': 2211.524000
+     of which used for sequential elements: 1311.912000 (59.32%)
+
+=== $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      851        - wires
+     1136        - wire bits
+       30        - public wires
+      309        - public wire bits
+       10        - ports
+       40        - port bits
+      837 2.11E+03 cells
+       11   11.704   AND2_X1
+        1    1.596   AND4_X1
+        6     7.98   AOI211_X1
+        8    8.512   AOI21_X1
+       49   78.204   AOI221_X1
+       19   40.432   AOI222_X1
+       15    19.95   AOI22_X1
+       13    69.16   DFFR_X1
+        1     5.32   DFFS_X1
+      256 1.16E+03   DFF_X1
+       23   12.236   INV_X1
+      291  541.842   MUX2_X1
+       18   14.364   NAND2_X1
+        7    7.448   NAND3_X1
+        1     1.33   NAND4_X1
+       27   21.546   NOR2_X1
+        6    6.384   NOR3_X1
+       29    38.57   OAI211_X1
+       10    10.64   OAI21_X1
+        6     7.98   OAI22_X1
+       37   39.368   OR2_X1
+        3    4.788   XNOR2_X1
+        1        - submodules
+        1        -   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+
+   Chip area for module '$paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver': 2106.986000
+     of which used for sequential elements: 1232.112000 (58.48%)
+
+=== $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010 ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        7        - wires
+        8        - wire bits
+        5        - public wires
+        6        - public wire bits
+        4        - ports
+        4        - port bits
+        2    10.64 cells
+        2    10.64   DFFR_X1
+
+   Chip area for module '$paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010': 10.640000
+     of which used for sequential elements: 10.640000 (100.00%)
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+     1756  4361.07 handshake_top
+      837 2.11E+03 $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+        2    10.64   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+      911 2.21E+03 $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+        2    10.64   $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010
+        2    10.64 $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+     1834        - wires
+     2454        - wire bits
+       95        - public wires
+      703        - public wire bits
+       43        - ports
+      133        - port bits
+        -        - memories
+        -        - memory bits
+        -        - processes
+     1756  4361.07 cells
+       14   14.896   AND2_X1
+        1     1.33   AND3_X1
+        1    1.596   AND4_X1
+        6     7.98   AOI211_X1
+       57   60.648   AOI21_X1
+      129  205.884   AOI221_X1
+       31   65.968   AOI222_X1
+       18    23.94   AOI22_X1
+       49   260.68   DFFR_X1
+        2    10.64   DFFS_X1
+      512 2.32E+03   DFF_X1
+       96   51.072   INV_X1
+      567 1.06E+03   MUX2_X1
+       35    27.93   NAND2_X1
+       15    15.96   NAND3_X1
+        1     1.33   NAND4_X1
+       40    31.92   NOR2_X1
+        8    8.512   NOR3_X1
+       29    38.57   OAI211_X1
+       90    95.76   OAI21_X1
+        1    1.596   OAI221_X1
+        6     7.98   OAI22_X1
+       39   41.496   OR2_X1
+        9   14.364   XNOR2_X1
+        4  4361.07 submodules
+        1 2.12E+03   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver
+        1 2.22E+03   $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender
+        2    21.28   $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010
+
+   Chip area for top module '\handshake_top': 4361.070000
+     of which used for sequential elements: 2586.584000 (59.31%)
+
+11. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod\reset_sync\STAGES=s32'00000000000000000000000000000010.
+Deleting now unused module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\sender.
+Deleting now unused module $paramod$f0f9bf8929db5c55aece22200eed4b51444cf0f7\receiver.
+Deleting now unused module $paramod\cdc_sync\STAGES=s32'00000000000000000000000000000010.
+<suppressed ~6 debug messages>
+
+12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \handshake_top..
+
+13. Printing statistics.
+
+=== handshake_top ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+     1834        - wires
+     2454        - wire bits
+       95        - public wires
+      703        - public wire bits
+       11        - ports
+       41        - port bits
+     1762  4361.07 cells
+        6        -   $scopeinfo
+       14   14.896   AND2_X1
+        1     1.33   AND3_X1
+        1    1.596   AND4_X1
+        6     7.98   AOI211_X1
+       57   60.648   AOI21_X1
+      129  205.884   AOI221_X1
+       31   65.968   AOI222_X1
+       18    23.94   AOI22_X1
+       49   260.68   DFFR_X1
+        2    10.64   DFFS_X1
+      512 2.32E+03   DFF_X1
+       96   51.072   INV_X1
+      567 1.06E+03   MUX2_X1
+       35    27.93   NAND2_X1
+       15    15.96   NAND3_X1
+        1     1.33   NAND4_X1
+       40    31.92   NOR2_X1
+        8    8.512   NOR3_X1
+       29    38.57   OAI211_X1
+       90    95.76   OAI21_X1
+        1    1.596   OAI221_X1
+        6     7.98   OAI22_X1
+       39   41.496   OR2_X1
+        9   14.364   XNOR2_X1
+
+   Area for cell type $scopeinfo is unknown!
+
+   Chip area for module '\handshake_top': 4361.070000
+     of which used for sequential elements: 2586.584000 (59.31%)
+
+14. Executing Verilog backend.
+
+14.1. Executing BMUXMAP pass.
+
+14.2. Executing DEMUXMAP pass.
+Dumping module `\handshake_top'.
+
+End of script. Logfile hash: 761a4b35dd, time: 1.37s, user: 0.42s, system: 0.07s, MEM: 44.43 MB peak
+Yosys 0.68+post (git sha1 UNKNOWN, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)
+Time spent: 69% 2x abc (0 sec), 7% 3x stat (0 sec), ...

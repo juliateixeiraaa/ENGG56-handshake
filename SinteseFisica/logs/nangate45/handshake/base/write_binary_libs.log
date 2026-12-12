@@ -3,6 +3,5 @@ Features included (+) or not (-): -GPU +GUI
 This program is licensed under the BSD-3 license. See the LICENSE file for details.
 Components of this program may be licensed under more restrictive licenses which must be honored.
 [INFO ORD-0030] Using 20 thread(s).
-write_liberty_binary /OpenROAD-flow-scripts/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib /work/SinteseFisica/objects/binary_libs/nangate45/NangateOpenCellLibrary_typical@6692032-1796074832-5fd7c1ec.blib.tmp.8d754638d6e8.148
-Binary liberty files: 1 written, 0 already cached
-Elapsed time: 0:00.18[h:]min:sec. CPU time: user 0.16 sys 0.02 (99%). Peak memory: 83736KB.
+Binary liberty files: 0 written, 1 already cached
+Elapsed time: 0:00.25[h:]min:sec. CPU time: user 0.11 sys 0.06 (67%). Peak memory: 74300KB.

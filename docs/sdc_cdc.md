@@ -132,7 +132,7 @@ Como `u_receiver.state` não está no `-to` de nenhuma exceção, esse caminho f
 
 ## Conferência no OpenROAD
 
-Rodado em 03/12/2026 na imagem Docker oficial do ORFS, porque a VM ASIC estava inacessível. É a **rodada oficial** do projeto. A imagem fica fixada pelo digest, para a rodada sair idêntica em qualquer máquina (a Júlia reproduziu os mesmos números com ela):
+Conferido pela primeira vez em 03/12/2026 na imagem Docker oficial do ORFS, porque a VM ASIC estava inacessível. Os números abaixo são da **rodada oficial de 10/12**, com a FSM refatorada (`refatora-fsm` em `c58dab2`), na mesma imagem. A imagem fica fixada pelo digest, para a rodada sair idêntica em qualquer máquina (a Júlia reproduziu os mesmos números com ela):
 
 - imagem: `openroad/orfs@sha256:256680c3b7e7fb37492392cec904c85ea53224dbbd64c2e9b504abd8620e6253` (era a `openroad/orfs:latest` em 03/12);
 - Yosys 0.68+post.
@@ -155,19 +155,19 @@ O SDC foi lido sem erro em todas as etapas, e o `write_sdc` levou as exceções 
 
 | Caminho | Orçamento / período (ns), Nangate45 · Sky130HD | Atraso (ns), Nangate45 · Sky130HD | Slack de setup Nangate45 (ns) | Slack de setup Sky130HD (ns) | Hold |
 |---|---|---|---|---|---|
-| `req` → `u_req_sync.sync_ff[0]` | 4,0 · 10,0 (`max_delay`) | 0,108 · 0,377 | 3,860 | 9,508 | No paths found |
-| `ack` → `u_ack_sync.sync_ff[0]` | 4,0 · 10,0 (`max_delay`) | 0,113 · 0,407 | 3,853 | 9,468 | No paths found |
-| `tx_data` → `mem` (pior bit: `[11]→[13][11]` · `[9]→[1][9]`) | 4,0 · 10,0 (`max_delay`) | 0,210 · 0,765 | 3,759 | 8,950 | No paths found |
-| `u_req_sync` `sync_ff[0] → [1]` (resolução) | 5,7 · 14,3 (CLK_B) | 0,124 · 0,354 | 5,445 | 13,739 | analisado normalmente |
-| `u_ack_sync` `sync_ff[0] → [1]` (resolução) | 4,0 · 10,0 (CLK_A) | 0,125 · 0,358 | 3,744 | 9,433 | analisado normalmente |
+| `req` → `u_req_sync.sync_ff[0]` | 4,0 · 10,0 (`max_delay`) | 0,107 · 0,376 | 3,860 | 9,509 | No paths found |
+| `ack` → `u_ack_sync.sync_ff[0]` | 4,0 · 10,0 (`max_delay`) | 0,113 · 0,391 | 3,854 | 9,490 | No paths found |
+| `tx_data` → `mem` (pior bit: `[10]→[8][10]` · `[6]→[3][6]`) | 4,0 · 10,0 (`max_delay`) | 0,207 · 0,760 | 3,762 | 8,956 | No paths found |
+| `u_req_sync` `sync_ff[0] → [1]` (resolução) | 5,7 · 14,3 (CLK_B) | 0,124 · 0,355 | 5,446 | 13,736 | analisado normalmente |
+| `u_ack_sync` `sync_ff[0] → [1]` (resolução) | 4,0 · 10,0 (CLK_A) | 0,124 · 0,353 | 3,745 | 9,440 | analisado normalmente |
 
-Design inteiro: pior slack de setup 2,810 ns (Nangate45) e 6,428 ns (Sky130HD); pior slack de hold 0,003 ns e 0,248 ns.
+Design inteiro: pior slack de setup 2,807 ns (Nangate45) e 6,323 ns (Sky130HD); pior slack de hold 0,001 ns e 0,182 ns.
 
 **O que isso mostra:**
 
 - **As exceções foram aplicadas.** Os três caminhos aparecem no grupo `path delay` com `max_delay` de 4,0 ns, no lugar da relação padrão de 0,1 ns entre os clocks, e a latência das árvores de clock não entra na conta (`-ignore_clock_latency`: o caminho começa em 0,000 no pino CK). O hold dá "No paths found" só nesses caminhos.
-- **O barramento está muito dentro da janela.** O pior bit de `tx_data` chega em 0,21 ns na Nangate45 (flip-flop + um MUX2 do enable de escrita) e em 0,765 ns na Sky130HD (direto num flip-flop com enable, `edfxtp`), contra orçamentos de 4,0 / 10,0 ns e janelas de 15,4 / 38,6 ns.
-- **O tempo de resolução é quase um período inteiro.** Nos dois sincronizadores, o 1º flip-flop tem 5,445 ns (CLK_B) e 3,744 ns (CLK_A) de sobra para se resolver antes de o 2º amostrar. Na Sky130HD, 13,739 ns e 9,433 ns. Na Nangate45, o reparo de hold do CTS colocou um buffer (`hold104`, `hold105`, 0,021 ns) entre os dois flip-flops de cada cadeia. Ele tira 0,021 ns desse tempo, o que é desprezível, mas deve ser citado. Na Sky130HD o CTS não encontrou violação de hold e a cadeia ficou sem buffer.
-- **O reset continua sendo analisado dentro de cada domínio.** No CTS, o reparo de hold começou pelo pino `RN` de `u_receiver.u_req_sync.sync_ff[0]` (removal de `reset_receiver_n`, WNS −0,205 ns) e corrigiu com buffers. Isso confirma que a exceção de `RESET_N` vale só para a porta, como diz a seção 3.
+- **O barramento está muito dentro da janela.** O pior bit de `tx_data` chega em 0,207 ns na Nangate45 (flip-flop + um MUX2 do enable de escrita) e em 0,760 ns na Sky130HD (direto num flip-flop com enable, `edfxtp`), contra orçamentos de 4,0 / 10,0 ns e janelas de 15,4 / 38,6 ns.
+- **O tempo de resolução é quase um período inteiro.** Nos dois sincronizadores, o 1º flip-flop tem 5,446 ns (CLK_B) e 3,745 ns (CLK_A) de sobra para se resolver antes de o 2º amostrar. Na Sky130HD, 13,736 ns e 9,440 ns. Na Nangate45, o reparo de hold do CTS colocou um buffer (`hold102` no REQ e `hold105` no ACK, 0,021 ns) entre os dois flip-flops de cada cadeia. Ele tira 0,021 ns desse tempo, o que é desprezível, mas deve ser citado. Na Sky130HD o CTS não encontrou violação de hold e a cadeia ficou sem buffer.
+- **O reset continua sendo analisado dentro de cada domínio.** Na Nangate45, o reparo de hold do CTS começou pelo pino `RN` de `u_receiver.u_req_sync.sync_ff[1]` (removal de `reset_receiver_n`, WNS −0,204 ns) e corrigiu com buffers (32 no total). Isso confirma que a exceção de `RESET_N` vale só para a porta, como diz a seção 3.
 - O aviso `There is 1 input port missing set_input_delay` no floorplan é o `RESET_N`, que não tem `set_input_delay` porque é assíncrono (`set_false_path`).
 

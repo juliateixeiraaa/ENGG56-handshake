@@ -22,7 +22,7 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 │   ├── sender.sv             bloco Sender (CLK_A)
 │   ├── receiver.sv           bloco Receiver (CLK_B)
 │   ├── handshake_top.sv      módulo de topo
-│   ├── tb_handshake_top.sv   testbench do topo (6 cenários + verificações automáticas)
+│   ├── tb_handshake_top.sv   testbench do topo (7 cenários + asserções e cobertura)
 │   ├── tb_sender.sv          testbench unitário do Sender (6 cenários)
 │   └── tb_receiver.sv        testbench unitário do Receiver (6 cenários)
 ├── Simulacao/                saídas da simulação (.vcd, sim.log, sim_sender.log, sim_receiver.log)
@@ -238,7 +238,7 @@ Os períodos de clock de cada plataforma ficam em `config.mk` (`CLK_A_PERIOD`, `
 
 ## Testbench
 
-`make -f Makefile.simulation sim` termina com `TODOS OS TESTES PASSARAM` ou com a lista de erros.
+`make -f Makefile.simulation sim` termina com `TODOS OS TESTES PASSARAM` ou com a lista de erros. A 1ª linha do `Simulacao/sim.log` mostra a semente; `SEED=N` muda a semente das esperas e das palavras aleatórias (padrão 0, que gera as mesmas ondas documentadas em `docs/`). Exemplo: `make -f Makefile.simulation sim SEED=7`.
 
 | Cenário | O que testa |
 |---------|-------------|
@@ -248,8 +248,11 @@ Os períodos de clock de cada plataforma ficam em `config.mk` (`CLK_A_PERIOD`, `
 | T4 | `IN_VALID` e `OUT_READY` inativos aleatoriamente (esperas nas duas interfaces); CLK_A = 10,0 ns, CLK_B = 14,3 ns (par do SDC Sky130HD) |
 | T5 | clocks invertidos (CLK_A = 23,3 ns lento, CLK_B = 7,0 ns rápido) |
 | T6 | clocks quase iguais (CLK_A = 10,0 ns, CLK_B = 10,1 ns): a fase relativa escorrega 0,1 ns por ciclo e passa por bordas praticamente coincidentes |
+| T7 | reset em cada estado das duas FSMs: `RESET_N` cai 0,3 ns depois de a FSM entrar no estado alvo (fica depois do T6 para não mudar as ondas de T1–T6) |
 
-Monitores sempre ativos checam: ordem/conteúdo das palavras, estabilidade de `DATA_OUT`/`OUT_VALID` com `OUT_READY = 0`, `OUT_VALID` só após `RX_DONE` e subindo na mesma borda que ele, `RX_DONE` permanente, `OUT_DONE` só após a 16ª palavra, ordem das 4 fases REQ/ACK e estabilidade de `tx_data` durante o handshake.
+Asserções imediatas (`assert (...) else ...`) sempre ativas checam: ordem/conteúdo das palavras, estabilidade de `DATA_OUT`/`OUT_VALID` com `OUT_READY = 0`, `OUT_VALID` só após `RX_DONE` e subindo na mesma borda que ele, `RX_DONE` permanente, `OUT_DONE` só após a 16ª palavra, ordem das 4 fases REQ/ACK e estabilidade de `tx_data` durante o handshake.
+
+No fim do log, a tabela de cobertura mostra, por cenário, os ciclos em cada estado e as transições das duas FSMs, o estado de cada FSM quando o reset chega e os ciclos de espera em `IN_VALID` e `OUT_READY`. Itens que nunca ocorreram aparecem como `NAO COBERTO`; uma transição fora do diagrama conta como erro. O estado em que o reset chega conta na coluna do cenário que aplica o reset: no início de um cenário, é o estado que o cenário anterior deixou. Com um bug persistente, a simulação para depois de 20 erros, e o watchdog também imprime a tabela e a linha `FALHA`.
 
 ### Testbench unitário do Sender
 

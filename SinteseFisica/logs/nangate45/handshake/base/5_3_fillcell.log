@@ -8,12 +8,12 @@ read_db /work/SinteseFisica/results/nangate45/handshake/base/5_2_route.odb
 read_sdc /work/SinteseFisica/results/nangate45/handshake/base/5_2_route.sdc
 source /OpenROAD-flow-scripts/flow/platforms/nangate45/setRC.tcl
 filler_placement "FILLCELL_X1 FILLCELL_X2 FILLCELL_X4 FILLCELL_X8 FILLCELL_X16 FILLCELL_X32"
-[INFO DPL-0001] Placed 2867 filler instances.
+[INFO DPL-0001] Placed 2840 filler instances.
 Design area 4884 um^2 41% utilization.
 write_sdc -no_timestamp /work/SinteseFisica/results/nangate45/handshake/base/5_3_fillcell.sdc
 write_db /work/SinteseFisica/results/nangate45/handshake/base/5_3_fillcell.odb
-Elapsed time: 0:00.19[h:]min:sec. CPU time: user 0.15 sys 0.03 (99%). Peak memory: 110400KB.
+Elapsed time: 0:00.49[h:]min:sec. CPU time: user 0.42 sys 0.07 (99%). Peak memory: 105948KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-5_3_fillcell           .odb          0        0     0.95      107 2507d1c37c
+5_3_fillcell           .odb          0        0     1.00      103 500bd34afc
 5_3_fillcell           .sdc                                       8fb2704ba3

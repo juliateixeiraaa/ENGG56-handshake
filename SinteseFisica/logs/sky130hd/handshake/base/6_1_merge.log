@@ -2,4 +2,4 @@
 	/OpenROAD-flow-scripts/flow/platforms/sky130hd/gds/sky130_fd_sc_hd.gds
 [INFO] All LEF cells have matching GDS/OAS cells
 [INFO] No orphan cells in the final layout
-Elapsed time: 0:00.21[h:]min:sec. CPU time: user 0.19 sys 0.02 (99%). Peak memory: 110240KB.
+Elapsed time: 0:00.43[h:]min:sec. CPU time: user 0.39 sys 0.04 (99%). Peak memory: 108276KB.

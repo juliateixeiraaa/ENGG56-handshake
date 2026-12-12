@@ -1,29 +1,5 @@
-// =============================================================================
-// receiver.sv  —  Bloco Receiver (domínio CLK_B)
-//
-// 1) Recebe DEPTH palavras do Sender pelo handshake REQ/ACK de 4 fases:
-//
-//      S_WAIT_REQ     : espera req sincronizado (req_s) = 1
-//                       -> captura rx_data em mem[rx_cnt] e faz ack <= 1
-//      S_WAIT_REQ_LOW : espera req_s = 0
-//                       -> ack <= 0, avança rx_cnt
-//                       -> se foi a última palavra: rx_done <= 1 e vai a S_OUTPUT
-//
-//    rx_data (bundled-data) NÃO é sincronizado: ele é amostrado só depois de
-//    req ter passado pela cadeia de 2 flip-flops, ou seja, pelo menos ~2
-//    ciclos de CLK_B depois de o Sender ter estabilizado o barramento.
-//
-// 2) Depois de RX_DONE, entrega as palavras pela interface valid/ready de
-//    saída (transferência quando out_valid && out_ready na borda de clk).
-//    data_out e out_valid ficam estáveis enquanto out_ready = 0.
-//    out_done sobe depois que a 16ª palavra é aceita, e a FSM fica em S_FIM
-//    até o reset.
-//
-//    RX_DONE e OUT_VALID sobem na mesma borda de CLK_B (decisão do grupo,
-//    22/11): a palavra 0 só é oferecida quando o conjunto já está completo,
-//    então nenhuma palavra sai antes de RX_DONE. Um ciclo extra antes de
-//    S_OUTPUT não acrescentaria nada à funcionalidade.
-// =============================================================================
+// receiver.sv — Bloco Receiver (domínio CLK_B), FSM no estilo TanqueFSM:
+// registrador de estado + decodificador (próximo estado e saídas) + datapath.
 `timescale 1ns/1ps
 
 module receiver #(
@@ -35,8 +11,8 @@ module receiver #(
     input  logic             rst_n,      // reset_receiver (sincronizado, ativo baixo)
 
     // Canal assíncrono vindo do Sender
-    input  logic             req,        // vem do domínio CLK_A (assíncrono!)
-    output logic             ack,        // vai para o domínio CLK_A
+    input  logic             req,        // vem do domínio CLK_A
+    output logic             ack,        // vai para o domínio CLK_A (sai de flip-flop)
     input  logic [WIDTH-1:0] rx_data,    // barramento bundled-data
 
     // Interface externa de saída (valid/ready)
@@ -50,30 +26,31 @@ module receiver #(
     localparam int CW = (DEPTH > 1) ? $clog2(DEPTH) : 1;
     localparam logic [CW-1:0] LAST = CW'(DEPTH - 1);
 
-    // ------------------------------------------------------------------
-    // Estados
-    // ------------------------------------------------------------------
+    // Estados (FSM de Moore: saídas dependem só do estado)
     typedef enum logic [1:0] {
-        S_WAIT_REQ     = 2'd0,  // aguardando REQ
-        S_WAIT_REQ_LOW = 2'd1,  // ACK ativo, aguardando REQ cair
-        S_OUTPUT       = 2'd2,  // conjunto completo; enviando pela saída
-        S_FIM          = 2'd3   // 16 palavras entregues; espera reset
-                                // (não se chama OUT_DONE para não confundir
-                                //  com a saída de mesmo nome)
+        S_WAIT_REQ     = 2'd0,  // espera REQ
+        S_WAIT_REQ_LOW = 2'd1,  // ACK = 1, espera REQ cair
+        S_OUTPUT       = 2'd2,  // OUT_VALID = 1, entrega as palavras
+        S_FIM          = 2'd3   // OUT_DONE = 1, espera o reset
     } state_t;
 
     state_t state, state_nxt;
 
-    // ------------------------------------------------------------------
     // Registradores de dados e contadores
-    // ------------------------------------------------------------------
-    logic [WIDTH-1:0]            mem [0:DEPTH-1];  // 16 x 16 bits em flip-flops
-    logic [CW-1:0]               rx_cnt;  // palavra sendo recebida do Sender
-    logic [CW-1:0]               rd_cnt;  // palavra sendo entregue na saída
+    logic [WIDTH-1:0] mem [0:DEPTH-1];   // 16 x 16 bits em flip-flops
+    logic [CW-1:0]    rx_cnt;            // palavra recebida do Sender
+    logic [CW-1:0]    rd_cnt;            // palavra entregue na saída
 
-    // ------------------------------------------------------------------
-    // Sincronização do REQ (vem do domínio CLK_A)
-    // ------------------------------------------------------------------
+    // Sinais de controle gerados pelo decodificador
+    logic set_ack;        // ACK <= 1
+    logic clr_ack;        // ACK <= 0
+    logic wr_mem;         // grava rx_data em mem[rx_cnt]
+    logic inc_rx;         // rx_cnt++
+    logic set_rx_done;    // RX_DONE <= 1
+    logic inc_rd;         // rd_cnt++
+    logic set_out_done;   // OUT_DONE <= 1
+
+    // Sincronizador de REQ (2 flip-flops)
     logic req_s;
 
     cdc_sync #(.STAGES(SYNC_STAGES)) u_req_sync (
@@ -83,80 +60,86 @@ module receiver #(
         .q     (req_s)
     );
 
-    // ------------------------------------------------------------------
-    // Interface de saída
-    // ------------------------------------------------------------------
-    logic out_fire;                                  // palavra aceita
+    // Saídas de Moore decodificadas do estado (mesmo domínio, sem CDC)
     assign out_valid = (state == S_OUTPUT);
-    assign out_fire  = out_valid && out_ready;
-    assign data_out  = mem[rd_cnt];                  // estável enquanto rd_cnt não muda
+    assign data_out  = mem[rd_cnt];
 
-    // ------------------------------------------------------------------
-    // Lógica de próximo estado
-    // ------------------------------------------------------------------
-    always_comb begin
-        state_nxt = state;
-        case (state)
-            S_WAIT_REQ:     if (req_s)                       state_nxt = S_WAIT_REQ_LOW;
-            S_WAIT_REQ_LOW: if (!req_s) begin
-                                if (rx_cnt == LAST)          state_nxt = S_OUTPUT;
-                                else                         state_nxt = S_WAIT_REQ;
-                            end
-            S_OUTPUT:       if (out_fire && (rd_cnt == LAST)) state_nxt = S_FIM;
-            S_FIM:                                           state_nxt = S_FIM;
-            default:                                         state_nxt = S_WAIT_REQ;
-        endcase
-    end
-
+    // Registrador de estado
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) state <= S_WAIT_REQ;
         else        state <= state_nxt;
     end
 
-    // ------------------------------------------------------------------
-    // Memória (sem reset): escrita na fase 2 do handshake
-    // ------------------------------------------------------------------
-    always_ff @(posedge clk) begin
-        if ((state == S_WAIT_REQ) && req_s)
-            mem[rx_cnt] <= rx_data;      // captura após detecção sincronizada de REQ
+    // Decodificador de próximo estado e de saída (atribuições default no topo)
+    always_comb begin
+        state_nxt    = state;
+        set_ack      = 1'b0;
+        clr_ack      = 1'b0;
+        wr_mem       = 1'b0;
+        inc_rx       = 1'b0;
+        set_rx_done  = 1'b0;
+        inc_rd       = 1'b0;
+        set_out_done = 1'b0;
+
+        case (state)
+            S_WAIT_REQ: begin
+                if (req_s) begin                  // fase 2: REQ visto
+                    wr_mem    = 1'b1;             // captura o dado
+                    set_ack   = 1'b1;             // e ativa ACK
+                    state_nxt = S_WAIT_REQ_LOW;
+                end
+            end
+
+            S_WAIT_REQ_LOW: begin
+                if (!req_s) begin                 // fase 4: REQ caiu, ACK cai
+                    clr_ack = 1'b1;
+                    inc_rx  = 1'b1;
+                    if (rx_cnt == LAST) begin
+                        set_rx_done = 1'b1;
+                        state_nxt   = S_OUTPUT;
+                    end else begin
+                        state_nxt   = S_WAIT_REQ;
+                    end
+                end
+            end
+
+            S_OUTPUT: begin
+                if (out_ready) begin              // palavra aceita (OUT_VALID && OUT_READY)
+                    inc_rd = 1'b1;
+                    if (rd_cnt == LAST) begin
+                        set_out_done = 1'b1;
+                        state_nxt    = S_FIM;
+                    end
+                end
+            end
+
+            S_FIM: ;                              // fica até o reset
+
+            default: state_nxt = S_WAIT_REQ;
+        endcase
     end
 
-    // ------------------------------------------------------------------
-    // Contadores e flags
-    // ------------------------------------------------------------------
+    // Memória (sem reset): só é lida depois de escrita
+    always_ff @(posedge clk) begin
+        if (wr_mem)
+            mem[rx_cnt] <= rx_data;
+    end
+
+    // Datapath: ACK registrado, contadores e flags
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
+            ack      <= 1'b0;
             rx_cnt   <= '0;
             rd_cnt   <= '0;
-            ack      <= 1'b0;
             rx_done  <= 1'b0;
             out_done <= 1'b0;
         end else begin
-            case (state)
-                S_WAIT_REQ: begin
-                    if (req_s)
-                        ack <= 1'b1;             // fase 2: Receiver ativa ACK
-                end
-
-                S_WAIT_REQ_LOW: begin
-                    if (!req_s) begin            // fase 4: REQ caiu -> desativa ACK
-                        ack    <= 1'b0;
-                        rx_cnt <= rx_cnt + 1'b1;
-                        if (rx_cnt == LAST)
-                            rx_done <= 1'b1;     // conjunto completo (fica em 1 até o reset)
-                    end
-                end
-
-                S_OUTPUT: begin
-                    if (out_fire) begin
-                        rd_cnt <= rd_cnt + 1'b1;
-                        if (rd_cnt == LAST)
-                            out_done <= 1'b1;    // 16ª palavra aceita
-                    end
-                end
-
-                default: ;                       // S_FIM
-            endcase
+            if (set_ack)      ack      <= 1'b1;   // ACK sai direto de flip-flop
+            if (clr_ack)      ack      <= 1'b0;
+            if (inc_rx)       rx_cnt   <= rx_cnt + 1'b1;
+            if (inc_rd)       rd_cnt   <= rd_cnt + 1'b1;
+            if (set_rx_done)  rx_done  <= 1'b1;   // fica em 1 até o reset
+            if (set_out_done) out_done <= 1'b1;
         end
     end
 

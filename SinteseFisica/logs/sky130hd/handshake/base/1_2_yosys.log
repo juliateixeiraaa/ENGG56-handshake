@@ -68,14 +68,7 @@ Using ABC speed script.
 3.10.13. Executing OPT_DFF pass (perform DFF optimizations).
 3.10.14. Executing OPT_CLEAN pass (remove unused cells and wires).
 3.10.15. Executing OPT_EXPR pass (perform const folding).
-3.10.16. Rerunning OPT passes. (Maybe there is more to do..)
-3.10.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-3.10.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-3.10.19. Executing OPT_MERGE pass (detect identical cells).
-3.10.20. Executing OPT_DFF pass (perform DFF optimizations).
-3.10.21. Executing OPT_CLEAN pass (remove unused cells and wires).
-3.10.22. Executing OPT_EXPR pass (perform const folding).
-3.10.23. Finished fast OPT passes. (There is nothing left to do.)
+3.10.16. Finished fast OPT passes. (There is nothing left to do.)
 3.11. Executing WREDUCE pass (reducing word size of cells).
 3.12. Executing PEEPOPT pass (run peephole optimizers).
 3.13. Executing OPT_CLEAN pass (remove unused cells and wires).
@@ -219,10 +212,10 @@ abc -script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script -liberty /OpenR
 25. Executing Verilog backend.
 25.1. Executing BMUXMAP pass.
 25.2. Executing DEMUXMAP pass.
-End of script. Logfile hash: 50e3340cbd, time: 1.17s, user: 0.28s, system: 0.12s, MEM: 61.34 MB peak
+End of script. Logfile hash: 3b7030bd11, time: 2.50s, user: 0.58s, system: 0.28s, MEM: 59.67 MB peak
 Yosys 0.68+post (git sha1 UNKNOWN, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)
-Time spent: 64% 1x abc (0 sec), 7% 23x opt_clean (0 sec), ...
-Elapsed time: 0:01.18[h:]min:sec. CPU time: user 1.01 sys 0.16 (99%). Peak memory: 65088KB.
+Time spent: 65% 1x abc (1 sec), 6% 22x opt_clean (0 sec), ...
+Elapsed time: 0:02.51[h:]min:sec. CPU time: user 2.18 sys 0.33 (99%). Peak memory: 62936KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-1_2_yosys              .v            1        1     0.99       63 4e49080279
+1_2_yosys              .v            2        3     1.00       61 62ea909071

@@ -9,11 +9,11 @@ read_sdc /work/SinteseFisica/results/nangate45/handshake/base/2_2_floorplan_macr
 source /OpenROAD-flow-scripts/flow/platforms/nangate45/setRC.tcl
 [INFO TAP-0004] Inserted 154 endcaps.
 [INFO TAP-0005] Inserted 0 tapcells.
-Design area 4841 um^2 41% utilization.
+Design area 4838 um^2 41% utilization.
 write_sdc -no_timestamp /work/SinteseFisica/results/nangate45/handshake/base/2_3_floorplan_tapcell.sdc
 write_db /work/SinteseFisica/results/nangate45/handshake/base/2_3_floorplan_tapcell.odb
-Elapsed time: 0:00.16[h:]min:sec. CPU time: user 0.13 sys 0.03 (100%). Peak memory: 102592KB.
+Elapsed time: 0:00.33[h:]min:sec. CPU time: user 0.29 sys 0.05 (99%). Peak memory: 97208KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-2_3_floorplan_tapcell  .odb          0        0     1.00      100 cff106f618
+2_3_floorplan_tapcell  .odb          0        0     1.03       94 3d3a85ed88
 2_3_floorplan_tapcell  .sdc                                       18810e8e9d

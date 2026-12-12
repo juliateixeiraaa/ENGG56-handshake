@@ -14,16 +14,16 @@ Path Type: max
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000 ^ u_sender.req$_DFFE_PN0P_/CK (DFFR_X1)
-   0.108    0.108 ^ u_sender.req$_DFFE_PN0P_/Q (DFFR_X1)
-   0.000    0.108 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/D (DFFR_X1)
-            0.108   data arrival time
+   0.107    0.107 ^ u_sender.req$_DFFE_PN0P_/Q (DFFR_X1)
+   0.000    0.107 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/D (DFFR_X1)
+            0.107   data arrival time
 
    4.000    4.000   max_delay
   -0.033    3.967   library setup time
             3.967   data required time
 -----------------------------------------------------------
             3.967   data required time
-           -0.108   data arrival time
+           -0.107   data arrival time
 -----------------------------------------------------------
             3.860   slack (MET)
 
@@ -47,7 +47,7 @@ Path Type: max
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000 ^ u_receiver.ack$_DFFE_PN0P_/CK (DFFR_X1)
-   0.113    0.113 ^ u_receiver.ack$_DFFE_PN0P_/Q (DFFR_X1)
+   0.112    0.112 ^ u_receiver.ack$_DFFE_PN0P_/Q (DFFR_X1)
    0.000    0.113 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/D (DFFR_X1)
             0.113   data arrival time
 
@@ -58,7 +58,7 @@ Path Type: max
             3.966   data required time
            -0.113   data arrival time
 -----------------------------------------------------------
-            3.853   slack (MET)
+            3.854   slack (MET)
 
 
 
@@ -70,29 +70,29 @@ No paths found.
 ==================================================================
 
 --- SETUP (set_max_delay) ---
-Startpoint: u_sender.tx_data[11]$_DFFE_PN0P_
+Startpoint: u_sender.tx_data[10]$_DFFE_PN0P_
             (rising edge-triggered flip-flop clocked by CLK_A)
-Endpoint: u_receiver.mem[13][11]$_DFFE_PP_
+Endpoint: u_receiver.mem[8][10]$_DFFE_PP_
           (rising edge-triggered flip-flop clocked by CLK_B)
 Path Group: path delay
 Path Type: max
 
    Delay     Time   Description
 -----------------------------------------------------------
-   0.000    0.000 ^ u_sender.tx_data[11]$_DFFE_PN0P_/CK (DFFR_X1)
-   0.160    0.160 ^ u_sender.tx_data[11]$_DFFE_PN0P_/Q (DFFR_X1)
-   0.050    0.210 ^ _2771_/Z (MUX2_X1)
-   0.000    0.210 ^ u_receiver.mem[13][11]$_DFFE_PP_/D (DFF_X1)
-            0.210   data arrival time
+   0.000    0.000 ^ u_sender.tx_data[10]$_DFFE_PN0P_/CK (DFFR_X1)
+   0.156    0.156 ^ u_sender.tx_data[10]$_DFFE_PN0P_/Q (DFFR_X1)
+   0.051    0.207 ^ _2681_/Z (MUX2_X1)
+   0.000    0.207 ^ u_receiver.mem[8][10]$_DFFE_PP_/D (DFF_X1)
+            0.207   data arrival time
 
    4.000    4.000   max_delay
   -0.031    3.969   library setup time
             3.969   data required time
 -----------------------------------------------------------
             3.969   data required time
-           -0.210   data arrival time
+           -0.207   data arrival time
 -----------------------------------------------------------
-            3.759   slack (MET)
+            3.762   slack (MET)
 
 
 
@@ -112,12 +112,12 @@ Path Type: max
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000   clock CLK_B (rise edge)
-   0.120    0.120   clock network delay (propagated)
-   0.000    0.120 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/CK (DFFR_X1)
-   0.103    0.223 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/Q (DFFR_X1)
-   0.021    0.244 ^ hold104/Z (BUF_X1)
-   0.000    0.244 ^ u_receiver.u_req_sync.sync_ff[1]$_DFF_PN0_/D (DFFR_X1)
-            0.244   data arrival time
+   0.119    0.119   clock network delay (propagated)
+   0.000    0.119 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/CK (DFFR_X1)
+   0.103    0.222 ^ u_receiver.u_req_sync.sync_ff[0]$_DFF_PN0_/Q (DFFR_X1)
+   0.021    0.243 ^ hold102/Z (BUF_X1)
+   0.000    0.243 ^ u_receiver.u_req_sync.sync_ff[1]$_DFF_PN0_/D (DFFR_X1)
+            0.243   data arrival time
 
    5.700    5.700   clock CLK_B (rise edge)
    0.120    5.820   clock network delay (propagated)
@@ -128,9 +128,9 @@ Path Type: max
             5.689   data required time
 -----------------------------------------------------------
             5.689   data required time
-           -0.244   data arrival time
+           -0.243   data arrival time
 -----------------------------------------------------------
-            5.445   slack (MET)
+            5.446   slack (MET)
 
 
 
@@ -147,30 +147,30 @@ Path Type: max
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000   clock CLK_A (rise edge)
-   0.124    0.124   clock network delay (propagated)
-   0.000    0.124 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/CK (DFFR_X1)
-   0.104    0.228 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/Q (DFFR_X1)
-   0.021    0.249 ^ hold105/Z (BUF_X1)
-   0.000    0.249 ^ u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/D (DFFR_X1)
-            0.249   data arrival time
+   0.122    0.122   clock network delay (propagated)
+   0.000    0.122 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/CK (DFFR_X1)
+   0.103    0.225 ^ u_sender.u_ack_sync.sync_ff[0]$_DFF_PN0_/Q (DFFR_X1)
+   0.021    0.246 ^ hold105/Z (BUF_X1)
+   0.000    0.246 ^ u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/D (DFFR_X1)
+            0.246   data arrival time
 
    4.000    4.000   clock CLK_A (rise edge)
-   0.124    4.124   clock network delay (propagated)
-  -0.100    4.024   clock uncertainty
-   0.000    4.024   clock reconvergence pessimism
-            4.024 ^ u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/CK (DFFR_X1)
-  -0.031    3.993   library setup time
-            3.993   data required time
+   0.122    4.122   clock network delay (propagated)
+  -0.100    4.022   clock uncertainty
+   0.000    4.022   clock reconvergence pessimism
+            4.022 ^ u_sender.u_ack_sync.sync_ff[1]$_DFF_PN0_/CK (DFFR_X1)
+  -0.031    3.991   library setup time
+            3.991   data required time
 -----------------------------------------------------------
-            3.993   data required time
-           -0.249   data arrival time
+            3.991   data required time
+           -0.246   data arrival time
 -----------------------------------------------------------
-            3.744   slack (MET)
+            3.745   slack (MET)
 
 
 
 ==================================================================
  Pior slack do design inteiro
 ==================================================================
-worst slack max 2.810
-worst slack min 0.003
+worst slack max 2.807
+worst slack min 0.001

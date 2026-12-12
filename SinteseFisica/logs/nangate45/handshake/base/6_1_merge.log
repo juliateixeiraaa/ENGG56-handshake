@@ -4,4 +4,4 @@ Warning: DEF UNITS does not match reader DBU (DEF UNITS is 2000 and corresponds 
 [INFO] GDS_ALLOW_EMPTY=fakeram.*
 [INFO] All LEF cells have matching GDS/OAS cells
 [INFO] No orphan cells in the final layout
-Elapsed time: 0:00.17[h:]min:sec. CPU time: user 0.16 sys 0.02 (99%). Peak memory: 104036KB.
+Elapsed time: 0:00.52[h:]min:sec. CPU time: user 0.32 sys 0.08 (76%). Peak memory: 99616KB.
