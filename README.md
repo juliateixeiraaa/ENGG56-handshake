@@ -26,7 +26,7 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 │   ├── tb_sender.sv          testbench unitário do Sender (6 cenários)
 │   └── tb_receiver.sv        testbench unitário do Receiver (6 cenários)
 ├── Simulacao/                saídas da simulação (sim.log da seed 0; .vcd e logs dos TBs unitários são gerados)
-├── SinteseLogica/            saídas do Yosys
+├── SinteseLogica/            saídas do Yosys (relatórios e netlists mapeadas handshake_top_<plataforma>_mapped.v)
 ├── SinteseFisica/            saídas do OpenROAD (results/, reports/, logs/)
 ├── scripts/
 │   ├── ondas.gtkw            sinais do GTKWave já organizados
@@ -224,7 +224,7 @@ Todos os comandos na raiz do projeto. Rodar um Makefile sem alvo mostra a ajuda.
 | 1 | `make -f Makefile.simulation run` | Simulação + GTKWave |
 | 2 | `make -f Makefile.synth view_rtl MOD=sender` | RTL otimizado (genérico) |
 | 3 | `make -f Makefile.synth view_mapped MOD=cdc_sync` | Mapeamento independente |
-| 4 | `make -f Makefile.synth stat` | Relatório de células do Yosys → `SinteseLogica/` |
+| 4 | `make -f Makefile.synth stat` | Relatório de células e netlist mapeada do Yosys → `SinteseLogica/` |
 | 4b | `make -f Makefile.synth cdc` | Caminhos entre CLK_A e CLK_B (devem ser só `req`, `ack` e `tx_data`) |
 | 5 | `make -f Makefile.physical synth` | Síntese do ORFS |
 | 6 | `make -f Makefile.synth view_orfs` | Netlist usada no fluxo físico |
@@ -330,5 +330,6 @@ cd Simulacao && vvp -n tb_receiver_net.vvp +seed=1
 - [x] Formas de onda / prints dos cenários (`docs/img/`)
 - [x] Scripts e Makefiles de síntese lógica e física
 - [x] Relatórios do Yosys (`SinteseLogica/`) e do OpenROAD (`SinteseFisica/reports/`)
+- [x] Netlist pós-síntese das duas plataformas (`SinteseLogica/handshake_top_nangate45_mapped.v` e `handshake_top_sky130hd_mapped.v`)
 - [x] Layout final (`6_final.gds` + prints do GUI) nas duas plataformas
 - [x] Relatório técnico com tabela comparativa (PDF no Drive; texto completo em `docs/relatorio.md`)

@@ -11,13 +11,13 @@ docker run --rm -it -u $(id -u):$(id -g) -v "$PWD":/work -w /work \
 # dentro do container:
 source /OpenROAD-flow-scripts/env.sh
 export ORFS_DIR=/OpenROAD-flow-scripts
-make -f Makefile.synth stat                     # -> SinteseLogica/yosys_stat_nangate45.txt (e _hier.txt)
-make -f Makefile.synth stat PLATFORM=sky130hd   # -> SinteseLogica/yosys_stat_sky130hd.txt
+make -f Makefile.synth stat                     # -> SinteseLogica/yosys_stat_nangate45.txt (e _hier.txt) e handshake_top_nangate45_mapped.v
+make -f Makefile.synth stat PLATFORM=sky130hd   # -> SinteseLogica/yosys_stat_sky130hd.txt e handshake_top_sky130hd_mapped.v
 make -f Makefile.synth cdc                      # -> SinteseLogica/cdc_nangate45.txt (idem com PLATFORM=sky130hd)
 make -f Makefile.physical synth                 # síntese do ORFS (a netlist do view_orfs)
 ```
 
-O alvo `stat` faz a síntese independente: `synth -top handshake_top`, mapeamento dos flip-flops (`dfflibmap`) e da lógica (`abc`) na biblioteca da plataforma, e `stat` hierárquico e achatado. Os alvos `view_rtl`, `view_mapped` e `view_orfs` abrem o mesmo resultado no visualizador do Yosys.
+O alvo `stat` faz a síntese independente: `synth -top handshake_top`, mapeamento dos flip-flops (`dfflibmap`) e da lógica (`abc`) na biblioteca da plataforma, e `stat` hierárquico e achatado. A netlist achatada e mapeada fica em `SinteseLogica/handshake_top_<plataforma>_mapped.v` (versionada; gerada em 12/12 na mesma imagem, com o `stat` idêntico ao commitado). Com outra versão do Yosys o resultado muda: o Yosys 0.33 dá 561 flip-flops. Os alvos `view_rtl`, `view_mapped` e `view_orfs` abrem o mesmo resultado no visualizador do Yosys.
 
 Os esquemáticos dos sincronizadores (abaixo) são a saída do `view_mapped` gravada em arquivo em vez de aberta na tela:
 

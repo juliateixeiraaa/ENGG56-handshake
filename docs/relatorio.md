@@ -597,7 +597,7 @@ parados, o que o testbench confere por asserção._
 ## 4. Síntese lógica (Yosys)
 
 ### 4.1 Relatório de células
-Síntese independente (`make -f Makefile.synth stat`, netlist achatada), Yosys 0.68+post da imagem do ORFS usada na rodada oficial. Detalhes e comandos em [`sintese_yosys.md`](sintese_yosys.md).
+Síntese independente (`make -f Makefile.synth stat`, netlist achatada), Yosys 0.68+post da imagem do ORFS usada na rodada oficial. Relatórios em `SinteseLogica/yosys_stat_<plataforma>.txt` e netlists mapeadas em `SinteseLogica/handshake_top_nangate45_mapped.v` e `handshake_top_sky130hd_mapped.v`. Detalhes e comandos em [`sintese_yosys.md`](sintese_yosys.md).
 
 | Recurso | Nangate45 | Sky130HD | Comentário |
 |---|---|---|---|
