@@ -106,7 +106,7 @@ transição.
 | | Receiver | Sender |
 |---|---|---|
 | Entradas da FSM | `req_s` (REQ depois do sincronizador `u_req_sync`), OUT_READY, `rx_cnt == 15`, `rd_cnt == 15` | `ack_s` (ACK depois do sincronizador `u_ack_sync`), IN_VALID, `wr_cnt == 15`, `tx_cnt == 15` |
-| Saídas | ACK (para o domínio A), RX_DONE, OUT_VALID, DATA_OUT, OUT_DONE | IN_READY, REQ (para o domínio B), `tx_data` |
+| Saídas | ACK (para o domínio A), RX_DONE, OUT_VALID, DATA_OUT, OUT_DONE | IN_READY, REQ e `tx_data` (para o domínio B) |
 | Registradores | `state` (2 bits), `mem` (16 × 16 bits, sem reset), `rx_cnt` e `rd_cnt` (4 bits), `ack`, `rx_done`, `out_done` | `state` (3 bits), `mem` (16 × 16 bits, sem reset), `wr_cnt` e `tx_cnt` (4 bits), `req`, `tx_data` |
 | Parâmetros | WIDTH = 16, DEPTH = 16, SYNC_STAGES = 2 | WIDTH = 16, DEPTH = 16, SYNC_STAGES = 2 |
 | Estado inicial | WAIT_REQ (seta de reset, `rst_n = 0`) | CAPTURE (seta de reset, `rst_n = 0`) |
@@ -149,10 +149,10 @@ para DONE, onde fica até o reset.
 IN_READY é decodificado do estado (e forçado a 0 durante o reset). REQ sai de
 flip-flop, como o ACK do Receiver, porque cruza para o domínio B: o decodificador
 gera `set_req` em REQ e `clr_req` em WAIT_ACK_LOW, e o flip-flop muda na borda
-seguinte; por isso o diagrama mostra `set_req` e `clr_req` nos estados, e não
-REQ. Assim `tx_data`, carregado na borda que sai de LOAD, já está estável um
+seguinte. Assim `tx_data`, carregado na borda que sai de LOAD, já está estável um
 ciclo de CLK_A antes de REQ subir, e só volta a mudar no próximo LOAD,
-quando REQ = 0 e o ACK já caiu.
+quando REQ = 0 e o ACK já caiu. Como REQ muda um ciclo depois do estado, o
+diagrama mostra `set_req` e `clr_req` nos estados, e não REQ.
 
 ### 2.4 Decisões de projeto
 - **Polaridade do reset:** RESET_N ativo baixo; assertion assíncrona e deassertion síncrona por domínio (`reset_sync`).
