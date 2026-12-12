@@ -43,7 +43,7 @@ A organização segue o projeto `ENGG56/Exemplo/` da máquina virtual:
 │   ├── sync_placement.py     distância entre FF1 e FF2 de cada sincronizador no DEF final
 │   └── layout_images.tcl     prints do layout de cada etapa (GUI do OpenROAD sem tela)
 ├── docs/
-│   ├── relatorio.md              texto completo do relatório técnico (o PDF entregue é uma versão resumida, montada no Overleaf)
+│   ├── relatorio.md              texto completo do relatório técnico (o PDF entregue é uma versão resumida)
 │   ├── verificacao_topo_rtl.md   conferência do topo no view_rtl do Yosys
 │   ├── verificacao_tb_topo.md    testbench do topo: cenários, asserções e cobertura
 │   ├── verificacao_reset_t3.md   ondas do reset no meio do handshake (T3)
