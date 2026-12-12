@@ -63,7 +63,8 @@ quando REQ = 0 e o ACK já caiu.
 - **Armazenamento:** registradores (16 × 16 bits em cada bloco), sem reset nos dados.
 - **Codificação dos estados:** pelo critério da aula 2, a codificação binária
   serve até 4 estados e a one-hot é indicada de 4 a 32. O Sender tem 5 estados,
-  na faixa do one-hot; o Receiver tem 4, no limite em que as duas servem. O RTL
+  na faixa do one-hot; o Receiver tem 4, no limite em que as duas servem (o
+  exemplo do slide 40 da aula 2 usa binária com 4 estados). O RTL
   declara os estados como `enum` binário (3 e 2 bits) e deixa a codificação final
   para a síntese: o `fsm_recode` do Yosys (codificação `auto`) recodificou as duas máquinas em one-hot, o que está de
   acordo com o critério. O custo é pequeno: 7 flip-flops de estado em vez de 5,
@@ -71,7 +72,7 @@ quando REQ = 0 e o ACK já caiu.
   de que nenhuma saída depende. Em troca, os sinais ativos em um único estado vêm
   direto de um bit de estado, sem decodificação: na netlist, `set_req`, `load_tx`
   e `clr_req` no Sender e OUT_VALID no Receiver são as saídas desses flip-flops
-  (tabela em `docs/sintese_yosys.md`).
+  (tabela da seção Máquinas de estados de `docs/sintese_yosys.md`).
 - **RX_DONE × OUT_VALID na mesma borda de CLK_B:** a seção 9 do enunciado diz que
   "A interface externa de saída só começa a disponibilizar palavras após RX_DONE
   indicar a recepção integral do bloco." A dúvida do grupo era se esse "após" exige
