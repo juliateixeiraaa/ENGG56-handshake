@@ -24,8 +24,9 @@ OpenROAD (OpenROAD-flow-scripts), com restrições de temporização próprias p
 o cruzamento entre domínios. As sínteses foram feitas em duas plataformas,
 Nangate45 e Sky130HD, para comparar os resultados.
 
-A seção 2 descreve a arquitetura e as decisões de projeto; a seção 3, a
-verificação; as seções 4 e 5, as sínteses lógica e física; a seção 6 discute os
+A seção 2 descreve a arquitetura, as decisões de projeto e as alternativas de
+cruzamento de domínio; a seção 3, a verificação; as seções 4 e 5, as sínteses
+lógica e física, com o layout final; a seção 6 discute os
 limites da análise estática de temporização nos caminhos de CDC; e as seções 7
 e 8 trazem as dificuldades e a conclusão.
 
@@ -103,13 +104,13 @@ síntese os recodifica em one-hot (seção 2.4). O diagrama usa os nomes do RTL
 prefixo `S_` fica de fora. A linha DEFAULT dá o valor das saídas fora dos
 estados que as ativam; as ações entre colchetes acontecem na transição.
 
-| | Receiver |
-|---|---|
-| Entradas da FSM | `req_s` (REQ depois do sincronizador `u_req_sync`), OUT_READY, `rx_cnt == 15`, `rd_cnt == 15` |
-| Saídas | ACK (para o domínio A), RX_DONE, OUT_VALID, DATA_OUT, OUT_DONE |
-| Registradores | `state` (2 bits), `mem` (16 × 16 bits, sem reset), `rx_cnt` e `rd_cnt` (4 bits), `ack`, `rx_done`, `out_done` |
-| Parâmetros | WIDTH = 16, DEPTH = 16, SYNC_STAGES = 2 |
-| Estado inicial | WAIT_REQ (seta de reset, `rst_n = 0`) |
+| | Receiver | Sender |
+|---|---|---|
+| Entradas da FSM | `req_s` (REQ depois do sincronizador `u_req_sync`), OUT_READY, `rx_cnt == 15`, `rd_cnt == 15` | `ack_s` (ACK depois do sincronizador `u_ack_sync`), IN_VALID, `wr_cnt == 15`, `tx_cnt == 15` |
+| Saídas | ACK (para o domínio A), RX_DONE, OUT_VALID, DATA_OUT, OUT_DONE | IN_READY, REQ e `tx_data` (para o domínio B) |
+| Registradores | `state` (2 bits), `mem` (16 × 16 bits, sem reset), `rx_cnt` e `rd_cnt` (4 bits), `ack`, `rx_done`, `out_done` | `state` (3 bits), `mem` (16 × 16 bits, sem reset), `wr_cnt` e `tx_cnt` (4 bits), `req`, `tx_data` |
+| Parâmetros | WIDTH = 16, DEPTH = 16, SYNC_STAGES = 2 | WIDTH = 16, DEPTH = 16, SYNC_STAGES = 2 |
+| Estado inicial | WAIT_REQ (seta de reset, `rst_n = 0`) | CAPTURE (seta de reset, `rst_n = 0`) |
 
 WAIT_REQ espera o REQ sincronizado. Quando `req_s` sobe, a palavra de `rx_data`
 é gravada em `mem[rx_cnt]` e a máquina vai para WAIT_REQ_LOW, onde ACK = 1. A
@@ -140,17 +141,19 @@ na seção 2.4 (RX_DONE e OUT_VALID sobem na mesma borda).
 Máquina de Moore com 5 estados, codificados em binário (3 bits) no RTL e em
 one-hot na síntese (seção 2.4). A leitura do diagrama segue a mesma convenção
 do Receiver. Em CAPTURE, o Sender aceita uma palavra a cada ciclo com
-IN_VALID = 1 e a grava em `mem[wr_cnt]`; a 16ª palavra leva a LOAD. LOAD copia `mem[tx_cnt]` para `tx_data` e passa sempre a REQ. REQ
-espera o ACK sincronizado (`ack_s`) subir e WAIT_ACK_LOW espera ele cair; ao
-cair, `tx_cnt` avança e a máquina volta a LOAD para a próxima palavra ou, depois
-da 16ª, vai para DONE, onde fica até o reset.
+IN_VALID = 1 e a grava em `mem[wr_cnt]`; a 16ª palavra leva a LOAD. LOAD copia
+`mem[tx_cnt]` para `tx_data` e passa sempre a REQ. REQ espera o ACK
+sincronizado (`ack_s`) subir e WAIT_ACK_LOW espera ele cair; ao cair, `tx_cnt`
+avança e a máquina volta a LOAD para a próxima palavra ou, depois da 16ª, vai
+para DONE, onde fica até o reset.
 
 IN_READY é decodificado do estado (e forçado a 0 durante o reset). REQ sai de
 flip-flop, como o ACK do Receiver, porque cruza para o domínio B: o decodificador
 gera `set_req` em REQ e `clr_req` em WAIT_ACK_LOW, e o flip-flop muda na borda
 seguinte. Assim `tx_data`, carregado na borda que sai de LOAD, já está estável um
 ciclo de CLK_A antes de REQ subir, e só volta a mudar no próximo LOAD,
-quando REQ = 0 e o ACK já caiu.
+quando REQ = 0 e o ACK já caiu. Como REQ muda um ciclo depois do estado, o
+diagrama mostra `set_req` e `clr_req` nos estados, e não REQ.
 
 ### 2.4 Decisões de projeto
 - **Polaridade do reset:** RESET_N ativo baixo; assertion assíncrona e deassertion síncrona por domínio (`reset_sync`).
@@ -169,7 +172,7 @@ quando REQ = 0 e o ACK já caiu.
   de que nenhuma saída depende. Em troca, os sinais ativos em um único estado vêm
   direto de um bit de estado, sem decodificação: na netlist, `set_req`, `load_tx`
   e `clr_req` no Sender e OUT_VALID no Receiver são as saídas desses flip-flops
-  (tabela da seção Máquinas de estados de `docs/sintese_yosys.md`).
+  (seção 4.2).
 - **RX_DONE × OUT_VALID na mesma borda de CLK_B:** a seção 9 do enunciado diz que
   "A interface externa de saída só começa a disponibilizar palavras após RX_DONE
   indicar a recepção integral do bloco." A dúvida do grupo era se esse "após" exige
@@ -608,7 +611,7 @@ Síntese independente (`make -f Makefile.synth stat`, netlist achatada), Yosys 0
 ### 4.2 Análise da netlist
 - **Memórias:** 512 flip-flops sem reset. Na Nangate45, sem flip-flop com enable, cada bit tem um `MUX2_X1` que realimenta o valor fora da escrita; na Sky130HD o enable fica dentro do flip-flop. Os muxes de leitura 16:1 (`mem[tx_cnt]` e `mem[rd_cnt]`, 16 bits cada) viram portas AOI/OAI na síntese independente e `MUX2`/`mux4` na do ORFS.
 - **Contadores:** quatro contadores de 4 bits com reset assíncrono; na síntese do ORFS aparecem como 14 meio-somadores (`HA_X1`).
-- **FSMs:** o Yosys reconheceu as duas máquinas e as transições extraídas batem com os diagramas da seção 2.3. Ele recodificou as FSMs de binário para **one-hot** (5 e 4 bits) e removeu o bit do estado final (`S_DONE`, `S_FIM`), do qual não se sai e de que nenhuma saída depende: ficam 4 flip-flops no Sender e 3 no Receiver. O bit do estado inicial usa flip-flop com set assíncrono.
+- **FSMs:** o Yosys reconheceu as duas máquinas e as transições extraídas batem com os diagramas da seção 2.3. Ele recodificou as FSMs de binário para **one-hot** (5 e 4 bits) e removeu o bit do estado final (`S_DONE`, `S_FIM`), do qual não se sai e de que nenhuma saída depende: ficam 4 flip-flops no Sender e 3 no Receiver. O bit do estado inicial usa flip-flop com set assíncrono. Na netlist, o fio que sai de cada bit leva o nome do sinal que ele gera: `set_req` (S_REQ), `load_tx` (S_LOAD) e `clr_req` (S_WAIT_ACK_LOW) no Sender e `OUT_VALID` (S_OUTPUT) no Receiver; esses sinais não passam por nenhuma porta de decodificação.
 - **Sincronizadores:** `u_req_sync`, `u_ack_sync`, `u_rst_sync_a` e `u_rst_sync_b` são cadeias de 2 flip-flops do mesmo domínio, com o Q do primeiro direto no D do segundo, sem lógica entre eles (esquemáticos em `docs/img/cdc_sync_mapped_nangate45.svg` e `docs/img/reset_sync_mapped_nangate45.svg`).
 - **Independente × ORFS (Nangate45):** os mesmos 563 flip-flops; o ORFS chega a 1908 células e 4796,8 µm² (contra 1756 e 4361,1 µm²) porque preserva os muxes de leitura (921 `MUX2_X1`) e os somadores e já insere 175 buffers de fanout (`BUF_*` e `CLKBUF_X1`). Na Sky130HD a síntese independente usou células `lpflow_*`, que o ORFS proíbe; os números finais vêm do ORFS.
 
