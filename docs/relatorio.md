@@ -694,13 +694,61 @@ mostra nenhum endpoint sem restrição: todos caem nos grupos CLK_A, CLK_B,
 `path delay` (os três cruzamentos) ou `asynchronous` (recovery/removal dos
 resets dentro de cada domínio).
 
-### 5.2 Etapas do fluxo
-Prints do floorplan, do placement, das árvores de clock (CTS) e do roteamento nas duas plataformas, com legenda, em [`layout.md`](layout.md) (`docs/img/layout_<plataforma>_<etapa>.png`, gerados por `scripts/layout_images.tcl`).
+### 5.2 Etapas do fluxo e layout final
+O fluxo do ORFS executou floorplan, placement, CTS, roteamento global,
+roteamento detalhado e finishing nas duas plataformas. As Figuras 5.1 a 5.4
+mostram o layout ao fim de cada etapa e a Figura 5.5 mostra a posição dos
+sincronizadores. Em cada figura, a Nangate45 fica à esquerda e a Sky130HD à
+direita, e cada painel mostra o die inteiro; por isso a escala muda de um painel
+para o outro (o lado do die da Sky130HD é 2,2 vezes o da Nangate45). Os números
+de área, temporização e utilização do layout final estão na seção 5.3, e o
+layout final de cada plataforma (`6_final.gds`) está na pasta de entrega.
 
-- **Floorplan:** die quadrado de 113,5 µm (Nangate45) e 252,3 µm (Sky130HD). Pinos do domínio A na esquerda, do domínio B na direita e `RESET_N` embaixo (`io_constraints.tcl`). Malha de alimentação em metal1/metal4/metal7 na Nangate45 e met1/met4/met5 na Sky130HD, que também exige tapcells.
-- **Placement e CTS:** o Sender fica do lado dos pinos de entrada e o Receiver do lado dos de saída. A árvore de `CLK_A` cobre só a metade do Sender e a de `CLK_B` só a do Receiver.
-- **Roteamento:** DRC 0 e antena 0 nas duas plataformas.
-- **Sincronizadores:** FF1 e FF2 de cada cadeia ficaram a no máximo 6,8 µm um do outro na Nangate45 e 13,3 µm na Sky130HD (cerca de 6 % do lado do die, no máximo), com a saída do FF1 ligada só ao FF2 (tabelas em [`sintese_fisica.md`](sintese_fisica.md)).
+![Floorplan nas duas plataformas](img/layout_floorplan.png)
+
+_Figura 5.1 — Floorplan. Die quadrado de 113,5 µm (Nangate45) e 252,3 µm
+(Sky130HD), com utilização-alvo do core de 40 % e 35 % e razão de aspecto 1
+(`config.mk`). O core tem 77 linhas de células de 1,4 µm de altura na Nangate45
+e 91 linhas de 2,72 µm na Sky130HD. As faixas são a malha de alimentação
+(metal1, metal4 e metal7 na Nangate45; met1, met4 e met5 na Sky130HD, que também
+exige tapcells)._
+
+![Placement nas duas plataformas](img/layout_placement.png)
+
+_Figura 5.2 — Placement, antes do CTS, com densidade-alvo de 0,60 (Nangate45) e
+0,55 (Sky130HD). Os pinos do domínio A ficam na borda esquerda, os do domínio B
+na direita e RESET_N no meio da borda de baixo (`io_constraints.tcl`). As
+células ocupam a largura do core, com uma faixa livre em cima e embaixo._
+
+![Árvores de clock nas duas plataformas](img/layout_clocks.png)
+
+_Figura 5.3 — Árvores de clock no layout final: CLK_A em amarelo, entrando pela
+esquerda, e CLK_B em vermelho, entrando pela direita. Cada árvore cobre só a
+metade do seu domínio: a de CLK_A, o Sender, e a de CLK_B, o Receiver. O CTS
+inseriu 84 buffers (44 em CLK_A e 40 em CLK_B) e 55 cargas de balanceamento na
+Nangate45, e 54 buffers (29 e 25) e 40 cargas de balanceamento na Sky130HD. O
+skew ficou em 0,003 / 0,003 ns na Nangate45 e 0,013 / 0,006 ns na Sky130HD
+(CLK_A / CLK_B)._
+
+![Layout final roteado nas duas plataformas](img/layout_routing.png)
+
+_Figura 5.4 — Layout final roteado, sem a malha de alimentação e sem as fill
+cells, para que os fios de sinal apareçam. Cada cor é uma camada de metal. O
+Sender ocupa a metade esquerda, perto dos pinos de entrada, e o Receiver a
+metade direita, perto dos pinos de saída. Na Sky130HD, as linhas tracejadas
+verticais são as colunas de tapcells. DRC 0 e antena 0 nas duas plataformas._
+
+![Sincronizadores no layout final](img/layout_sync.png)
+
+_Figura 5.5 — Flip-flops dos sincronizadores no layout final: `u_req_sync` em
+amarelo, `u_ack_sync` em vermelho, `u_rst_sync_a` em verde e `u_rst_sync_b` em
+magenta. Na Nangate45 (recorte de x = 44 a 82 µm e y = 8 a 20 µm), os blocos
+estreitos em verde-escuro são os buffers que o reparo de hold inseriu em cada
+cadeia (`hold102` a `hold105`). Nas duas plataformas, os sincronizadores ficaram
+perto do meio do layout, na fronteira entre o Sender e o Receiver, e na metade
+de baixo, na direção do pino RESET_N. O FF2 de cada cadeia ficou a no
+máximo 6,8 µm do FF1 na Nangate45 e 13,3 µm na Sky130HD, e a saída do FF1 vai
+só para o FF2._
 
 ### 5.3 Resultados
 
