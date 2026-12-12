@@ -807,15 +807,7 @@ netlist e pelas asserções da simulação.
 
 ## 7. Dificuldades encontradas
 
-1. **Uma arquitetura simples o bastante para ser explicada.** A primeira versão
-   das FSMs foi considerada complexa demais na avaliação do professor. As duas
-   foram reescritas no estilo do exemplo TanqueFSM (registrador de estado,
-   decodificador combinacional com atribuições default e datapath separado),
-   sem mudar os nomes de sinais e estados. Para mostrar que o comportamento
-   continuou o mesmo, o testbench do topo foi rodado com o RTL antigo e com o
-   novo: o `sim.log` saiu idêntico (seção 5.3).
-
-2. **Restringir os cruzamentos sem esconder caminhos.** Sem exceções, o STA
+1. **Restringir os cruzamentos sem esconder caminhos.** Sem exceções, o STA
    mede os cruzamentos contra 0,1 ns, o mdc dos períodos; com
    `set_clock_groups -asynchronous`, todos sairiam da análise, como o enunciado
    alerta. A saída foi uma exceção por caminho, nomeando origem e destino
@@ -823,28 +815,28 @@ netlist e pelas asserções da simulação.
    junto com uma varredura da netlist que confirma que só existem os três
    cruzamentos esperados (seções 5.1 e 6).
 
-3. **Síntese independente × síntese do ORFS.** Na Sky130HD, o Yosys sozinho usou
+2. **Síntese independente × síntese do ORFS.** Na Sky130HD, o Yosys sozinho usou
    células `lpflow_*`, que o ORFS não permite. Os números finais dessa
    plataforma vêm da síntese do ORFS (seção 4.2).
 
-4. **Ler o "período mínimo" do ORFS.** O valor estimado pelo ORFS (período −
+3. **Ler o "período mínimo" do ORFS.** O valor estimado pelo ORFS (período −
    pior slack) é limitado pelos caminhos de saída, IN_READY e DATA_OUT, que
    incluem o atraso de saída do SDC, e não pela lógica interna. Foi preciso
    separar os caminhos internos com o STA de signoff para interpretar o número
    (seção 5.3).
 
-5. **Limitações do simulador.** O Icarus Verilog 12 não aceita asserções
+4. **Limitações do simulador.** O Icarus Verilog 12 não aceita asserções
    concorrentes nem `covergroup`. As propriedades foram escritas como asserções
    imediatas e a cobertura como contadores (seções 3.4 e 3.6). Para introduzir a
    semente sem mudar as ondas já documentadas, foi preciso reproduzir a conta
    do `$urandom_range` do Icarus (seção 3.5).
 
-6. **Interpretar o enunciado.** A frase "a interface externa de saída só começa
+5. **Interpretar o enunciado.** A frase "a interface externa de saída só começa
    a disponibilizar palavras após RX_DONE" deixava em aberto se era preciso um
    ciclo entre RX_DONE e OUT_VALID. O grupo decidiu que os dois sobem na mesma
    borda e o testbench confere isso em todos os cenários (seção 2.4).
 
-7. **Ambiente de execução.** As ferramentas rodam em Linux (na VM da disciplina
+6. **Ambiente de execução.** As ferramentas rodam em Linux (na VM da disciplina
    ou em Docker), e parte do grupo trabalhava no Windows, sem `make`.
    Para garantir que os resultados não dependem da máquina, o `sim.log` foi
    comparado por sha256 em máquinas diferentes, e o ORFS foi rodado sempre com a
