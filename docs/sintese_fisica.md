@@ -102,4 +102,4 @@ Em cada cadeia, o FF2 ficou a no máximo 2 linhas e 13,3 µm do FF1 (cerca de 6 
 ### Pontos de atenção
 
 - O pior slack de hold da Nangate45 é +0,001 ns (`u_sender.tx_cnt[3]` → `u_sender.state[3]`, CLK_A): fecha, mas com pouca folga. Uma rodada na VM (versão mais antiga do ORFS) pode dar um valor um pouco diferente.
-- O pior caminho do grupo `asynchronous` da Nangate45 é um removal com +0,01 ns de folga (`u_rst_sync_b.rst_ff[1]` → pino de reset de `u_receiver.state[2]`, contra CLK_B). Também fecha, com pouca margem, e vale o mesmo cuidado numa rodada na VM.
+- O pior caminho do grupo `asynchronous` da Nangate45 é um removal com +0,011 ns de folga (`u_rst_sync_b.rst_ff[1]` → reset de `u_receiver.u_req_sync.sync_ff[1]`, contra CLK_B). Também fecha, com pouca margem, e vale o mesmo cuidado numa rodada na VM.

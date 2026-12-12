@@ -168,7 +168,7 @@ stateDiagram-v2
 
 - **Bundled-data:** `tx_data` é carregado em `LOAD` e `req` só sobe no ciclo seguinte. O Receiver só captura depois que `req` passa pelos 2 flip-flops do sincronizador, então o dado está estável há pelo menos 1 ciclo de CLK_A + ~2 ciclos de CLK_B. `tx_data` só muda com `req = ack = 0`.
 - **Sinais de CDC vêm direto de flip-flops** (`req`, `ack`, `tx_data`), sem lógica combinacional, para não gerar glitches.
-- **RX_DONE × OUT_VALID:** sobem na mesma borda de CLK_B (decisão do grupo em 22/11). Nenhuma palavra é oferecida antes de RX_DONE, e o testbench verifica isso; um ciclo extra antes de `OUTPUT` não acrescentaria nada.
+- **RX_DONE × OUT_VALID:** sobem na mesma borda de CLK_B. Nenhuma palavra é oferecida antes de RX_DONE, e o testbench verifica isso; um ciclo extra antes de `OUTPUT` não acrescentaria nada.
 - **Reset:** `RESET_N` ativo baixo, um `reset_sync` por domínio (`reset_sender_n`, `reset_receiver_n`).
 - **Memórias em registradores** (array `mem[0:15]` de 16 bits), sem reset, para economizar área; só são lidas depois de escritas.
 - **SDC:** não usamos `set_clock_groups -asynchronous`. Os caminhos A↔B continuam na análise de setup com `set_max_delay` (orçamento = menor período); só a análise de hold entre domínios e o caminho da porta `RESET_N` são excluídos. Detalhes em `handshake.sdc`.

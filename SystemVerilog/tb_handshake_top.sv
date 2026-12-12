@@ -184,7 +184,7 @@ module tb_handshake_top;
             assert (!OUT_VALID || RX_DONE) else fail("OUT_VALID ativo antes de RX_DONE");
 
             // OUT_VALID sobe na mesma borda de CLK_B que RX_DONE
-            // (ver relatório, seção 2.3)
+            // (ver relatório, decisões de projeto)
             if (RX_DONE && !prev_rxdone) begin
                 assert (OUT_VALID) else fail("OUT_VALID não subiu junto com RX_DONE");
             end
