@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1470" width="2400" height="1470" font-family="Noto Sans, Liberation Sans, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+<rect width="2400" height="1470" fill="#fff"/>
+<text x="60" y="92" font-size="48" font-weight="700" fill="#0f172a" text-anchor="start" font-family="Noto Sans, Liberation Sans, sans-serif">Mapa do testbench — tb_handshake_top</text>
+<text x="60" y="140" font-size="24" font-weight="400" fill="#475569" text-anchor="start" font-family="Noto Sans, Liberation Sans, sans-serif">Papéis da arquitetura de testbench autochecável e o trecho do tb_handshake_top.sv que faz cada um</text>
+<rect x="40" y="180" width="2320" height="1120" rx="16" fill="#fafafa" stroke="#cbd5e1" stroke-width="3"/>
+<text x="70" y="222" font-size="24" font-weight="700" fill="#64748b" text-anchor="start" font-family="Noto Sans, Liberation Sans, sans-serif">tb_handshake_top (módulo sem portas)</text>
+<rect x="80" y="260" width="330" height="760" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="245.0" y="330" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Gerador</text>
+<text x="245.0" y="370" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">gen_words()</text>
+<text x="245.0" y="400" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">rnd()</text>
+<text x="245.0" y="430" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">+seed</text>
+<text x="245.0" y="468" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">palavras dirigidas:</text>
+<text x="245.0" y="497" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">A500+i (T1, T2, T7)</text>
+<text x="245.0" y="526" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">walking one (T3)</text>
+<text x="245.0" y="555" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif"></text>
+<text x="245.0" y="584" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">palavras aleatórias:</text>
+<text x="245.0" y="613" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">T4, T5 e T6</text>
+<text x="245.0" y="642" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif"></text>
+<text x="245.0" y="671" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">esperas aleatórias:</text>
+<text x="245.0" y="700" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">ciclos com IN_VALID = 0</text>
+<text x="245.0" y="729" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">e com OUT_READY = 0</text>
+<text x="245.0" y="758" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif"></text>
+<text x="245.0" y="787" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">seed = 0 por padrão,</text>
+<text x="245.0" y="816" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">impressa no sim.log</text>
+<rect x="1990" y="260" width="330" height="760" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="2155.0" y="330" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Checker /</text>
+<text x="2155" y="368" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Scoreboard</text>
+<text x="2155" y="430" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">DATA_IN ===</text>
+<text x="2155" y="460" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">words[in_count]</text>
+<text x="2155" y="520" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">DATA_OUT ===</text>
+<text x="2155" y="550" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">words[out_count]</text>
+<text x="2155" y="610" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">check_counts()</text>
+<text x="2155" y="648" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">16 capturas, 16</text>
+<text x="2155" y="677" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">handshakes e 16</text>
+<text x="2155" y="706" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">entregas (T2, T4–T6)</text>
+<text x="2155" y="764" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">falha → fail()</text>
+<text x="2155" y="793" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">→ $error</text>
+<rect x="470" y="260" width="1460" height="150" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-width="2.5"/>
+<text x="1200.0" y="300" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Modelo de referência</text>
+<text x="1200.0" y="340" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">words[0:15]</text>
+<text x="1200.0" y="378" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">saída i = entrada i: as 16 palavras saem na mesma ordem e com o mesmo conteúdo</text>
+<rect x="470" y="500" width="310" height="250" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="625.0" y="545" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Driver</text>
+<text x="625.0" y="585" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">drive_inputs()</text>
+<text x="625.0" y="623" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">palavra → IN_VALID e</text>
+<text x="625.0" y="652" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">DATA_IN; espera</text>
+<text x="625.0" y="681" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">IN_READY (valid/ready,</text>
+<text x="625.0" y="710" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">borda de CLK_A)</text>
+<rect x="470" y="800" width="310" height="200" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="625.0" y="845" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Monitor de entrada</text>
+<text x="625.0" y="885" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">always @(posedge CLK_A)</text>
+<text x="625.0" y="923" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">IN_VALID &amp;&amp; IN_READY</text>
+<text x="625.0" y="952" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">→ palavra aplicada</text>
+<rect x="900" y="470" width="600" height="500" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+<text x="1200" y="515" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">DUV: handshake_top</text>
+<rect x="925" y="580" width="225" height="250" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5"/>
+<rect x="1250" y="580" width="225" height="250" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="2.5"/>
+<text x="1037" y="625" font-size="26" font-weight="700" fill="#1e3a8a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">u_sender</text>
+<text x="1037" y="658" font-size="20" font-weight="400" fill="#1e3a8a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">domínio CLK_A</text>
+<text x="1362" y="625" font-size="26" font-weight="700" fill="#14532d" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">u_receiver</text>
+<text x="1362" y="658" font-size="20" font-weight="400" fill="#14532d" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">domínio CLK_B</text>
+<path d="M1150,710 L1248,710" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#b)"/>
+<text x="1200" y="700" font-size="20" font-weight="400" fill="#b45309" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">req</text>
+<path d="M1150,770 L1248,770" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#b)"/>
+<text x="1200" y="760" font-size="20" font-weight="400" fill="#b45309" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">tx_data</text>
+<path d="M1250,805 L1152,805" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#b)"/>
+<text x="1200" y="830" font-size="20" font-weight="400" fill="#b45309" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">ack</text>
+<text x="1200" y="880" font-size="20" font-weight="400" fill="#64748b" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">RTL sob verificação</text>
+<text x="1200" y="910" font-size="20" font-weight="400" fill="#64748b" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">(sender, receiver, cdc_sync, reset_sync)</text>
+<rect x="1600" y="470" width="340" height="230" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="1770.0" y="515" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Monitor de saída</text>
+<text x="1770.0" y="555" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">always @(posedge CLK_B)</text>
+<text x="1770.0" y="593" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">OUT_VALID &amp;&amp; OUT_READY</text>
+<text x="1770.0" y="622" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">→ palavra entregue</text>
+<rect x="1600" y="740" width="340" height="230" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="1770.0" y="785" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Actor</text>
+<text x="1770.0" y="825" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">consume_outputs()</text>
+<text x="1770.0" y="863" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">circuito externo: espera</text>
+<text x="1770.0" y="892" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">RX_DONE e dirige</text>
+<text x="1770.0" y="921" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">OUT_READY</text>
+<path d="M410,335 L468,335" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<path d="M410,625 L468,625" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="440" y="610" font-size="18" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">words</text>
+<path d="M1930,335 L1988,335" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="1960" y="320" font-size="18" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">esperado</text>
+<path d="M898,590 L782,590" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="840" y="578" font-size="17" font-weight="400" fill="#475569" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">IN_READY</text>
+<path d="M780,640 L898,640" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="840" y="628" font-size="17" font-weight="400" fill="#475569" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">IN_VALID</text>
+<path d="M780,690 L898,690" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="840" y="678" font-size="17" font-weight="400" fill="#475569" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">DATA_IN</text>
+<circle cx="850" cy="690" r="6" fill="#475569"/>
+<path d="M850,690 L850,900 L782,900" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<path d="M1500,560 L1598,560" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="1550" y="548" font-size="16" font-weight="400" fill="#475569" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">DATA_OUT</text>
+<path d="M1500,610 L1598,610" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="1550" y="598" font-size="16" font-weight="400" fill="#475569" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">OUT_VALID</text>
+<path d="M1500,810 L1598,810" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="1550" y="798" font-size="16" font-weight="400" fill="#475569" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">RX_DONE</text>
+<path d="M1598,880 L1502,880" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="1550" y="905" font-size="16" font-weight="400" fill="#475569" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">OUT_READY</text>
+<path d="M1940,585 L1988,585" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="1965" y="570" font-size="18" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">obs.</text>
+<path d="M625,1000 L625,1040 L2155,1040 L2155,1022" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="1395" y="1026" font-size="18" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">palavra aplicada na entrada</text>
+<rect x="80" y="1090" width="530" height="180" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="345.0" y="1132" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Clock e reset</text>
+<text x="345.0" y="1172" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">apply_reset() · reset_now()</text>
+<text x="345.0" y="1210" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">CLK_A e CLK_B independentes,</text>
+<text x="345.0" y="1239" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">períodos trocados por cenário</text>
+<rect x="650" y="1090" width="530" height="180" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="915.0" y="1132" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Asserções imediatas</text>
+<text x="915.0" y="1172" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">assert (...) else fail(...)</text>
+<text x="915.0" y="1210" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">valid/ready, 4 fases REQ/ACK,</text>
+<text x="915.0" y="1239" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">tx_data estável, reset síncrono</text>
+<rect x="1220" y="1090" width="530" height="180" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="1485.0" y="1132" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Cobertura funcional</text>
+<text x="1485.0" y="1172" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">cover_hit() · cover_report()</text>
+<text x="1485.0" y="1210" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">estados, transições, reset em cada</text>
+<text x="1485.0" y="1239" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">estado e esperas → tabela no sim.log</text>
+<rect x="1790" y="1090" width="530" height="180" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="2055.0" y="1132" font-size="30" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">Sequência de cenários</text>
+<text x="2055.0" y="1172" font-size="21" font-weight="400" fill="#1d4ed8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">initial: T1 … T7</text>
+<text x="2055.0" y="1210" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">chama gerador, driver e actor;</text>
+<text x="2055.0" y="1239" font-size="21" font-weight="400" fill="#475569" text-anchor="middle" font-family="Noto Sans, Liberation Sans, sans-serif">finish_sim() imprime o resultado</text>
+<path d="M345,1090 L345,1060 L980,1060 L980,972" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="660" y="1080" font-size="18" font-weight="400" fill="#475569" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">CLK_A, CLK_B, RESET_N</text>
+<path d="M915,1090 L915,1075 L1180,1075 L1180,972" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#a)"/>
+<path d="M1485,1090 L1485,1075 L1300,1075 L1300,972" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#a)"/>
+<line x1="60" y1="1360" x2="140" y2="1360" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<text x="155" y="1367" font-size="22" font-weight="400" fill="#334155" text-anchor="start" font-family="Noto Sans, Liberation Sans, sans-serif">transação ou sinal entre componentes</text>
+<line x1="640" y1="1360" x2="720" y2="1360" stroke="#475569" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#a)"/>
+<text x="735" y="1367" font-size="22" font-weight="400" fill="#334155" text-anchor="start" font-family="Noto Sans, Liberation Sans, sans-serif">observa sinais internos do DUV (state, req, ack, tx_data)</text>
+<line x1="1420" y1="1360" x2="1500" y2="1360" stroke="#b45309" stroke-width="3" marker-end="url(#b)"/>
+<text x="1515" y="1367" font-size="22" font-weight="400" fill="#334155" text-anchor="start" font-family="Noto Sans, Liberation Sans, sans-serif">cruzamento de domínio dentro do DUV</text>
+<text x="60" y="1420" font-size="22" font-weight="400" fill="#334155" text-anchor="start" font-family="Noto Sans, Liberation Sans, sans-serif">Os papéis foram agrupados onde o projeto é simples: o checker fica dentro dos monitores, e o modelo de referência é a lista words[] (o sistema não transforma os dados).</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTplY2U5ZTc3ZC1mM2IwLTRkNjUtYTQzYy0yNmM2Yjg4ZGIyY2YAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaBdrf0t0GEpEz0A4JcptZNsAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxZWVmODI0NS0xYzBmLTQwMDAtYWU0Mi01YmI2ZWVhZjM0MTZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoHD3/X5Z48PK7joTuc2mjFwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggibp8vJGcrKG4jBVv2ZGiiUev3jce2gY9JGJ2HiSjeXCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDD5+hYDxaXplM7T4CYm5tMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDGjtPUl/kdt0hDZU/+FqeT2fDpaaXAApXGo0j4WCrOsZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVMTZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmVjZTllNzdkLWYzYjAtNGQ2NS1hNDNjLTI2YzZiODhkYjJjZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjgzODg4NDhkLWQ3MjYtNDNiOC1iYmFkLTQzMWNlYjIzNTMwYnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCJuny8kZysobiMFW/ZkaKJR6/eNx7aBj0kYnYeJKN5cKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggZFwYr4yTp++sAHATbxB/0bPJxeQeNdjrKzgKRYhcvDeiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggE3TBJACJWlTNapx4EeaYYMnoYRJyNOZvcqYieAMGwx10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQOkllbz34o2wixDXhOiYURdtdGfZ5bgzkkcotEKDGbu6XsPPmpZdkcKdqLULp3FklbRKDPit7Nd4uI/n1PyWsIU=</c2pa:manifest></metadata></svg>

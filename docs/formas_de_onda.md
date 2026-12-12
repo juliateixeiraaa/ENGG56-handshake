@@ -3,7 +3,7 @@
 Tarefa: **Capturar formas de onda: entrada, handshake REQ/ACK e leitura externa** · conferida em 02/12/2026
 Base: `main` em `dcf4a55` (merge do PR #11) · Simulador: Icarus Verilog 12 · Ondas: GTKWave
 
-Este documento reúne os prints das formas de onda do `tb_handshake_top`, um por aspecto pedido na seção 3.3 do relatório. Os prints ficam em `docs/img/`; na entrega final (12/12) eles vão para o Drive com as mesmas legendas.
+Este documento reúne os prints das formas de onda do `tb_handshake_top`, um por aspecto pedido na seção 3.7 do relatório. Os prints ficam em `docs/img/`; na entrega final (12/12) eles vão para o Drive com as mesmas legendas.
 
 ## Como reproduzir
 
@@ -16,7 +16,7 @@ Todos os `.gtkw` usam os mesmos sinais do `scripts/ondas.gtkw`, só mudam a jane
 
 ## Índice
 
-| Item da seção 3.3 | Print | Cenário | `.gtkw` |
+| Item da seção 3.7 | Print | Cenário | `.gtkw` |
 |---|---|---|---|
 | liberação do reset | [`t1_reset.png`](img/t1_reset.png) | T1 | `scripts/t1_reset.gtkw` |
 | (a) captura na entrada | [`t2_fluxo.png`](img/t2_fluxo.png) e [`t4_entrada.png`](img/t4_entrada.png) | T2 e T4 | `scripts/t2_fluxo.gtkw`, `scripts/t4_entrada.gtkw` |

@@ -12,7 +12,7 @@
 ## 1. Introdução
 
 Este trabalho projeta um circuito digital que transfere um bloco de dados entre
-dois domínios de clock assíncronos entre si. O bloco Sender, no domínio CLK_A, 
+dois domínios de clock assíncronos entre si. O bloco Sender, no domínio CLK_A,
 captura 16 palavras de 16 bits por uma interface valid/ready de entrada. Em
 seguida, envia as palavras uma a uma ao bloco Receiver, no domínio CLK_B, por um
 handshake REQ/ACK de 4 fases com o barramento de dados em *bundled-data*: o
@@ -185,8 +185,26 @@ quando REQ = 0 e o ACK já caiu.
 
 ## 3. Verificação funcional
 
+O testbench do topo (`SystemVerilog/tb_handshake_top.sv`) é autochecável: gera
+os estímulos, compara cada palavra entregue com a esperada, verifica o protocolo
+com 37 asserções imediatas e mede a cobertura funcional. Os sete cenários
+(T1–T7) passam com a semente padrão e com outras 41 sementes testadas, e a
+cobertura fecha em 29 de 29 itens.
+
 ### 3.1 Ambiente
-_Icarus Verilog (`-g2012`) + GTKWave. Clocks com períodos distintos e fases iniciais diferentes._
+Simulação no Icarus Verilog 12 (`iverilog -g2012 -Wall`, sem warnings) e ondas
+no GTKWave:
+
+```bash
+make -f Makefile.simulation sim            # T1–T7: log em Simulacao/sim.log, ondas em Simulacao/tb_handshake_top.vcd
+make -f Makefile.simulation sim SEED=7     # mesma simulação com outra semente
+make -f Makefile.simulation sim_sender     # testbench unitário do Sender
+make -f Makefile.simulation sim_receiver   # testbench unitário do Receiver
+```
+
+O log termina com `TODOS OS TESTES PASSARAM (seed = N)` ou com
+`FALHA: K erro(s) (seed = N)`, e o alvo `sim` retorna erro quando a primeira
+frase não aparece.
 
 Os períodos de cada cenário foram escolhidos com mdc(T_A, T_B) = 0,1 ns, para
 que a fase relativa entre as bordas de CLK_A e CLK_B passe por muitos valores
@@ -197,7 +215,7 @@ SDC (Nangate45 e Sky130HD) por rastreabilidade, não por exigência de temporiza
 | Cenário | CLK_A (ns) | CLK_B (ns) | Razão | Fases distintas | Repete a cada |
 |---|---|---|---|---|---|
 | T1, T2, T3 | 4,0 | 5,7 | 40:57 | 40 | 228 ns |
-| T4 | 10,0 | 14,3 | 100:143 | 100 | 1430 ns |
+| T4 e T7 | 10,0 | 14,3 | 100:143 | 100 | 1430 ns |
 | T5 | 23,3 | 7,0 | 233:70 | 70 | 1631 ns |
 | T6 | 10,0 | 10,1 | 100:101 | 100 | 1010 ns |
 
@@ -206,21 +224,302 @@ Fases iniciais: os clocks começam com atrasos diferentes (`#1.3` para CLK_A e
 subida de CLK_A ocorre em 3,3 ns e a de CLK_B em 6,55 ns. Nas trocas de período
 entre cenários, os clocks continuam rodando, então a fase não é reiniciada.
 
-### 3.2 Cenários
+### 3.2 Arquitetura do testbench
 
-| Cenário | Descrição | Resultado |
+![Mapa do testbench](img/mapa_tb.png)
+
+_Figura 3.1 — Mapa do testbench: papéis da arquitetura autochecável e o trecho
+de `tb_handshake_top.sv` que faz cada um._
+
+O testbench segue a arquitetura autochecável da aula de testbenches (gerador,
+driver, monitor, checker, modelo de referência e scoreboard) e usa um actor,
+como na metodologia Brazil-IP, para fazer o papel do circuito externo na saída.
+Como o projeto é pequeno, alguns papéis ficam agrupados, o que a aula admite: o
+checker fica dentro dos monitores, e o modelo de referência é a própria lista
+de palavras geradas.
+
+| Papel | No `tb_handshake_top.sv` | O que faz |
 |---|---|---|
-| T1 | Reset inicial e liberação síncrona | **TODO** |
-| T2 | Fluxo sem esperas; IN_VALID extra ignorado | **TODO** |
-| T3 | Reset assíncrono durante o handshake | **TODO** |
-| T4 | Esperas aleatórias em IN_VALID e OUT_READY | **TODO** |
-| T5 | Clocks invertidos (A lento, B rápido) | **TODO** |
-| T6 | Clocks quase iguais (10,0 / 10,1 ns) | **TODO** |
+| Gerador | `gen_words()`, `rnd()` | cria as 16 palavras de cada cenário, dirigidas (`A500`+i, walking one) ou aleatórias, e sorteia as esperas na entrada e na saída |
+| Driver | `drive_inputs(max_gap)` | converte cada palavra em IN_VALID e DATA_IN e os mantém até a captura (IN_VALID e IN_READY em 1 na borda de CLK_A) |
+| Actor | `consume_outputs(ready_pct)` | faz o papel do circuito que recebe os dados: espera RX_DONE e dirige OUT_READY, ativo em `ready_pct` % dos ciclos |
+| Monitor de entrada | `always @(posedge CLK_A)` | registra cada palavra aceita na entrada (`in_count`) |
+| Monitor de saída | `always @(posedge CLK_B)` | registra cada palavra aceita na saída (`out_count`) e acompanha OUT_VALID, DATA_OUT, RX_DONE e OUT_DONE |
+| Modelo de referência | `words[0:15]` | resultado esperado: a palavra i da saída é a palavra i da entrada. O sistema não transforma os dados, então o modelo é a lista gerada |
+| Checker e scoreboard | comparações nos monitores e `check_counts()` | compara DATA_IN e DATA_OUT com `words[]`, na ordem; ao fim de cada transferência confere 16 capturas, 16 handshakes e 16 entregas. Como as palavras não podem sair fora de ordem, basta um índice de cada lado, sem fila |
+| Clock e reset | dois `initial` com `forever`, `apply_reset()`, `reset_now()` | gera CLK_A e CLK_B independentes, com período trocado por cenário, e aplica RESET_N fora das bordas de clock |
+| Asserções | `assert (...) else fail(...)` | verificam o protocolo o tempo todo (seção 3.4) |
+| Cobertura funcional | `cover_hit()`, `cover_report()` | contam estados, transições, resets e esperas (seção 3.6) |
+| Sequência de cenários | `initial` principal | roda T1 a T7 e termina com `finish_sim()`, que imprime a cobertura e o resultado |
 
-### 3.3 Formas de onda
-_Prints com legenda: (a) captura na entrada, (b) um ciclo completo REQ/ACK
-mostrando os sincronizadores, (c) leitura com OUT_READY inativo, (d) RX_DONE e
-OUT_DONE, (e) reset no meio da transferência._
+**Sem corrida entre TB e DUV.** O driver e o actor escrevem IN_VALID, DATA_IN e
+OUT_READY com atribuição não bloqueante (`<=`) logo depois da borda ativa. A
+atualização só acontece na região NBA, então o DUV, que amostra na mesma borda,
+vê o valor anterior. Os monitores também leem na borda ativa e veem os mesmos
+valores que o DUV amostra. A cobertura de estados lê `state` na borda de
+descida, no meio do ciclo, quando ele já está estável.
+
+**Caixa-branca.** As asserções do handshake e a cobertura leem sinais internos
+(`dut.req`, `dut.ack`, `dut.tx_data`, `dut.u_sender.state` e
+`dut.u_receiver.state`). Por isso o TB do topo roda só no RTL, e os nomes desses
+sinais e estados ficaram fixos na refatoração.
+
+**Testbenches unitários.** `tb_sender.sv` e `tb_receiver.sv` testam cada bloco
+sozinho, com 6 cenários cada (S1–S6 e R1–R6, descritos no README). Neles o
+outro lado do handshake é um actor: no `tb_sender`, um modelo do Receiver que
+sincroniza REQ e responde ACK depois de esperas aleatórias; no `tb_receiver`, um
+modelo do Sender que dirige REQ e `tx_data`, com valores aleatórios em
+`tx_data` fora da janela do handshake. Os dois têm modo netlist (`-DNETLIST`).
+
+### 3.3 Cenários
+
+Resultados com a semente padrão (`Simulacao/sim.log`, seed = 0). Todas as
+asserções da seção 3.4 ficam ligadas em todos os cenários.
+
+| Cenário | Clocks A / B (ns) | Estímulo | O que verifica | Resultado |
+|---|---|---|---|---|
+| T1 | 4,0 / 5,7 | RESET_N cai em 0,5 ns e sobe em 23,91 ns | valores de reset; liberação de `reset_sender_n` e `reset_receiver_n` na borda do próprio clock; IN_READY = 1 depois | passou: os resets internos caem junto com RESET_N e sobem na 2ª borda de cada domínio |
+| T2 | 4,0 / 5,7 | palavras `A500`+i sem esperas; OUT_READY = 1 em todos os ciclos depois de RX_DONE; no fim, IN_VALID = 1 com DATA_IN = `dead` | ordem e conteúdo; 16 capturas, 16 handshakes e 16 entregas; IN_VALID extra ignorado | passou: 16/16 palavras na ordem; `dead` não foi capturada |
+| T3 | 4,0 / 5,7 | walking one; RESET_N cai 3,141 ns depois do 5º ACK | valores de reset aplicados na hora; RX_DONE = 0 depois do reset | passou: reset com o Sender em `S_REQ` e o Receiver em `S_WAIT_REQ_LOW`; o T4 recomeça do zero |
+| T4 | 10,0 / 14,3 | palavras aleatórias; até 4 ciclos com IN_VALID = 0 antes de cada palavra; OUT_READY = 1 em 35 % dos ciclos | esperas nas duas interfaces; DATA_OUT e OUT_VALID parados enquanto OUT_READY = 0 | passou: 16/16, com 21 ciclos de espera na entrada e 42 na saída |
+| T5 | 23,3 / 7,0 | palavras aleatórias; até 3 ciclos de espera; OUT_READY = 1 em 50 % dos ciclos | clocks invertidos (CLK_A lento) | passou: 16/16, com 24 ciclos de espera na entrada e 16 na saída |
+| T6 | 10,0 / 10,1 | palavras aleatórias, sem esperas | bordas quase coincidentes: a fase escorrega 0,1 ns por ciclo | passou: 16/16 |
+| T7 | 10,0 / 14,3 | palavras `A500`+i; 8 resets, cada um 0,3 ns depois de a FSM entrar no estado alvo | reset em cada estado das duas FSMs e retomada depois dele | passou: reset nos 5 estados do Sender e nos 4 do Receiver; 16/16 palavras no último envio |
+
+T1 a T6 são os cenários pedidos no enunciado (reset, transferência, esperas na
+entrada e na saída, relação de fase não fixa). O T7 foi acrescentado para fechar
+a cobertura de reset (seção 3.6) e fica depois do T6 para não mudar as ondas de
+T1–T6. No T7, o reset entra antes da borda seguinte porque `S_LOAD` dura só 1
+ciclo de CLK_A.
+
+### 3.4 Asserções
+
+As checagens são asserções imediatas, `assert (expressão) else fail(mensagem)`,
+avaliadas quando a execução chega nelas: em blocos `always` disparados por uma
+borda de clock ou de um sinal, e dentro das tasks. O Icarus Verilog 12 não aceita
+asserções concorrentes (`assert property` dá erro de sintaxe). Por isso as
+propriedades temporais foram escritas como asserções imediatas amostradas na
+borda certa, guardando o valor do ciclo anterior quando é preciso (`prev_valid`,
+`prev_data`, `prev_rxdone`, `prev_outdone`). A coluna SVA mostra a propriedade
+equivalente na notação da aula. Nas linhas do handshake, `req` e `ack` são de
+domínios diferentes; no TB, o evento de amostragem é a própria borda do sinal.
+
+| Grupo | Propriedade | Amostrada em | SVA equivalente |
+|---|---|---|---|
+| Entrada | a palavra aceita é a esperada; não há 17ª captura | `posedge CLK_A` | — |
+| Saída | DATA_OUT na ordem e com o conteúdo esperados; não há 17ª entrega | `posedge CLK_B` | — |
+| Saída | OUT_VALID e DATA_OUT parados enquanto OUT_READY = 0 | `posedge CLK_B` | `OUT_VALID && !OUT_READY \|=> OUT_VALID && $stable(DATA_OUT)` |
+| Saída | OUT_VALID só com RX_DONE = 1 | `posedge CLK_B` | `OUT_VALID \|-> RX_DONE` |
+| Saída | OUT_VALID sobe na mesma borda que RX_DONE | `posedge CLK_B` | `$rose(RX_DONE) \|-> OUT_VALID` |
+| Saída | RX_DONE não cai sem reset | `posedge CLK_B` | `RX_DONE \|=> RX_DONE` |
+| Saída | OUT_DONE só sobe depois da 16ª palavra | `posedge CLK_B` | `$rose(OUT_DONE) \|-> out_count == 16` |
+| Handshake (interno) | REQ sobe só com ACK = 0; ACK sobe só com REQ = 1; REQ cai só com ACK = 1; ACK cai só com REQ = 0 | bordas de `req` e `ack` | `$rose(req) \|-> !ack`, `$rose(ack) \|-> req`, `$fell(req) \|-> ack`, `$fell(ack) \|-> !req` |
+| Handshake (interno) | `tx_data` não muda com REQ ou ACK ativo (bundled-data) | cada mudança de `tx_data` | `req \|\| ack \|-> $stable(tx_data)` |
+| Reset | `reset_sender_n` e `reset_receiver_n` sobem só na borda do próprio clock | subida de cada reset interno | — |
+| Reset | 0,01 ns depois de RESET_N cair: resets internos, IN_READY, RX_DONE, OUT_VALID, OUT_DONE, REQ e ACK em 0 | `check_reset_values()` | — |
+| Reset | depois da liberação: resets internos e IN_READY em 1 | `apply_reset()` | — |
+| Fim da transferência | 16 capturas, 16 handshakes e 16 entregas; depois da 16ª palavra, OUT_DONE = 1, OUT_VALID = 0 e RX_DONE = 1 | `check_counts()`, `consume_outputs()` | — |
+| Cobertura | nenhuma transição fora do diagrama das FSMs | cada mudança de estado | `illegal_bins` |
+
+Ao todo são 37 comandos `assert`. Quando um falha, `fail()` conta o erro e o
+reporta com `$error`, junto com o instante e o cenário; cada mensagem é única e
+identifica a asserção. Com um erro persistente, a simulação para depois de 20
+erros, e um watchdog encerra em 200 µs se algum cenário travar. Nos dois casos o
+log termina com a tabela de cobertura e a linha `FALHA`.
+
+**Vacuidade.** Uma asserção cujo antecedente nunca ocorre passa sem testar nada.
+A tabela de cobertura (seção 3.6) mostra que os antecedentes foram exercitados:
+por exemplo, os 61 ciclos com OUT_VALID = 1 e OUT_READY = 0 exercitaram a
+asserção de estabilidade da saída, e os 13 resets contados exercitaram as de
+reset.
+
+**As asserções detectam erros de verdade.** Para conferir, plantamos 16 erros no
+RTL, um de cada vez, e rodamos o testbench com a semente padrão. Ele detectou 15:
+
+| Erro plantado | Primeira mensagem do log |
+|---|---|
+| Receiver: ACK cai sem esperar REQ cair | ACK caiu com REQ ainda ativo |
+| Receiver: `rd_cnt` não avança | saída 1: esperado a501, recebido a500 |
+| Receiver: ignora OUT_READY | saída 0: esperado a500, recebido a501 |
+| Receiver: RX_DONE uma palavra antes | saída 15: esperado a50f, recebido xxxx |
+| Receiver: OUT_DONE uma palavra antes | OUT_DONE ativo antes da 16a palavra |
+| Receiver: bit 0 do dado invertido na escrita | saída 0: esperado a500, recebido a501 |
+| Receiver: DATA_OUT lê a palavra seguinte | saída 0: esperado a500, recebido a501 |
+| Receiver: RX_DONE não fica em 1 | OUT_VALID ativo antes de RX_DONE |
+| Receiver: entrada do sincronizador de REQ presa em 0 | timeout da simulação |
+| Sender: pula `S_REQ` | item de cobertura não previsto (S_LOAD -> S_WAIT_ACK_LOW) |
+| Sender: `tx_data` recarregado com a palavra seguinte durante o REQ | saída 0: esperado a500, recebido a501 |
+| Sender: IN_READY ativo depois de 16 palavras | palavra extra capturada na entrada: dead |
+| Sender: não espera ACK subir | REQ caiu antes do ACK |
+| Sender: não espera ACK cair | tx_data mudou durante o handshake |
+| Sender: `wr_cnt` pula palavras | timeout da simulação |
+| `reset_sync`: libera com 1 flip-flop em vez de 2 | não detectado |
+
+O erro não detectado continua liberando o reset na borda do clock, só que uma
+borda antes. O testbench confere que a liberação acontece em uma borda, mas não
+em qual. Fica como limitação; o print do T1 (Figura 3.2) mostra a liberação na
+2ª borda.
+
+### 3.5 Semente
+
+O testbench lê `+seed=N` (padrão 0) e imprime a semente na primeira e na última
+linha do `sim.log`. Todas as escolhas aleatórias (palavras de T4 a T6, esperas
+na entrada e OUT_READY na saída) usam essa semente, então qualquer falha se
+repete rodando de novo com a semente do log (`make -f Makefile.simulation sim
+SEED=N`).
+
+A função `rnd(max)` sorteia um inteiro em [0, max] com a mesma conta do
+`$urandom_range` do Icarus, mas com a semente do TB. Com seed = 0 ela reproduz a
+sequência da versão do TB sem semente, por isso as ondas de T1–T6 documentadas
+antes continuam valendo (VCD comparado sinal a sinal). O Icarus atualiza a
+variável passada a `$urandom(rng)` a cada chamada; no padrão SystemVerilog o
+argumento só define a semente, então esse ponto é específico do simulador.
+
+As sementes de 0 a 40 e a 4000000000 passam, todas com cobertura de 29 de 29. O
+`sim.log` da seed 0 sai igual byte a byte em máquinas diferentes (sha256
+`25bf92f4…`).
+
+### 3.6 Cobertura funcional
+
+O Icarus não implementa `covergroup`, então a cobertura é medida por contadores
+no próprio testbench (`cover_hit()`), separados por cenário. Os itens vêm do
+plano de verificação:
+
+- **ciclos em cada estado:** amostrados na borda de descida do clock de cada FSM, fora do reset;
+- **transições:** contadas a cada mudança de estado fora do reset; uma transição que não está no diagrama da seção 2.3 é erro;
+- **estado quando o reset chega:** estado de cada FSM no instante em que o reset interno ativa;
+- **esperas:** ciclos com IN_VALID = 0 entre a 1ª e a 16ª palavra, e ciclos com OUT_VALID = 1 e OUT_READY = 0.
+
+Tabela do `sim.log` (seed = 0):
+
+| Item | T1 | T2 | T3 | T4 | T5 | T6 | T7 | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Sender: ciclos em cada estado** | | | | | | | | |
+| `S_CAPTURE` | 7 | 15 | 26 | 45 | 44 | 21 | 148 | 306 |
+| `S_LOAD` | 0 | 16 | 5 | 16 | 16 | 16 | 35 | 104 |
+| `S_REQ` | 0 | 110 | 32 | 108 | 64 | 97 | 231 | 642 |
+| `S_WAIT_ACK_LOW` | 0 | 116 | 29 | 117 | 64 | 96 | 229 | 651 |
+| `S_DONE` | 0 | 37 | 0 | 85 | 8 | 19 | 28 | 177 |
+| **Sender: transições** | | | | | | | | |
+| `S_CAPTURE` → `S_LOAD` | 0 | 1 | 1 | 1 | 1 | 1 | 6 | 11 |
+| `S_LOAD` → `S_REQ` | 0 | 16 | 5 | 16 | 16 | 16 | 35 | 104 |
+| `S_REQ` → `S_WAIT_ACK_LOW` | 0 | 16 | 4 | 16 | 16 | 16 | 33 | 101 |
+| `S_WAIT_ACK_LOW` → `S_LOAD` | 0 | 15 | 4 | 15 | 15 | 15 | 30 | 94 |
+| `S_WAIT_ACK_LOW` → `S_DONE` | 0 | 1 | 0 | 1 | 1 | 1 | 1 | 5 |
+| **Sender: estado quando o reset chega (\*)** | | | | | | | | |
+| `S_CAPTURE` | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 2 |
+| `S_LOAD` | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| `S_REQ` | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 |
+| `S_WAIT_ACK_LOW` | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
+| `S_DONE` | 0 | 0 | 1 | 0 | 1 | 1 | 2 | 5 |
+| **Receiver: ciclos em cada estado** | | | | | | | | |
+| `S_WAIT_REQ` | 4 | 99 | 44 | 118 | 410 | 130 | 285 | 1090 |
+| `S_WAIT_REQ_LOW` | 0 | 80 | 21 | 80 | 212 | 95 | 162 | 650 |
+| `S_OUTPUT` | 0 | 17 | 0 | 58 | 32 | 17 | 17 | 141 |
+| `S_FIM` | 0 | 11 | 0 | 3 | 3 | 4 | 4 | 25 |
+| **Receiver: transições** | | | | | | | | |
+| `S_WAIT_REQ` → `S_WAIT_REQ_LOW` | 0 | 16 | 5 | 16 | 16 | 16 | 34 | 103 |
+| `S_WAIT_REQ_LOW` → `S_WAIT_REQ` | 0 | 15 | 4 | 15 | 15 | 15 | 30 | 94 |
+| `S_WAIT_REQ_LOW` → `S_OUTPUT` | 0 | 1 | 0 | 1 | 1 | 1 | 2 | 6 |
+| `S_OUTPUT` → `S_FIM` | 0 | 1 | 0 | 1 | 1 | 1 | 1 | 5 |
+| **Receiver: estado quando o reset chega (\*)** | | | | | | | | |
+| `S_WAIT_REQ` | 0 | 0 | 0 | 1 | 0 | 0 | 3 | 4 |
+| `S_WAIT_REQ_LOW` | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 |
+| `S_OUTPUT` | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| `S_FIM` | 0 | 0 | 1 | 0 | 1 | 1 | 2 | 5 |
+| **Esperas** | | | | | | | | |
+| IN_VALID = 0 entre palavras (ciclos de CLK_A) | 0 | 0 | 0 | 21 | 24 | 0 | 0 | 45 |
+| OUT_READY = 0 com OUT_VALID = 1 (ciclos de CLK_B) | 0 | 1 | 0 | 42 | 16 | 1 | 1 | 61 |
+
+Itens cobertos: **29 de 29**, com todas as sementes testadas.
+
+O único ciclo de espera na saída em T2, T6 e T7 é o primeiro com OUT_VALID = 1:
+nessa borda o actor acabou de ver RX_DONE e ainda não ativou OUT_READY.
+
+(\*) O reset conta na coluna do cenário que o aplica. No reset do início de um
+cenário, o estado é o que o cenário anterior deixou: o `S_DONE` no início de T3
+vem do fim de T2, por exemplo. O primeiro reset de T1 não entra na tabela,
+porque antes dele as FSMs ainda não têm estado definido.
+
+A tabela também mostra o papel de cada cenário: T3 e T7 cobrem o reset fora dos
+estados de repouso, T4 e T5 cobrem as esperas, e o T7 é o único que dá reset em
+`S_LOAD`, `S_WAIT_ACK_LOW` e `S_OUTPUT`. Cobertura de código (linhas, desvios,
+toggles) não foi medida, porque o Icarus não a oferece. Como na aula, 100 % de
+cobertura funcional não prova ausência de erros: só diz que os pontos do plano
+foram exercitados.
+
+### 3.7 Formas de onda
+
+Prints do GTKWave do `Simulacao/tb_handshake_top.vcd` (seed = 0). Nas legendas,
+o marcador principal é a linha vermelha e os marcadores A–D são as linhas
+tracejadas. Para reabrir cada print com os marcadores:
+`gtkwave Simulacao/tb_handshake_top.vcd scripts/<nome>.gtkw`.
+
+| Item pedido | Figura |
+|---|---|
+| liberação do reset | 3.2 (T1) |
+| (a) captura na entrada | 3.4 (T2, sem esperas) e 3.6 (T4, com esperas) |
+| (b) ciclo completo REQ/ACK com os sincronizadores | 3.3 (T2) |
+| (c) leitura com OUT_READY inativo | 3.7 (T4) |
+| (d) RX_DONE e OUT_DONE | 3.4 (T2) e 3.7 (T4) |
+| (e) reset no meio da transferência | 3.5 (T3) |
+
+![T1: reset inicial e liberação síncrona](img/t1_reset.png)
+
+_Figura 3.2 — T1, reset inicial e liberação síncrona (0 a 75 ns; CLK_A = 4,0 ns,
+CLK_B = 5,7 ns). Marcador C: RESET_N cai (0,5 ns), e os dois resets internos caem
+junto, sem esperar borda. Marcador vermelho: RESET_N sobe (23,91 ns), fora das
+bordas de clock. Marcador A: `reset_sender_n` e IN_READY sobem na 2ª borda de
+CLK_A (31,3 ns). Marcador B: `reset_receiver_n` sobe na 2ª borda de CLK_B
+(35,05 ns). DATA_OUT aparece como `xxxx` porque a memória do Receiver não tem
+reset; o valor só importa com OUT_VALID = 1._
+
+![T2: handshake REQ/ACK de 4 fases](img/t2_handshake.png)
+
+_Figura 3.3 — T2, primeiro handshake REQ/ACK de 4 fases (110 a 235 ns), palavra
+`a500`. Marcador A: `tx_data` recebe a palavra em `S_LOAD` (123,3 ns), antes de
+`req` subir (bundled-data). Marcador vermelho: fase 1, `req` sobe (127,3 ns).
+Marcador B: fase 2, `ack` sobe (143,35 ns), depois de `req` passar pelos 2
+flip-flops (`req_s` em 137,65 ns); na mesma borda o Receiver grava a palavra.
+Marcador C: fase 3, `req` cai (159,3 ns), depois de `ack` passar pelos 2
+flip-flops (`ack_s` em 151,3 ns). Marcador D: fase 4, `ack` cai (171,85 ns). O 2º
+handshake começa com `tx_data = a501` em 187,3 ns._
+
+![T2: captura, transferência e leitura sem esperas](img/t2_fluxo.png)
+
+_Figura 3.4 — T2, captura, transferência e leitura sem esperas (0 a 1235 ns).
+Marcadores A e B: 1ª e 16ª capturas (59,3 e 119,3 ns), em 16 bordas seguidas de
+CLK_A. Marcador C: 1º `req` (127,3 ns); seguem 16 handshakes (`tx_data` de `a500`
+a `a50f`). Marcador vermelho: RX_DONE e OUT_VALID sobem na mesma borda de CLK_B
+(1078,15 ns). Marcador D: 16ª palavra aceita; OUT_DONE sobe e OUT_VALID cai
+(1175,05 ns). Depois disso, IN_VALID = 1 com DATA_IN = `dead` é ignorado
+(IN_READY = 0)._
+
+![T3: reset no meio do handshake](img/t3_reset.png)
+
+_Figura 3.5 — T3, reset assíncrono no meio do 5º handshake. Marcador A: o 5º
+`ack` sobe (1613,95 ns). Marcador vermelho: RESET_N cai (1617,091 ns), fora das
+bordas de clock; `req`, `ack`, `tx_data`, contadores e estados zeram na hora.
+Marcadores B e C: liberação de `reset_sender_n` na 2ª borda de CLK_A (1663,3 ns)
+e de `reset_receiver_n` na 2ª borda de CLK_B (1665,25 ns)._
+
+![T4: entrada com IN_VALID inativo](img/t4_entrada.png)
+
+_Figura 3.6 — T4, entrada com IN_VALID inativo (CLK_A = 10,0 ns, CLK_B =
+14,3 ns). Marcador vermelho: IN_READY sobe com a liberação de `reset_sender_n`
+(1722,3 ns). Marcador A: 1ª captura (1812,3 ns). Marcador B: 16ª captura
+(2172,3 ns); IN_READY cai na mesma borda. Marcador C: 1º `req` (2192,3 ns). Entre
+as capturas, IN_VALID fica em 0 com IN_READY = 1 e DATA_IN = `xxxx`, e nada é
+gravado._
+
+![T4: saída com OUT_READY inativo](img/t4_saida.png)
+
+_Figura 3.7 — T4, saída com OUT_READY inativo. Marcador vermelho: RX_DONE e
+OUT_VALID sobem na mesma borda de CLK_B (4560,95 ns). Marcador A: palavra 0
+aceita (4589,55 ns). Marcador B: palavra 5 aceita (4861,25 ns); DATA_OUT passa a
+`96ce`. Marcador C: palavra 6 aceita (5004,25 ns), depois de 9 ciclos com
+OUT_READY = 0, a maior espera do T4; nesse intervalo DATA_OUT e OUT_VALID ficam
+parados, o que o testbench confere por asserção._
 
 ## 4. Síntese lógica (Yosys)
 
