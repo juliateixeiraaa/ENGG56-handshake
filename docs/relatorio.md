@@ -4,9 +4,6 @@
 **Prof.:** Wagner L. A. de Oliveira
 **Grupo:** Amanda Bastos de Melo Correia, Júlia Teixeira Gonçalves, Maria Clara Andrade Magalhães Paternostro D'Oliveira
 
-> Esqueleto do relatório. Trechos em _itálico_ ou marcados com **TODO** devem
-> ser preenchidos com os resultados obtidos na VM.
-
 ---
 
 ## 1. Introdução
@@ -185,6 +182,78 @@ quando REQ = 0 e o ACK já caiu.
   1 ciclo antes de OUTPUT foi considerado e descartado: atrasaria a saída sem mudar
   a funcionalidade. Decisão tomada pelo grupo em 22/11.
 
+### 2.5 Cruzamento de domínios e alternativas (aula 14)
+A aula 14 ("Synchronous / Asynchronous Design Solutions") apresenta as soluções
+clássicas para levar sinais de um domínio de clock a outro. Esta seção mostra
+onde o projeto se encaixa entre elas e o que as outras mudariam.
+
+**Níveis × pulsos.** Para um sinal de 1 bit, o sincronizador de 2 flip-flops
+basta quando os clocks não são muito diferentes (slide 3): ele só impede que a
+metaestabilidade se propague. Se o sinal for um pulso, aparecem dois problemas.
+Do domínio rápido para o lento, um pulso de um ciclo pode cair entre duas bordas
+do clock lento e nunca ser visto (slides 2 e 4); a correção é um esticador de
+pulso com (T_lento / T_rápido) + 1 flip-flops, que depende da razão entre os
+clocks e não serve para todos os casos (slides 5 a 7). Do domínio lento para o
+rápido, o pulso aparece repetido por vários ciclos e precisa de um detector de
+borda para virar um pulso único (slides 8 a 11).
+
+No projeto, REQ e ACK são **níveis**: cada um fica parado até o outro lado
+responder, e essa resposta só chega depois de o sinal passar pelo sincronizador
+do destino. Assim, nenhum dos dois pode ser perdido, qualquer que seja a razão
+entre os clocks, e o projeto não precisa de esticador. O papel do detector de
+borda fica com as FSMs, que já estão no domínio de destino: o Receiver passa de
+`S_WAIT_REQ` para `S_WAIT_REQ_LOW` quando vê `req_s = 1` e volta quando vê
+`req_s = 0`, e o Sender faz o mesmo com `ack_s`. O testbench exercita razões
+nos dois sentidos: CLK_B 1,4 vez mais lento (T2), CLK_A 3,3 vezes mais lento
+(T5) e clocks quase iguais (T6).
+
+**Handshake de 4 fases.** É o protocolo pedido no enunciado e o dos slides 12
+e 13, com REQ no papel de VALID e o dado em `tx_data`:
+
+| Fase | Slides 12 e 13 | No projeto |
+|---|---|---|
+| 1 | o emissor põe DATA e ativa VALID | `S_LOAD` carrega `tx_data`; no ciclo seguinte, `S_REQ` ativa REQ |
+| 2 | o receptor vê VALID sincronizado, toma DATA e ativa ACK | em `S_WAIT_REQ`, `req_s = 1` grava `mem[rx_cnt]` e ativa ACK |
+| 3 | o emissor vê ACK sincronizado e desativa VALID | `ack_s = 1` leva o Sender a `S_WAIT_ACK_LOW`, que desativa REQ |
+| 4 | o receptor vê VALID desativado e desativa ACK | em `S_WAIT_REQ_LOW`, `req_s = 0` desativa ACK e avança `rx_cnt` |
+
+Cada palavra atravessa os sincronizadores quatro vezes (REQ sobe, ACK sobe, REQ
+cai, ACK cai). No T2 (CLK_A = 4,0 ns, CLK_B = 5,7 ns), isso dá cerca de 15
+ciclos de CLK_A, ou 60 ns, por palavra.
+
+**Alternativa 1: handshake de 2 fases** (slides 14 e 15). VALID e ACK não
+voltam a zero: o emissor põe DATA e inverte VALID, o receptor vê a mudança
+sincronizada, toma DATA e inverte ACK, e o emissor vê a mudança de ACK. Cada
+palavra atravessa os sincronizadores duas vezes em vez de quatro, o que corta a
+latência por palavra para perto da metade. O custo é detectar mudança em vez de
+nível: cada lado guarda o último valor sincronizado e compara com o atual (um
+flip-flop e uma porta XOR), e os estados de espera do retorno a zero
+(`S_WAIT_ACK_LOW` e `S_WAIT_REQ_LOW`) saem das FSMs. O enunciado pede 4 fases, e
+com 16 palavras por bloco a latência não é requisito do projeto.
+
+**Alternativa 2: FIFO assíncrona com ponteiros em Gray** (slides 16 a 19 e 51 a
+77). A FIFO resolve a diferença de taxa entre emissor e receptor sem handshake
+por palavra (slide 18): a memória é escrita no clock de escrita e lida no de
+leitura, e só os ponteiros cruzam de domínio, para gerar as flags de cheia e
+vazia (slides 52 a 55). Um ponteiro binário de vários bits não pode passar
+direto por sincronizadores de 2 flip-flops, porque os bits mudam juntos e podem
+ser capturados em ciclos diferentes (slide 56). Por isso os ponteiros são
+convertidos para código Gray, em que valores sucessivos diferem em um só bit,
+sincronizados e comparados no outro domínio (slides 57 a 59). Com uma FIFO de 16
+palavras, a escrita e a leitura poderiam acontecer ao mesmo tempo, a uma palavra
+por ciclo do clock mais lento depois da latência dos sincronizadores, e o
+projeto teria uma memória de 16 × 16 no lugar das duas atuais (256 flip-flops a
+menos na memória, em troca dos ponteiros em Gray e de seus sincronizadores). O
+enunciado, porém, pede o bloco inteiro no Receiver antes de RX_DONE e a
+transferência por REQ/ACK, então a FIFO não foi usada.
+
+As três soluções evitam o mesmo erro: sincronizar bit a bit um barramento de
+vários bits (slide 56). Na FIFO, o dado atravessa pela memória e só os ponteiros
+em Gray são sincronizados; nos handshakes de 2 e de 4 fases, o dado atravessa
+sem sincronizador (*bundled-data*, `tx_data` no projeto) e só REQ e ACK, de 1 bit
+cada, passam pelos 2 flip-flops. Em todos os casos, o protocolo garante que o
+dado está parado quando o outro domínio o lê.
+
 ## 3. Verificação funcional
 
 O testbench do topo (`SystemVerilog/tb_handshake_top.sv`) é autochecável: gera
@@ -263,8 +332,7 @@ borda de descida, no meio do ciclo, quando ele já está estável.
 
 **Caixa-branca.** As asserções do handshake e a cobertura leem sinais internos
 (`dut.req`, `dut.ack`, `dut.tx_data`, `dut.u_sender.state` e
-`dut.u_receiver.state`). Por isso o TB do topo roda só no RTL, e os nomes desses
-sinais e estados ficaram fixos na refatoração.
+`dut.u_receiver.state`). Por isso o TB do topo roda só no RTL.
 
 **Testbenches unitários.** `tb_sender.sv` e `tb_receiver.sv` testam cada bloco
 sozinho, com 6 cenários cada (S1–S6 e R1–R6, descritos no README). Neles o
@@ -628,17 +696,65 @@ mostra nenhum endpoint sem restrição: todos caem nos grupos CLK_A, CLK_B,
 `path delay` (os três cruzamentos) ou `asynchronous` (recovery/removal dos
 resets dentro de cada domínio).
 
-### 5.2 Etapas do fluxo
-Prints do floorplan, do placement, das árvores de clock (CTS) e do roteamento nas duas plataformas, com legenda, em [`layout.md`](layout.md) (`docs/img/layout_<plataforma>_<etapa>.png`, gerados por `scripts/layout_images.tcl`).
+### 5.2 Etapas do fluxo e layout final
+O fluxo do ORFS executou floorplan, placement, CTS, roteamento global,
+roteamento detalhado e finishing nas duas plataformas. As Figuras 5.1 a 5.4
+mostram o layout ao fim de cada etapa e a Figura 5.5 mostra a posição dos
+sincronizadores. Em cada figura, a Nangate45 fica à esquerda e a Sky130HD à
+direita, e cada painel mostra o die inteiro; por isso a escala muda de um painel
+para o outro (o lado do die da Sky130HD é 2,2 vezes o da Nangate45). Os números
+de área, temporização e utilização do layout final estão na seção 5.3, e o
+layout final de cada plataforma (`6_final.gds`) está na pasta de entrega.
 
-- **Floorplan:** die quadrado de 113,5 µm (Nangate45) e 252,3 µm (Sky130HD). Pinos do domínio A na esquerda, do domínio B na direita e `RESET_N` embaixo (`io_constraints.tcl`). Malha de alimentação em metal1/metal4/metal7 na Nangate45 e met1/met4/met5 na Sky130HD, que também exige tapcells.
-- **Placement e CTS:** o Sender fica do lado dos pinos de entrada e o Receiver do lado dos de saída. A árvore de `CLK_A` cobre só a metade do Sender e a de `CLK_B` só a do Receiver.
-- **Roteamento:** DRC 0 e antena 0 nas duas plataformas.
-- **Sincronizadores:** FF1 e FF2 de cada cadeia ficaram a no máximo 6,8 µm um do outro na Nangate45 e 13,3 µm na Sky130HD (cerca de 6 % do lado do die, no máximo), com a saída do FF1 ligada só ao FF2 (tabelas em [`sintese_fisica.md`](sintese_fisica.md)).
+![Floorplan nas duas plataformas](img/layout_floorplan.png)
+
+_Figura 5.1 — Floorplan. Die quadrado de 113,5 µm (Nangate45) e 252,3 µm
+(Sky130HD), com utilização-alvo do core de 40 % e 35 % e razão de aspecto 1
+(`config.mk`). O core tem 77 linhas de células de 1,4 µm de altura na Nangate45
+e 91 linhas de 2,72 µm na Sky130HD. As faixas são a malha de alimentação
+(metal1, metal4 e metal7 na Nangate45; met1, met4 e met5 na Sky130HD, que também
+exige tapcells)._
+
+![Placement nas duas plataformas](img/layout_placement.png)
+
+_Figura 5.2 — Placement, antes do CTS, com densidade-alvo de 0,60 (Nangate45) e
+0,55 (Sky130HD). Os pinos do domínio A ficam na borda esquerda, os do domínio B
+na direita e RESET_N no meio da borda de baixo (`io_constraints.tcl`). As
+células ocupam a largura do core, com uma faixa livre em cima e embaixo._
+
+![Árvores de clock nas duas plataformas](img/layout_clocks.png)
+
+_Figura 5.3 — Árvores de clock no layout final: CLK_A em amarelo, entrando pela
+esquerda, e CLK_B em vermelho, entrando pela direita. Cada árvore cobre só a
+metade do seu domínio: a de CLK_A, o Sender, e a de CLK_B, o Receiver. O CTS
+inseriu 84 buffers (44 em CLK_A e 40 em CLK_B) e 55 cargas de balanceamento na
+Nangate45, e 54 buffers (29 e 25) e 40 cargas de balanceamento na Sky130HD. O
+skew ficou em 0,003 / 0,003 ns na Nangate45 e 0,013 / 0,006 ns na Sky130HD
+(CLK_A / CLK_B)._
+
+![Layout final roteado nas duas plataformas](img/layout_routing.png)
+
+_Figura 5.4 — Layout final roteado, sem a malha de alimentação e sem as fill
+cells, para que os fios de sinal apareçam. Cada cor é uma camada de metal. O
+Sender ocupa a metade esquerda, perto dos pinos de entrada, e o Receiver a
+metade direita, perto dos pinos de saída. Na Sky130HD, as linhas tracejadas
+verticais são as colunas de tapcells. DRC 0 e antena 0 nas duas plataformas._
+
+![Sincronizadores no layout final](img/layout_sync.png)
+
+_Figura 5.5 — Flip-flops dos sincronizadores no layout final: `u_req_sync` em
+amarelo, `u_ack_sync` em vermelho, `u_rst_sync_a` em verde e `u_rst_sync_b` em
+magenta. Na Nangate45 (recorte de x = 44 a 82 µm e y = 8 a 20 µm), os blocos
+estreitos em verde-escuro são os buffers que o reparo de hold inseriu em cada
+cadeia (`hold102` a `hold105`). Nas duas plataformas, os sincronizadores ficaram
+perto do meio do layout, na fronteira entre o Sender e o Receiver, e na metade
+de baixo, na direção do pino RESET_N. O FF2 de cada cadeia ficou a no
+máximo 6,8 µm do FF1 na Nangate45 e 13,3 µm na Sky130HD, e a saída do FF1 vai
+só para o FF2._
 
 ### 5.3 Resultados
 
-Rodada de 10/12 sobre o RTL refatorado (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e reprodução em [`sintese_fisica.md`](sintese_fisica.md)). Tabela gerada por `make -f Makefile.physical compare` ([`comparacao_plataformas.md`](comparacao_plataformas.md)). O LEC dá `IDENTICAL` depois do resizer e no layout final, nas duas plataformas: o layout preserva a função da netlist sintetizada. Que a refatoração manteve o comportamento do RTL anterior é mostrado pela simulação: o testbench do topo dá o mesmo `sim.log` com o RTL da `main` e com o da `refatora-fsm`.
+Rodada de 10/12 (mesma imagem Docker do ORFS da rodada de 03/12; detalhes e reprodução em [`sintese_fisica.md`](sintese_fisica.md)). Tabela gerada por `make -f Makefile.physical compare` ([`comparacao_plataformas.md`](comparacao_plataformas.md)). O LEC dá `IDENTICAL` depois do resizer e no layout final, nas duas plataformas: o layout preserva a função da netlist sintetizada.
 
 | Métrica | Nangate45 | Sky130HD |
 |---|---|---|
@@ -656,7 +772,7 @@ Rodada de 10/12 sobre o RTL refatorado (mesma imagem Docker do ORFS da rodada de
 | Skew de clock, CLK_A / CLK_B (ns) | 0,003 / 0,003 | 0,013 / 0,006 |
 | Período mínimo estimado pelo ORFS (período − pior slack), CLK_A / CLK_B (ns) | 1,19 / 2,31 | 3,68 / 6,33 |
 
-**Caminho crítico.** O período mínimo não é a fmax da lógica interna: o ORFS faz período − pior slack de cada clock, e nas duas plataformas o pior caminho de cada clock é uma saída, que inclui os 20 % de `set_output_delay`. Em CLK_A, o limite é `IN_READY` (`u_rst_sync_a.rst_ff[1]` → AND2 → saída; `in_ready = rst_n && state == S_CAPTURE`). Em CLK_B, é `DATA_OUT` (`rd_cnt` → buffers de fanout → mux de leitura 16:1 → saída). Na Nangate45, o caminho de `DATA_OUT[10]` chega em 1,07 ns, contra 4,46 ns de tempo exigido (5,7 − 0,10 de incerteza − 1,14 de atraso de saída), e quase metade desse atraso (0,52 ns) está nos 4 buffers que distribuem `rd_cnt[1]` para os muxes. Só com caminhos internos, o período mínimo cai para 0,82 / 0,78 ns na Nangate45 e 2,67 / 2,36 ns na Sky130HD (CLK_A / CLK_B; `sta_signoff.rpt`); o pior caminho registrador → registrador da Nangate45 é `u_sender.tx_cnt[0]` → `u_sender.tx_data[10]`, com 3,18 ns de slack. Registrar `IN_READY`, `OUT_VALID` e `DATA_OUT` tiraria a lógica do caminho de saída, mas atrasaria o protocolo em um ciclo; fica como trabalho futuro. Detalhes em [`sintese_fisica.md`](sintese_fisica.md).
+**Caminho crítico.** O período mínimo não é a fmax da lógica interna: o ORFS faz período − pior slack de cada clock, e nas duas plataformas o pior caminho de cada clock é uma saída, que inclui os 20 % de `set_output_delay`. Em CLK_A, o limite é `IN_READY` (`u_rst_sync_a.rst_ff[1]` → AND2 → saída; `in_ready = rst_n && state == S_CAPTURE`). Em CLK_B, é `DATA_OUT` (`rd_cnt` → buffers de fanout → mux de leitura 16:1 → saída). Na Nangate45, o caminho de `DATA_OUT[10]` chega em 1,07 ns, contra 4,46 ns de tempo exigido (5,7 − 0,10 de incerteza − 1,14 de atraso de saída), e quase metade desse atraso (0,52 ns) está nos 4 buffers que distribuem `rd_cnt[1]` para os muxes. Só com caminhos internos, o período mínimo cai para 0,82 / 0,78 ns na Nangate45 e 2,67 / 2,36 ns na Sky130HD (CLK_A / CLK_B; `sta_signoff.rpt`); o pior caminho registrador → registrador da Nangate45 é `u_sender.tx_cnt[0]` → `u_sender.tx_data[10]`, com 3,18 ns de slack. Registrar `IN_READY`, `OUT_VALID` e `DATA_OUT` tiraria a lógica do caminho de saída, mas atrasaria o protocolo em um ciclo. Detalhes em [`sintese_fisica.md`](sintese_fisica.md).
 
 **Por que as plataformas diferem.** A Sky130HD ocupa 5,0 vezes a área de células da Nangate45 com o mesmo número de flip-flops. A Nangate45 é uma biblioteca acadêmica de 45 nm (FreePDK45), com linha de 1,4 µm e 10 camadas de metal; a Sky130HD é um PDK real de 130 nm, com linha de 2,72 µm e 5 camadas de metal mais o `li1`. Os flip-flops das memórias dominam a área nas duas (512 dos 563): na Sky130HD eles já têm enable (`edfxtp_1`, 71 % da área da síntese), e na Nangate45 o enable vira um `MUX2_X1` por bit. Por isso a Sky130HD tem menos células (1126 contra 1958) mas células maiores. Os períodos foram escolhidos por plataforma (4,0 / 5,7 ns e 10,0 / 14,3 ns), então os slacks em ns não se comparam diretamente; o período mínimo de CLK_B é 2,7 vezes maior na Sky130HD (6,33 contra 2,31 ns), o que reflete portas mais lentas e fios mais longos. A potência é 2,7 vezes maior na Sky130HD (3,91 contra 1,45 mW) mesmo com clocks 2,5 vezes mais lentos, pela capacitância maior das células e dos fios.
 
@@ -739,7 +855,64 @@ bundled-data com handshake de 4 fases), conferida pela varredura estrutural da
 netlist e pelas asserções da simulação.
 
 ## 7. Dificuldades encontradas
-_Listar._
+
+1. **Restringir os cruzamentos sem esconder caminhos.** Sem exceções, o STA
+   mede os cruzamentos contra 0,1 ns, o mdc dos períodos; com
+   `set_clock_groups -asynchronous`, todos sairiam da análise, como o enunciado
+   alerta. A saída foi uma exceção por caminho, nomeando origem e destino
+   (`set_max_delay -ignore_clock_latency` no setup e `set_false_path -hold`),
+   junto com uma varredura da netlist que confirma que só existem os três
+   cruzamentos esperados (seções 5.1 e 6).
+
+2. **Síntese independente × síntese do ORFS.** Na Sky130HD, o Yosys sozinho usou
+   células `lpflow_*`, que o ORFS não permite. Os números finais dessa
+   plataforma vêm da síntese do ORFS (seção 4.2).
+
+3. **Ler o "período mínimo" do ORFS.** O valor estimado pelo ORFS (período −
+   pior slack) é limitado pelos caminhos de saída, IN_READY e DATA_OUT, que
+   incluem o atraso de saída do SDC, e não pela lógica interna. Foi preciso
+   separar os caminhos internos com o STA de signoff para interpretar o número
+   (seção 5.3).
+
+4. **Limitações do simulador.** O Icarus Verilog 12 não aceita asserções
+   concorrentes nem `covergroup`. As propriedades foram escritas como asserções
+   imediatas e a cobertura como contadores (seções 3.4 e 3.6). Para introduzir a
+   semente sem mudar as ondas já documentadas, foi preciso reproduzir a conta
+   do `$urandom_range` do Icarus (seção 3.5).
+
+5. **Interpretar o enunciado.** A frase "a interface externa de saída só começa
+   a disponibilizar palavras após RX_DONE" deixava em aberto se era preciso um
+   ciclo entre RX_DONE e OUT_VALID. O grupo decidiu que os dois sobem na mesma
+   borda e o testbench confere isso em todos os cenários (seção 2.4).
+
+6. **Ambiente de execução.** As ferramentas rodam em Linux (na VM da disciplina
+   ou em Docker), e parte do grupo trabalhava no Windows, sem `make`.
+   Para garantir que os resultados não dependem da máquina, o `sim.log` foi
+   comparado por sha256 em máquinas diferentes, e o ORFS foi rodado sempre com a
+   mesma imagem Docker.
 
 ## 8. Conclusão
-_Resumo dos resultados e do que foi aprendido._
+
+O circuito atende ao enunciado: Sender e Receiver com FSMs de Moore, memórias
+de 16 × 16 bits em flip-flops, contadores para captura, transferência e
+leitura, sincronizadores de 2 flip-flops nos sinais de controle e barramento
+*bundled-data* sem sincronizador, que só muda com REQ = ACK = 0.
+
+A verificação funcional cobre os cenários pedidos e um cenário de reset em cada
+estado: os sete cenários passam com 42 sementes, as 37 asserções vigiam o
+protocolo o tempo todo, a cobertura funcional fecha em 29 de 29 itens, e o
+testbench detectou 15 de 16 erros plantados no RTL. Na síntese lógica, as duas
+plataformas têm os mesmos 563 flip-flops e só os três cruzamentos esperados
+(`req`, `ack` e `tx_data`). Na síntese física, as duas fecham com slack de setup
+positivo (+2,807 ns na Nangate45 e +6,323 ns na Sky130HD), DRC 0 e LEC
+`IDENTICAL`. A Sky130HD ocupa 5,0 vezes a área de células da Nangate45 e
+consome 2,7 vezes a potência, reflexo do nó de 130 nm contra 45 nm.
+
+A principal lição do trabalho é que a correção de um cruzamento de domínio vem
+da arquitetura, e não do STA. O STA só limita o atraso dos três caminhos e mede
+a folga de cada sincronizador; a ausência de metaestabilidade propagada e a
+ordem do protocolo dependem dos sincronizadores, do handshake de 4 fases e da
+regra do *bundled-data*, conferidos pela varredura da netlist e pelas asserções
+da simulação. Entre as soluções da aula 14 (seção 2.5), o handshake de 4 fases é
+o mais lento por palavra, mas não depende da razão entre os clocks e só
+sincroniza dois sinais de 1 bit.
