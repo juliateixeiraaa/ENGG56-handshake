@@ -53,7 +53,45 @@ destino (`u_req_sync` no Receiver e `u_ack_sync` no Sender). O barramento
 REQ = ACK = 0 e que o Receiver só o lê depois de ver REQ sincronizado.
 
 ### 2.2 Sinais e parâmetros
-_Copiar/ajustar a tabela de interface do README. Parâmetros: WIDTH = 16, DEPTH = 16, SYNC_STAGES = 2._
+Interface do módulo de topo `handshake_top`:
+
+| Sinal | Direção | Largura | Domínio | Descrição |
+|---|---|---|---|---|
+| CLK_A | entrada | 1 | A | clock do Sender |
+| CLK_B | entrada | 1 | B | clock do Receiver |
+| RESET_N | entrada | 1 | — | reset externo, ativo em nível baixo |
+| DATA_IN | entrada | 16 | A | dado de entrada |
+| IN_VALID | entrada | 1 | A | DATA_IN válido |
+| IN_READY | saída | 1 | A | Sender pronto para capturar |
+| RX_DONE | saída | 1 | B | 16 palavras recebidas (fica em 1 até o reset) |
+| OUT_READY | entrada | 1 | B | circuito externo pronto para receber |
+| DATA_OUT | saída | 16 | B | dado de saída |
+| OUT_VALID | saída | 1 | B | DATA_OUT válido |
+| OUT_DONE | saída | 1 | B | 16ª palavra aceita na saída (fica em 1 até o reset) |
+
+Sinais internos entre os blocos:
+
+| Sinal | Origem → destino | Domínio | Largura | Observação |
+|---|---|---|---|---|
+| `reset_sender_n` | `u_rst_sync_a` → flip-flops do Sender | A | 1 | `reset_sender` do enunciado; assertion assíncrona, deassertion síncrona |
+| `reset_receiver_n` | `u_rst_sync_b` → flip-flops do Receiver | B | 1 | `reset_receiver` do enunciado; idem |
+| `req` | flip-flop do Sender → `u_req_sync` | A → B | 1 | sai direto de flip-flop |
+| `ack` | flip-flop do Receiver → `u_ack_sync` | B → A | 1 | sai direto de flip-flop |
+| `tx_data` | flip-flops do Sender → `mem` do Receiver | A → B | 16 | bundled-data, sem sincronizador; só muda com REQ = ACK = 0 |
+| `req_s` | saída de `u_req_sync` | B | 1 | REQ sincronizado (2 flip-flops) |
+| `ack_s` | saída de `u_ack_sync` | A | 1 | ACK sincronizado (2 flip-flops) |
+| `wr_cnt` / `tx_cnt` | Sender | A | 4 | palavra capturada / palavra em transferência |
+| `rx_cnt` / `rd_cnt` | Receiver | B | 4 | palavra recebida / palavra entregue na saída |
+| `mem` | Sender e Receiver | A / B | 16 × 16 | flip-flops sem reset (só lidos depois de escritos) |
+
+Parâmetros:
+
+| Parâmetro | Valor | Onde | Observação |
+|---|---|---|---|
+| WIDTH | 16 | RTL | largura da palavra |
+| DEPTH | 16 | RTL | palavras por bloco; os contadores têm `$clog2(DEPTH)` = 4 bits |
+| SYNC_STAGES | 2 | RTL | flip-flops dos sincronizadores de controle e de reset; mínimo 2 (com menos, `cdc_sync` e `reset_sync` param a elaboração no Yosys e a simulação no Icarus, com mensagem de erro) |
+| CLK_A_PERIOD / CLK_B_PERIOD | 4,0 / 5,7 ns (Nangate45); 10,0 / 14,3 ns (Sky130HD) | `config.mk` → `handshake.sdc` | os mesmos pares são usados nos cenários T2 e T4 do testbench |
 
 ### 2.3 Máquinas de estados
 - **Sender:** CAPTURE → LOAD → REQ → WAIT_ACK_LOW → (LOAD | DONE)
